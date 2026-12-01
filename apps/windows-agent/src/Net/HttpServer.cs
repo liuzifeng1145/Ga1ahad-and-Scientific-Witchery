@@ -391,11 +391,36 @@ namespace GASW.Net
                     }
                     break;
                 case "command":
-                    bool ok = _hub.HandleCommand(msg);
-                    viewer.Conn.Send(Json.Write(ok
-                        ? Json.O("type", "ack", "reply", id, "ok", true)
-                        : Json.O("type", "error", "reply", id, "code", "unsupported", "message", "unknown action")));
-                    break;
+                    {
+                        // Old Android builds sent capability requests as command actions.
+                        // Keep that working, then fall back to the regular device commands.
+                        string commandAction = Json.Str(msg, "action", "");
+                        if (commandAction == "capabilities")
+                        {
+                            viewer.Conn.Send(Json.Write(Json.O(
+                                "type", "capabilities",
+                                "reply", id,
+                                "ok", true,
+                                "capabilities", _capabilities.List(),
+                                "audit", _capabilities.Audit())));
+                            break;
+                        }
+                        if (commandAction == "invoke")
+                        {
+                            Dictionary<string, object> legacyParams = null;
+                            if (msg.ContainsKey("params")) legacyParams = msg["params"] as Dictionary<string, object>;
+                            var legacyResult = _capabilities.Invoke(Json.Str(msg, "id", ""), legacyParams);
+                            legacyResult["type"] = "invoke";
+                            legacyResult["reply"] = id;
+                            viewer.Conn.Send(Json.Write(legacyResult));
+                            break;
+                        }
+                        bool ok = _hub.HandleCommand(msg);
+                        viewer.Conn.Send(Json.Write(ok
+                            ? Json.O("type", "ack", "reply", id, "ok", true)
+                            : Json.O("type", "error", "reply", id, "code", "unsupported", "message", "unknown action")));
+                        break;
+                    }
                 case "capabilities":
                     viewer.Conn.Send(Json.Write(Json.O(
                         "type", "capabilities",

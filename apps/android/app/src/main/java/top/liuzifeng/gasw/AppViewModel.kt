@@ -716,7 +716,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             is Protocol.Frame.Invoke -> {
                 if (frame.info.ok) {
                     _capabilityError.value = null
-                    client.command("capabilities")
+                    client.capabilities()
                 } else {
                     _capabilityError.value = frame.info.error ?: "调用失败"
                 }
@@ -939,16 +939,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         _capabilityError.value = null
-        client.command("capabilities")
+        client.capabilities()
     }
 
     fun invokeCapability(id: String, params: Map<String, Any> = emptyMap()) {
         val obj = JSONObject()
         params.forEach { (k, v) -> obj.put(k, v) }
-        client.command("invoke") {
-            put("id", id)
-            put("params", obj)
-        }
+        client.invokeCapability(id, obj)
     }
 
     /** 切换 MSI Afterburner 预设（1–5）。 */

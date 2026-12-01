@@ -107,6 +107,7 @@ namespace GASW
         static int RunMain(string[] args)
         {
             try { Console.OutputEncoding = Encoding.UTF8; } catch { }
+            try { System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12; } catch { }
 
             string mode = "gui";
             bool console = false;

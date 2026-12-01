@@ -139,7 +139,7 @@ namespace GASW.Net
                     "deviceId", Json.Str(res, "deviceId", ""),
                     "deviceName", Json.Str(res, "deviceName", _cfg.DeviceName));
             }
-            catch (Exception ex) { return Json.O("error", ex.Message); }
+            catch (Exception ex) { Log.Warn("relay remote credentials failed: " + ex); return Json.O("error", ex.Message); }
         }
 
         /// <summary>What the UI shows: stored credentials (the relay never returns the pin twice).</summary>

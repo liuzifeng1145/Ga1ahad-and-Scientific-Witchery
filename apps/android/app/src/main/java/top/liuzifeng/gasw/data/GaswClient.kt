@@ -135,6 +135,13 @@ class GaswClient(
         JSONObject().put("type", "command").put("action", action).apply(payload),
     )
 
+    /** Capability discovery uses a dedicated frame, not a device command. */
+    fun capabilities(): Boolean = send(JSONObject().put("type", "capabilities"))
+
+    fun invokeCapability(id: String, params: JSONObject): Boolean = send(
+        JSONObject().put("type", "invoke").put("id", id).put("params", params),
+    )
+
     // -------------------------------------------------------------------- engine
 
     private suspend fun loop(t: ConnTarget) {

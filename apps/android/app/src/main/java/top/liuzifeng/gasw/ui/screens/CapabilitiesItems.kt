@@ -1,6 +1,7 @@
 package top.liuzifeng.gasw.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import top.liuzifeng.gasw.data.CapabilitiesInfo
 import top.liuzifeng.gasw.data.CapabilityAudit
 import top.liuzifeng.gasw.data.CapabilityInfo
+import top.liuzifeng.gasw.data.MediaMetrics
 import top.liuzifeng.gasw.ui.components.GaswCard
 import top.liuzifeng.gasw.ui.components.StatusPill
 import top.liuzifeng.gasw.ui.theme.GaswTheme
@@ -36,9 +38,18 @@ import kotlin.math.roundToInt
 fun LazyListScope.capabilitiesItems(
     info: CapabilitiesInfo?,
     error: String?,
+    media: MediaMetrics?,
+    onMedia: (String) -> Unit,
     onRefresh: () -> Unit,
     onInvoke: (String, Map<String, Any>) -> Unit,
 ) {
+    if (media != null && media.title.isNotBlank()) {
+        item(key = "cap-media") {
+            Box(Modifier.padding(horizontal = 16.dp).padding(top = 20.dp)) {
+                MediaCard(media, onMedia)
+            }
+        }
+    }
     item(key = "cap-intro") {
         val colors = GaswTheme.colors
         GaswCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -127,11 +138,6 @@ private fun CapabilityCard(cap: CapabilityInfo, onInvoke: (String, Map<String, A
         if (!cap.ready) return@GaswCard
 
         when (cap.id) {
-            "media.transport" -> Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = { onInvoke(cap.id, mapOf("action" to "prev")) }) { Text("上一首") }
-                TextButton(onClick = { onInvoke(cap.id, mapOf("action" to "playpause")) }) { Text("播放/暂停") }
-                TextButton(onClick = { onInvoke(cap.id, mapOf("action" to "next")) }) { Text("下一首") }
-            }
             "fan.manual" -> {
                 var pct by remember(cap.id) { mutableIntStateOf(55) }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {

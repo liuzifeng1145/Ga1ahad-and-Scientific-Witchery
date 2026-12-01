@@ -222,6 +222,8 @@ fun DeviceDetailScreen(vm: AppViewModel, serverId: String) {
                 DetailTab.CAPABILITIES -> capabilitiesItems(
                     info = capabilities,
                     error = capabilityError,
+                    media = live.media,
+                    onMedia = { op -> vm.mediaCommand(op) },
                     onRefresh = vm::loadCapabilities,
                     onInvoke = { id, params -> vm.invokeCapability(id, params) },
                 )
@@ -348,14 +350,6 @@ private fun LazyListScope.overviewItems(
     item(key = "disk-space") {
         Box(Modifier.padding(horizontal = 16.dp).padding(top = 20.dp)) {
             StorageSpaceCard(live.disks)
-        }
-    }
-    item(key = "media") {
-        val media = live.media
-        if (media != null && media.title.isNotBlank()) {
-            Box(Modifier.padding(horizontal = 16.dp).padding(top = 20.dp)) {
-                MediaCard(media, onMedia)
-            }
         }
     }
     item(key = "fans") {
@@ -1321,7 +1315,7 @@ private fun fmtSpeed(v: Long?): String =
     if (v == null || v <= 0L) "0 B/s" else Units.formatBytes(v) + "/s"
 
 @Composable
-private fun MediaCard(media: top.liuzifeng.gasw.data.MediaMetrics, onCommand: (String) -> Unit) {
+internal fun MediaCard(media: top.liuzifeng.gasw.data.MediaMetrics, onCommand: (String) -> Unit) {
     val colors = GaswTheme.colors
     GaswCard {
         Column {
