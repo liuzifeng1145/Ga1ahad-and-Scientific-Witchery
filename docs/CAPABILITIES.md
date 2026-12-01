@@ -9,18 +9,19 @@
 
 ## 当前能力
 
-| id | 状态 | 说明 |
-| --- | --- | --- |
-| `media.transport` | 可用 | 当前媒体会话的播放 / 暂停、上一首、下一首 |
-| `fan.manual` | 可用 | GPU 风扇百分比，30–100，低于 30 拒绝 |
-| `fan.auto` | 可用 | 结束手动/曲线控制，交还驱动或厂商工具 |
-| `device.rename` | 可用 | 修改设备在手机 / 中继上的显示名 |
-| `volume.set` | 规划中 | Windows 主音量，待接 Core Audio |
-| `display.brightness` | 规划中 | 屏幕亮度，待接 WMI 亮度接口 |
-| `focus.dnd` | 规划中 | 通知免打扰，待接专注助手状态 |
-| `process.launch` | 规划中 | 启动进程，需先做白名单与参数校验 |
+| id | 状态 | 目标 | 说明 |
+| --- | --- | --- | --- |
+| `media.transport` | 可用 | 0.2 | 当前媒体会话的播放 / 暂停、上一首、下一首 |
+| `fan.manual` | 可用 | 0.2 | GPU 风扇百分比，30–100，低于 30 拒绝 |
+| `fan.auto` | 可用 | 0.2 | 结束手动/曲线控制，交还驱动或厂商工具 |
+| `device.rename` | 可用 | 0.2 | 修改设备在手机 / 中继上的显示名 |
+| `volume.set` | 规划中 | **1.0** | Windows 主音量，待接 Core Audio |
+| `display.brightness` | 规划中 | 后续 | 屏幕亮度，待接 WMI 亮度接口 |
+| `focus.dnd` | 规划中 | **1.0** | 通知免打扰，待接专注助手状态 |
+| `process.launch` | 规划中 | **1.0** | 启动进程，需先做白名单与参数校验 |
 
 `planned` 的能力会出现在发现列表里，但调用返回 `not_available`，不会静默执行。
+1.0 的能力主清单：主音量、免打扰、启动进程；屏幕亮度按设备能力决定是否暴露。
 
 ## API
 
@@ -40,6 +41,7 @@ GET /api/capabilities
       "group": "媒体",
       "state": "ready",
       "risk": "low",
+      "target": "0.2",
       "description": "控制 Windows 当前媒体会话……",
       "params": [
         { "name": "action", "type": "enum", "required": true,
@@ -90,7 +92,20 @@ GASW.Agent.exe --capabilities
 
 ## 下一步
 
-1. 音量（Core Audio）与屏幕亮度（WMI）从 `planned` 转 `ready`。
-2. 审计持久化到本地 JSON，并按天轮转。
-3. Android 端读取 `/api/capabilities` 动态渲染，不再硬编码。
-4. 场景层开始消费能力：进入时快照，退出时回滚。
+1. 1.0 能力：主音量（Core Audio）、免打扰、启动进程（白名单 + 参数校验）。
+2. 屏幕亮度按 WMI 能力检测决定是否暴露，不支持时明确不可用。
+3. 审计持久化到本地 JSON，并按天轮转。
+4. Android 已接 `capabilities` / `invoke` WebSocket 帧，下一步补快捷设置磁贴（1.0）。
+5. 场景层开始消费能力：进入时快照，退出时回滚。
+
+## 手机端
+
+Android 详情页新增「能力」tab，走 WebSocket：
+
+```json
+{ "type": "capabilities", "reply": "..." }
+{ "type": "invoke", "reply": "...", "id": "media.transport",
+  "params": { "action": "playpause" } }
+```
+
+Agent 回复 `type: "capabilities"` / `"invoke"`，手机端按注册表动态渲染，不硬编码能力列表。

@@ -70,8 +70,8 @@ pwsh tools/convert-bgm.ps1 -InputNcm "...ncm" -Format wav
 
 ```powershell
 pwsh tools/package.ps1
-Copy-Item dist\GASW-Setup-0.1.0-alpha.exe site\downloads\
-Copy-Item apps\android\build-output\GASW-debug.apk site\downloads\GASW-android-0.1.0-alpha.apk
+Copy-Item dist\GASW-Setup-0.1dev.exe site\downloads\
+Copy-Item apps\android\build-output\GASW-debug.apk site\downloads\GASW-android-0.1dev.apk
 ```
 
 ## 检查清单

@@ -2,7 +2,7 @@
 
 Zero-dependency relay server for GASW. It authenticates accounts, keeps the Windows
 agent reachable from the internet and caches enough telemetry that a phone which just
-woke up renders a full dashboard immediately. In the 0.1.0-alpha rework it is still a
+woke up renders a full dashboard immediately. In the 0.1dev rework it is still a
 telemetry bus; the capability/scene control plane will reuse the same transport.
 
 * **No runtime npm dependencies** — Node >= 20 builtins only, including a

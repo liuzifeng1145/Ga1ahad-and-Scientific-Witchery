@@ -19,7 +19,7 @@ sealed interface Screen {
 
 enum class RootTab { DEVICES, SETTINGS }
 
-enum class DetailTab { OVERVIEW, SENSORS, PROCESSES, HISTORY }
+enum class DetailTab { OVERVIEW, SENSORS, PROCESSES, HISTORY, CAPABILITIES }
 
 enum class RingKind { CPU, GPU, MEMORY, STORAGE }
 

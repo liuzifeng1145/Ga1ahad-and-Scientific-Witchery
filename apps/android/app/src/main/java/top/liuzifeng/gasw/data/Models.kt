@@ -27,6 +27,47 @@ data class HelloInfo(
     val retention: Retention = Retention(),
 )
 
+data class CapabilityParam(
+    val name: String = "",
+    val type: String = "",
+    val required: Boolean = false,
+    val description: String = "",
+    val min: Double? = null,
+    val max: Double? = null,
+    val options: List<String> = emptyList(),
+)
+
+data class CapabilityInfo(
+    val id: String = "",
+    val name: String = "",
+    val group: String = "",
+    val description: String = "",
+    val state: String = "planned",
+    val risk: String = "low",
+    val target: String = "0.2",
+    val params: List<CapabilityParam> = emptyList(),
+) {
+    val ready: Boolean get() = state == "ready"
+}
+
+data class CapabilityAudit(
+    val at: Double = 0.0,
+    val id: String = "",
+    val ok: Boolean = false,
+    val error: String? = null,
+)
+
+data class CapabilitiesInfo(
+    val capabilities: List<CapabilityInfo> = emptyList(),
+    val audit: List<CapabilityAudit> = emptyList(),
+)
+
+data class InvokeInfo(
+    val id: String = "",
+    val ok: Boolean = false,
+    val error: String? = null,
+)
+
 data class DeviceInfo(
     val id: String = "",
     val name: String = "",

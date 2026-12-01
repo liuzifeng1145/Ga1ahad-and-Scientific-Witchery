@@ -6,7 +6,7 @@
 
 GASW 是一个**桌面侧调度器**：把 Windows 主机当成智能家居里的一个「房间」，把媒体、音量、屏幕、风扇、免打扰、进程这些动作抽象成**能力**，再用**场景**与**自动化**把它们串起来。主机仍然是电脑，手机只是遥控器，中继是总线。
 
-当前版本：**0.1.0-alpha**（内部开发版；把 Excαlibur 1.2 完整复制为功能基线后重写的第一块地基，不是公开 beta）。
+当前版本：**0.1dev**（内部开发版；把 Excαlibur 1.2 完整复制为功能基线后重写的第一块地基，不是公开 beta）。
 
 当前阶段：**0.2 能力注册表（进行中）**。2026-12-01 起 Excαlibur 1.3 取消，GASW 成为唯一主线；能力注册表、调用 API 与控制台「能力」页已落地，详见 [docs/CAPABILITIES.md](docs/CAPABILITIES.md)。
 
@@ -30,7 +30,7 @@ GASW 最早并不是一个从零开始的新产品，而是 **Excαlibur 的 2.0
 
 > 截图来自本地预览服务（模拟数据），用于展示信息架构与视觉，不代表最终功能。
 
-## 0.1.0-alpha 包含什么
+## 0.1dev 包含什么
 
 - **独立身份**：新品牌、独立包标识（`top.liuzifeng.gasw`）、独立安装目录与注册表项，不再与 Excαlibur 共用数据。
 - **可构建重改版**：Windows 安装器（Inno 风格自绘安装器，C# 编译）与 Android APK 均可从本仓库源码构建。
@@ -52,14 +52,18 @@ POST /api/capabilities/invoke  按 id 调用，参数再次校验
 { "id": "fan.manual", "params": { "percent": 55 } }
 ```
 
-已可用：`media.transport`、`fan.manual`、`fan.auto`、`device.rename`；音量、屏幕亮度、免打扰、启动进程登记为 `planned`，不会伪装成可用。`GASW.Agent.exe --capabilities` 可在不开 GUI 的情况下导出注册表，供构建校验与后续 Android 动态渲染使用。
+已可用：`media.transport`、`fan.manual`、`fan.auto`、`device.rename`；音量、免打扰、启动进程登记为 `planned`，目标版本 **1.0**；屏幕亮度按设备能力决定是否暴露。`GASW.Agent.exe --capabilities` 可在不开 GUI 的情况下导出注册表，供构建校验与后续 Android 动态渲染使用。
+
+手机端详情页也新增了 **「能力」** tab：通过 WebSocket 的 `capabilities` / `invoke` 帧读取同一份注册表，动态渲染状态、参数和最近调用，不在手机里硬编码能力列表。
+
+**1.0 能力主清单**：主音量、免打扰、启动进程；Android 快捷设置磁贴（快捷菜单）也在 1.0 范围内。
 
 ## 它不是什么
 
 - **不是又一个监控面板**。监控是「感知层」，保留但不作为产品定义；GASW 的组织方式是能力 → 场景 → 自动化。
 - **不做 IoT 硬件**。不接灯带、插座、传感器；被调度的对象始终是这台电脑。
 - **不是 Excαlibur 的 2.0 续作**。它原本是 2.0 的设想，但因为功能不同已经独立成产品；不共享版本号，也不继承 Excαlibur 的发布节奏。
-- **不是公开 beta**。0.1.0-alpha 只用于内部测试；正式版完成前不对外发布。
+- **不是公开 beta**。0.1dev 只用于内部测试；正式版完成前不对外发布。
 
 ## 快速开始
 
@@ -67,7 +71,7 @@ POST /api/capabilities/invoke  按 id 调用，参数再次校验
 
 ```powershell
 # Windows 安装器
-dist\GASW-Setup-0.1.0-alpha.exe
+dist\GASW-Setup-0.1dev.exe
 
 # Android
 apps\android\build-output\GASW-debug.apk
@@ -82,7 +86,7 @@ apps\android\build-output\GASW-debug.apk
 powershell -NoProfile -ExecutionPolicy Bypass -File .\apps\windows-agent\build.ps1
 
 # 安装器（会先构建 agent）
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build-installer.ps1 -Version 0.1.0-alpha
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build-installer.ps1 -Version 0.1dev
 
 # Android（需要 JDK 21 + Android SDK 34）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\apps\android\build.ps1 -Test

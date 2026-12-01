@@ -5,11 +5,11 @@
 
 ## 1. 身份
 
-| 项目 | Excαlibur 1.2 | GASW 0.1.0-alpha |
+| 项目 | Excαlibur 1.2 | GASW 0.1dev |
 | --- | --- | --- |
 | 产品名 | Excαlibur | **GASW** / Ga1ahad and Scientific Witchery / 加拉哈德1号与科学性巫术 |
 | Windows 可执行文件 | `Excalibur.Agent.exe` | `GASW.Agent.exe` |
-| 安装器 | `Excalibur-Setup-1.2.exe` | `GASW-Setup-0.1.0-alpha.exe` |
+| 安装器 | `Excalibur-Setup-1.2.exe` | `GASW-Setup-0.1dev.exe` |
 | 卸载/安装目录 | `%LOCALAPPDATA%\Programs\Excαlibur` | `%LOCALAPPDATA%\Programs\GASW` |
 | 数据目录 | `%LOCALAPPDATA%\Excαlibur` | `%LOCALAPPDATA%\GASW` |
 | 环境变量 | `EXCALIBUR_DATA_DIR` / `EXCALIBUR_TLS_INSECURE` | `GASW_DATA_DIR` / `GASW_TLS_INSECURE` |
@@ -20,12 +20,12 @@
 
 ## 2. Android
 
-| 项目 | Excαlibur 1.2 | GASW 0.1.0-alpha |
+| 项目 | Excαlibur 1.2 | GASW 0.1dev |
 | --- | --- | --- |
 | applicationId / namespace | `cn.excalibur.monitor` | `top.liuzifeng.gasw` |
 | Java/Kotlin 包路径 | `cn/excalibur/monitor` | `top/liuzifeng/gasw` |
 | 应用标签 | Excαlibur | GASW |
-| 版本 | 1.2 (21) | 0.1.0-alpha (1) |
+| 版本 | 1.2 (21) | 0.1dev (1) |
 | 设计 token 前缀 | `Exc*`（`ExcCard` 等） | `Gasw*`（`GaswCard` 等） |
 | 资源前缀 | `exc_*` | `gasw_*` |
 | 主题 | `Theme.Excalibur` | `Theme.Gasw` |

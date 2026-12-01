@@ -98,6 +98,7 @@
     <string name="section_sensors">传感器</string>
     <string name="section_processes">进程</string>
     <string name="section_history">历史</string>
+<string name="section_capabilities">能力</string>
     <string name="detail_uptime">已运行 %1$s</string>
     <string name="detail_offline_hint">离线 · 显示最后一次同步的数据</string>
     <string name="ring_cpu">CPU</string>

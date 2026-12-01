@@ -396,6 +396,22 @@ namespace GASW.Net
                         ? Json.O("type", "ack", "reply", id, "ok", true)
                         : Json.O("type", "error", "reply", id, "code", "unsupported", "message", "unknown action")));
                     break;
+                case "capabilities":
+                    viewer.Conn.Send(Json.Write(Json.O(
+                        "type", "capabilities",
+                        "reply", id,
+                        "ok", true,
+                        "capabilities", _capabilities.List(),
+                        "audit", _capabilities.Audit())));
+                    break;
+                case "invoke":
+                    Dictionary<string, object> capParams = null;
+                    if (msg.ContainsKey("params")) capParams = msg["params"] as Dictionary<string, object>;
+                    var invokeResult = _capabilities.Invoke(Json.Str(msg, "id", ""), capParams);
+                    invokeResult["type"] = "invoke";
+                    invokeResult["reply"] = id;
+                    viewer.Conn.Send(Json.Write(invokeResult));
+                    break;
                 default:
                     viewer.Conn.Send(Json.Write(Json.O("type", "error", "reply", id, "code", "unsupported", "message", "unknown type")));
                     break;

@@ -25,6 +25,8 @@ object Protocol {
         data class Tick(val info: TickInfo, val raw: String = "") : Frame
         data class History(val info: HistoryInfo) : Frame
         data class Alert(val info: AlertInfo) : Frame
+        data class Capabilities(val info: CapabilitiesInfo) : Frame
+        data class Invoke(val info: InvokeInfo) : Frame
         data class ProtocolError(val code: String, val message: String = "") : Frame
         data class Ack(val reply: String? = null) : Frame
         data object Pong : Frame
@@ -40,6 +42,12 @@ object Protocol {
             "tick" -> Frame.Tick(tick(o), text)
             "history" -> Frame.History(history(o))
             "alert" -> Frame.Alert(alert(o))
+            "capabilities" -> Frame.Capabilities(capabilities(o))
+            "invoke" -> Frame.Invoke(InvokeInfo(
+                id = o.str("id").orEmpty(),
+                ok = o.bool("ok") ?: false,
+                error = o.str("error"),
+            ))
             "error" -> Frame.ProtocolError(
                 code = o.optString("code", "internal"),
                 message = o.optString("message", ""),
@@ -301,6 +309,44 @@ object Protocol {
         body = o.str("body"),
         ts = o.dbl("ts") ?: 0.0,
     )
+
+    // -------------------------------------------------------------- capabilities
+
+    fun capabilities(o: JSONObject): CapabilitiesInfo = CapabilitiesInfo(
+        capabilities = o.array("capabilities")?.objects()?.mapNotNull(::capability).orEmpty(),
+        audit = o.array("audit")?.objects()?.map { a ->
+            CapabilityAudit(
+                at = a.dbl("at") ?: 0.0,
+                id = a.str("id").orEmpty(),
+                ok = a.bool("ok") ?: false,
+                error = a.str("error"),
+            )
+        }.orEmpty(),
+    )
+
+    private fun capability(o: JSONObject): CapabilityInfo? {
+        val id = o.str("id") ?: return null
+        return CapabilityInfo(
+            id = id,
+            name = o.str("name") ?: id,
+            group = o.str("group").orEmpty(),
+            description = o.str("description").orEmpty(),
+            state = o.str("state") ?: "planned",
+            risk = o.str("risk") ?: "low",
+            target = o.str("target") ?: "0.2",
+            params = o.array("params")?.objects()?.map { p ->
+                CapabilityParam(
+                    name = p.str("name").orEmpty(),
+                    type = p.str("type").orEmpty(),
+                    required = p.bool("required") ?: false,
+                    description = p.str("description").orEmpty(),
+                    min = p.dbl("min"),
+                    max = p.dbl("max"),
+                    options = p.strings("options"),
+                )
+            }.orEmpty(),
+        )
+    }
 
     // ------------------------------------------------------------------ helpers
 

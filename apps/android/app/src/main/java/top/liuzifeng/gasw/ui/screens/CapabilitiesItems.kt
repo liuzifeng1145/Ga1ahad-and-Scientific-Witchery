@@ -1,0 +1,168 @@
+package top.liuzifeng.gasw.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import top.liuzifeng.gasw.data.CapabilitiesInfo
+import top.liuzifeng.gasw.data.CapabilityAudit
+import top.liuzifeng.gasw.data.CapabilityInfo
+import top.liuzifeng.gasw.ui.components.GaswCard
+import top.liuzifeng.gasw.ui.components.StatusPill
+import top.liuzifeng.gasw.ui.theme.GaswTheme
+import kotlin.math.roundToInt
+
+/**
+ * Capability list for the phone. The list and copy come from the agent registry;
+ * mobile never hardcodes which capabilities exist.
+ */
+fun LazyListScope.capabilitiesItems(
+    info: CapabilitiesInfo?,
+    error: String?,
+    onRefresh: () -> Unit,
+    onInvoke: (String, Map<String, Any>) -> Unit,
+) {
+    item(key = "cap-intro") {
+        val colors = GaswTheme.colors
+        GaswCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text("能力", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "由 Agent 能力注册表驱动。手机端不硬编码能力列表，新增能力只需要 PC 端注册。",
+                fontSize = 12.sp,
+                lineHeight = 18.sp,
+                color = colors.text2,
+            )
+        }
+    }
+
+    if (error != null) {
+        item(key = "cap-error") {
+            val colors = GaswTheme.colors
+            GaswCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+                Text(error, fontSize = 12.sp, color = colors.crit)
+                TextButton(onClick = onRefresh) { Text("重试") }
+            }
+        }
+    }
+
+    val caps = info?.capabilities.orEmpty()
+    if (caps.isEmpty() && error == null) {
+        item(key = "cap-loading") {
+            val colors = GaswTheme.colors
+            GaswCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+                Text("加载中…", fontSize = 12.sp, color = colors.text3)
+            }
+        }
+    }
+
+    items(caps, key = { it.id }) { cap ->
+        CapabilityCard(cap, onInvoke)
+    }
+
+    val audit = info?.audit.orEmpty()
+    if (audit.isNotEmpty()) {
+        item(key = "cap-audit-title") {
+            val colors = GaswTheme.colors
+            Text(
+                "最近调用",
+                modifier = Modifier.padding(start = 20.dp, top = 18.dp, bottom = 2.dp),
+                fontSize = 12.sp,
+                color = colors.text3,
+            )
+        }
+        items(audit.take(8), key = { "a-${it.at}-${it.id}" }) { entry ->
+            AuditRow(entry)
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun CapabilityCard(cap: CapabilityInfo, onInvoke: (String, Map<String, Any>) -> Unit) {
+    val colors = GaswTheme.colors
+    GaswCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.weight(1f)) {
+                Text(cap.name.ifBlank { cap.id }, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+                Text(
+                    cap.id,
+                    fontSize = 10.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = colors.text3,
+                )
+            }
+            StatusPill(
+                text = if (cap.ready) "READY" else "PLANNED",
+                color = if (cap.ready) colors.ok else colors.text3,
+                uppercase = true,
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(cap.description, fontSize = 12.sp, lineHeight = 18.sp, color = colors.text2)
+        Spacer(Modifier.height(4.dp))
+        val params = cap.params.joinToString(", ") { it.name + if (it.required) "*" else "" }.ifBlank { "无参数" }
+        Text(
+            "参数：$params · 风险：${cap.risk} · 目标：${cap.target}",
+            fontSize = 10.5.sp,
+            color = colors.text3,
+        )
+
+        if (!cap.ready) return@GaswCard
+
+        when (cap.id) {
+            "media.transport" -> Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = { onInvoke(cap.id, mapOf("action" to "prev")) }) { Text("上一首") }
+                TextButton(onClick = { onInvoke(cap.id, mapOf("action" to "playpause")) }) { Text("播放/暂停") }
+                TextButton(onClick = { onInvoke(cap.id, mapOf("action" to "next")) }) { Text("下一首") }
+            }
+            "fan.manual" -> {
+                var pct by remember(cap.id) { mutableIntStateOf(55) }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Slider(
+                        value = pct.toFloat(),
+                        onValueChange = { pct = it.roundToInt() },
+                        valueRange = 30f..100f,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(" $pct%", fontSize = 12.sp, color = colors.text2)
+                }
+                TextButton(onClick = { onInvoke(cap.id, mapOf("percent" to pct)) }) {
+                    Text("应用风扇转速")
+                }
+            }
+            "fan.auto" -> TextButton(onClick = { onInvoke(cap.id, emptyMap()) }) { Text("恢复自动") }
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun AuditRow(entry: CapabilityAudit) {
+    val colors = GaswTheme.colors
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(entry.id, fontSize = 11.5.sp, color = colors.text2)
+            Text(
+                if (entry.ok) "成功" else ("失败：" + (entry.error ?: "未知错误")),
+                fontSize = 10.5.sp,
+                color = if (entry.ok) colors.text3 else colors.crit,
+            )
+        }
+    }
+}

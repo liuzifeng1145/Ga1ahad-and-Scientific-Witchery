@@ -98,6 +98,7 @@
     <string name="section_sensors">Sensors</string>
     <string name="section_processes">Processes</string>
     <string name="section_history">History</string>
+<string name="section_capabilities">Actions</string>
     <string name="detail_uptime">Up %1$s</string>
     <string name="detail_offline_hint">Offline · showing the last synced data</string>
     <string name="ring_cpu">CPU</string>

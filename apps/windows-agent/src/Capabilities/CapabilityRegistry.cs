@@ -49,7 +49,7 @@ namespace GASW.Capabilities
         }
 
         void Add(string id, string name, string group, string description, string state,
-            string risk, List<Dictionary<string, object>> parameters)
+            string risk, List<Dictionary<string, object>> parameters, string target = "0.2")
         {
             _defs.Add(Json.O(
                 "id", id,
@@ -58,6 +58,7 @@ namespace GASW.Capabilities
                 "description", description,
                 "state", state,
                 "risk", risk,
+                "target", target,
                 "params", parameters));
         }
 
@@ -90,33 +91,33 @@ namespace GASW.Capabilities
                 });
 
             Add("volume.set", "主音量", "媒体",
-                "设置 Windows 主音量。当前版本尚未接入 Core Audio，计划在 0.2 能力批次实现。",
+                "设置 Windows 主音量。计划在 1.0 正式版接入 Core Audio。",
                 "planned", "low", new List<Dictionary<string, object>>
                 {
                     Param("percent", "number", true, "0–100", 0, 100)
-                });
+                }, "1.0");
 
             Add("display.brightness", "屏幕亮度", "显示",
                 "设置屏幕亮度。台式机通常不支持；计划先检测 WMI 亮度接口再暴露。",
                 "planned", "low", new List<Dictionary<string, object>>
                 {
                     Param("percent", "number", true, "0–100", 0, 100)
-                });
+                }, "后续");
 
             Add("focus.dnd", "免打扰", "专注",
-                "开启/关闭 Windows 通知免打扰。需要接入专注助手/通知状态，当前未实现。",
+                "开启/关闭 Windows 通知免打扰。计划在 1.0 正式版接入专注助手/通知状态。",
                 "planned", "low", new List<Dictionary<string, object>>
                 {
                     Param("enabled", "boolean", true, "true 开启，false 关闭")
-                });
+                }, "1.0");
 
             Add("process.launch", "启动进程", "进程",
-                "启动一个可执行文件或 URI。出于安全考虑会先做白名单与参数校验，当前未实现。",
+                "启动一个可执行文件或 URI。计划在 1.0 正式版加入，并先做白名单与参数校验。",
                 "planned", "high", new List<Dictionary<string, object>>
                 {
                     Param("target", "string", true, "可执行文件路径或已登记别名"),
                     Param("args", "string", false, "命令行参数")
-                });
+                }, "1.0");
         }
 
         public List<object> List()

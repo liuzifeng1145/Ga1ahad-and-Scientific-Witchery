@@ -1,6 +1,6 @@
 # GASW 构建与产物校验
 
-本文档覆盖 Windows、Android、安装器与官网四条构建链路，以及 0.1.0-alpha 的产物校验方法。
+本文档覆盖 Windows、Android、安装器与官网四条构建链路，以及 0.1dev 的产物校验方法。
 
 ## 工具链
 
@@ -45,8 +45,8 @@ snapshot + tick JSON，用于确认传感器 ID（`gasw:*`）与协议字段。
 ## 安装器
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build-installer.ps1 -Version 0.1.0-alpha
-# 产物：dist/GASW-Setup-0.1.0-alpha.exe
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build-installer.ps1 -Version 0.1dev
+# 产物：dist/GASW-Setup-0.1dev.exe
 ```
 
 安装器会把 `apps/windows-agent/dist`、`.tools/runtime-stage`、README、协议文档与
@@ -62,8 +62,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\apps\android\build.ps1 -Te
 ```
 
 - `-Test` 同时跑 JVM 单元测试（Endpoint / Protocol / RingMath）。
-- 0.1.0-alpha 使用 debug 签名；发布前替换为长期 release keystore（见 `docs/DECISIONS.md`）。
-- 包标识：`top.liuzifeng.gasw`，versionCode 1，versionName `0.1.0-alpha`。
+- 0.1dev 使用 debug 签名；发布前替换为长期 release keystore（见 `docs/DECISIONS.md`）。
+- 包标识：`top.liuzifeng.gasw`，versionCode 1，versionName `0.1dev`。
 
 ## 官网
 

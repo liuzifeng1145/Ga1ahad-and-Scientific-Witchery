@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import top.liuzifeng.gasw.data.Account
+import top.liuzifeng.gasw.data.CapabilitiesInfo
+import org.json.JSONObject
 import top.liuzifeng.gasw.data.AuthProvider
 import top.liuzifeng.gasw.data.CloudDevice
 import top.liuzifeng.gasw.data.ConnTarget
@@ -123,6 +125,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _hello = MutableStateFlow<HelloInfo?>(null)
     val hello: StateFlow<HelloInfo?> = _hello
+
+    private val _capabilities = MutableStateFlow<CapabilitiesInfo?>(null)
+    val capabilities: StateFlow<CapabilitiesInfo?> = _capabilities
+    private val _capabilityError = MutableStateFlow<String?>(null)
+    val capabilityError: StateFlow<String?> = _capabilityError
 
     private val _snapshot = MutableStateFlow<SnapshotInfo?>(null)
     val snapshot: StateFlow<SnapshotInfo?> = _snapshot
@@ -702,6 +709,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 _history.value = HistoryUi.Ready(seconds, frame.info)
             }
             is Protocol.Frame.Alert -> addAlert(frame.info)
+            is Protocol.Frame.Capabilities -> {
+                _capabilities.value = frame.info
+                _capabilityError.value = null
+            }
+            is Protocol.Frame.Invoke -> {
+                if (frame.info.ok) {
+                    _capabilityError.value = null
+                    client.command("capabilities")
+                } else {
+                    _capabilityError.value = frame.info.error ?: "调用失败"
+                }
+            }
             is Protocol.Frame.ProtocolError -> Unit
             else -> Unit
         }
@@ -911,6 +930,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** 发送媒体控制命令给 PC 端（playpause / next / prev）。 */
     fun mediaCommand(op: String) {
         client.command("media") { put("op", op) }
+    }
+
+    /** 能力发现：由 Agent 的注册表驱动，手机端不硬编码列表。 */
+    fun loadCapabilities() {
+        if (!client.connected) {
+            _capabilityError.value = "未连接"
+            return
+        }
+        _capabilityError.value = null
+        client.command("capabilities")
+    }
+
+    fun invokeCapability(id: String, params: Map<String, Any> = emptyMap()) {
+        val obj = JSONObject()
+        params.forEach { (k, v) -> obj.put(k, v) }
+        client.command("invoke") {
+            put("id", id)
+            put("params", obj)
+        }
     }
 
     /** 切换 MSI Afterburner 预设（1–5）。 */

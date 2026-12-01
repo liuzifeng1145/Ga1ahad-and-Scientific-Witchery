@@ -99,6 +99,7 @@
     <string name="section_sensors">感測器</string>
     <string name="section_processes">處理程序</string>
     <string name="section_history">歷史</string>
+<string name="section_capabilities">能力</string>
     <string name="detail_uptime">已執行 %1$s</string>
     <string name="detail_offline_hint">离線 · 顯示最後一次同步的數據</string>
     <string name="ring_cpu">CPU</string>

@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0-alpha",
+  "version": "0.1dev",
   "notes": "GASW 首个重改版：独立品牌与包标识、新手引导无音乐、保留硬件监控与中继",
   "releasedAt": "2026-12-01"
 }

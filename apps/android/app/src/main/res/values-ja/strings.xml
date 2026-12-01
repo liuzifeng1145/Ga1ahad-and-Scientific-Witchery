@@ -84,6 +84,7 @@
     <string name="section_sensors">計測</string>
     <string name="section_processes">稼働</string>
     <string name="section_history">履歴</string>
+<string name="section_capabilities">機能</string>
     <string name="detail_uptime">稼働 %1$s</string>
     <string name="detail_offline_hint">下に引いて更新してください</string>
     <string name="ring_cpu">CPU</string>

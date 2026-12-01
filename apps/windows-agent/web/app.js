@@ -1104,7 +1104,8 @@ function renderCapabilities(data) {
 
     const meta = document.createElement('small');
     const params = (cap.params || []).map(p => `${p.name}${p.required ? '*' : ''}`).join(', ') || '无参数';
-    meta.textContent = `参数：${params} · 风险：${cap.risk || 'low'}`;
+    const target = cap.target ? ` · 目标：${cap.target}` : '';
+    meta.textContent = `参数：${params} · 风险：${cap.risk || 'low'}${target}`;
     item.appendChild(meta);
 
     const actions = document.createElement('div');
@@ -1522,7 +1523,7 @@ async function initOnboarding() {
     if (pair && pair.pin) $('#onboardPin').textContent = String(pair.pin).split('').join(' ');
   } catch { }
 
-  // 新手引导不播放音乐：0.1.0-alpha 起移除引导音轨与相关开关。
+  // 新手引导不播放音乐：0.1dev 起移除引导音轨与相关开关。
 
   const goto = (step) => {
     state.onboardStep = Math.max(1, Math.min(ONBOARD_STEPS, step));
@@ -1625,14 +1626,14 @@ function renderStorageSpace(disks) {
   if (total) total.textContent = all ? `${fmt.bytes(used)} / ${fmt.bytes(all)}` : '';
 }
 
-/* 更新检查：0.1.0-alpha 开发版仅回显版本，不访问外部更新源。 */
+/* 更新检查：0.1dev 开发版仅回显版本，不访问外部更新源。 */
 async function checkForUpdates() {
   const hint = $('#updateHint');
   const btn = $('#checkUpdate');
   if (btn) { btn.disabled = true; btn.textContent = '检查中…'; }
   try {
     const ping = await fetch('/api/ping').then(r => r.json()).catch(() => ({}));
-    const cur = ping.agentVersion || '0.1.0-alpha';
+    const cur = ping.agentVersion || '0.1dev';
     hint.textContent = `${cur} · 开发版，暂无更新通道`;
   } catch {
     hint.textContent = '开发版，暂无更新通道';

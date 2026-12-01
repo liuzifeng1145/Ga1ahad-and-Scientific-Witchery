@@ -456,7 +456,7 @@ private fun UpdateCheckRow() {
     }
 }
 
-/** 0.1.0-alpha 为开发版：不访问外部更新源，只回显当前版本。 */
+/** 0.1dev 为开发版：不访问外部更新源，只回显当前版本。 */
 object UpdateChecker {
     suspend fun check(): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val current = top.liuzifeng.gasw.BuildConfig.VERSION_NAME
