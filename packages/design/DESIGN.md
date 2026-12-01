@@ -1,131 +1,70 @@
-# Excαlibur Design System — "Aether Glass"
+# GASW Design System
 
-A calm, dense, Apple-grade monitoring surface. Reference points: iOS 17 Settings +
-Screen Time usage rings, Apple Health cards, macOS System Settings insets. Dark is
-the primary theme; light must be a first-class citizen, not an afterthought.
+GASW 的视觉隐喻是「炼金术 + 机房」：深色、克制、精确，用少量古金与祖母绿标记可操作的
+东西。设计目标是让一台电脑看起来像可以被编排的房间，而不是仪表盘拼贴。
 
-Brand: *Excαlibur* — Mili reference. The alpha is part of the wordmark: `Excαlibur`.
-Never write `Excalibur` in UI copy. Accent is an iridescent aether gradient
-(violet → cyan) used sparingly: one hero element per screen.
+## 1. 品牌
 
-## 1. Colour tokens
+- 字标：`GASW`，左侧是六边炼金环 + `G` + 祖母绿节点的标记。
+- 全称：`Ga1ahad and Scientific Witchery`（注意是数字 `1`）。
+- 中文名：`加拉哈德1号与科学性巫术`。
+- 语气：短句、具体、可执行；不用「赋能」「生态」「全方位」这类词。
+- 不把 Mili 的封面、角色或歌词当作产品 UI 的一部分；官网的 BGM/封面是独立展示层。
 
-| token | dark | light | use |
+## 2. 颜色
+
+| Token | Dark | Light | 用途 |
 | --- | --- | --- | --- |
-| `bg` | `#08090C` | `#F2F2F7` | window background |
-| `bg-2` | `#0E1015` | `#FFFFFF` | grouped list background |
-| `card` | `#15171E` | `#FFFFFF` | card fill |
-| `card-2` | `#1C1F27` | `#F7F7FA` | nested / pressed fill |
-| `stroke` | `rgba(255,255,255,.075)` | `rgba(0,0,0,.065)` | 1px hairlines |
-| `text` | `#F4F5F7` | `#0B0C10` | primary |
-| `text-2` | `#9AA1AF` | `#6B7280` | secondary |
-| `text-3` | `#656C7A` | `#9CA3AF` | tertiary / units |
-| `sep` | `rgba(255,255,255,.08)` | `rgba(60,60,67,.20)` | separators |
-| `fill` | `rgba(255,255,255,.06)` | `rgba(120,120,128,.12)` | tracks, chips |
-| `accent-a` | `#8B5CF6` | `#7C3AED` | gradient start |
-| `accent-b` | `#22D3EE` | `#0891B2` | gradient end |
-| `ok` | `#30D158` | `#248A3D` | online, healthy |
-| `warn` | `#FFD60A` | `#B25000` | warning |
-| `crit` | `#FF453A` | `#D70015` | critical |
+| `bg` | `#08110D` | `#F2F2F7` | 窗口背景 |
+| `bg-2` | `#0D1713` | `#FFFFFF` | 分组列表 |
+| `card` | `#141D18` | `#FFFFFF` | 卡片 |
+| `card-2` | `#1A2620` | `#F7F7FA` | 嵌套 / 按压 |
+| `text` | `#F4F5F2` | `#0B0C10` | 主文字 |
+| `text-2` | `#9AA8A0` | `#6B7280` | 次文字 |
+| `text-3` | `#66756D` | `#9CA3AF` | 三级 / 单位 |
+| `accent-a` | `#5EEAD4` | `#0F766E` | 主强调（祖母绿） |
+| `accent-b` | `#E7C27A` | `#A16207` | 次强调（古金） |
+| `ok` | `#30D158` | `#248A3D` | 在线 / 健康 |
+| `warn` | `#FFD60A` | `#B25000` | 警告 |
+| `crit` | `#FF453A` | `#D70015` | 危险 |
 
-Semantic series colours (same in both themes, tuned per theme):
+系列色（温度、风扇、CPU、GPU、内存、磁盘、网络）保持语义稳定；品牌强调只用于**一个**
+主元素/屏，不把整页刷成绿色。
 
-| series | dark | light |
-| --- | --- | --- |
-| CPU | `#A78BFA` | `#7C3AED` |
-| GPU | `#38BDF8` | `#0284C7` |
-| Memory | `#34D399` | `#059669` |
-| Storage | `#60A5FA` | `#2563EB` |
-| Network ↓ | `#FBBF24` | `#B45309` |
-| Network ↑ | `#F472B6` | `#BE185D` |
-| Temp | `#FB7185` | `#E11D48` |
-| Fan | `#94A3B8` | `#475569` |
+## 3. 字体
 
-Rules: never more than 2 accent hues per card; gradient is used for the *hero ring*
-and the app mark only; every number is tabular-nums.
+- 中文：HarmonyOS Sans SC（随包），回退 PingFang SC / Microsoft YaHei。
+- 西文与数字：HarmonyOS Sans SC 的拉丁部分 + 系统等宽（`--mono`）。
+- 大标题可用 Georgia / 宋体衬线（官网），产品 UI 不用衬线，保持工具感。
+- 数字一律 `font-variant-numeric: tabular-nums`。
 
-## 2. Type scale
+## 4. 空间与形状
 
-Font stack: `-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text",
-"Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif`.
+- 4 px 基准；卡片圆角 14–20 px，弹层 28 px。
+- 分隔线 1 px，透明度 ≤ 13%；阴影用于层级而非装饰。
+- 触摸目标 ≥ 44 px；移动端底部导航与固定胶囊要为安全区留白。
 
-| role | size / line | weight | tracking |
-| --- | --- | --- | --- |
-| LargeTitle | 34 / 41 | 700 | -0.4 |
-| Title1 | 28 / 34 | 700 | -0.3 |
-| Title2 | 22 / 28 | 600 | -0.2 |
-| Headline | 17 / 22 | 600 | -0.1 |
-| Body | 17 / 22 | 400 | 0 |
-| Callout | 16 / 21 | 400 | 0 |
-| Subhead | 15 / 20 | 400 | 0 |
-| Footnote | 13 / 18 | 400 | 0 |
-| Caption | 12 / 16 | 400 | 0.1 |
-| Mono | 13 / 18 | 500 | 0 | (metrics identifier, mono stack)
+## 5. 图标
 
-Numbers: `font-variant-numeric: tabular-nums`. Big metric values use 44/48 w600 with
--1.2 tracking (the "hero number").
+- 线性、1.5–1.8 px 描边、圆角端点；不混用实心与线性。
+- 应用图标：深绿圆角方块、古金六边环、象牙白 `G`、祖母绿节点。
+- 生成脚本：`tools/make-icon.py`（ICO + Android adaptive foreground + 预览图）。
 
-## 3. Spacing, radius, elevation
+## 6. 动效
 
-* Spacing scale: 4, 8, 12, 16, 20, 24, 32, 40. Screen gutter **16**. Card padding **16** (compact 14).
-* Radius: `sm 10`, `md 14`, `lg 20`, `xl 28`, `pill 999`. Cards use **20**; sheets **28** top corners.
-* Elevation dark: `0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px rgba(0,0,0,.45)`.
-  Light: `0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.06)`.
-* Hairlines are 1 physical px (`0.5px` CSS on 2x), never a full 1px border on all sides —
-  use inset separators between rows.
+- 时长 200–400 ms；页面揭示 900 ms。
+- 只动 `opacity` / `transform`；尊重 `prefers-reduced-motion`。
+- BGM 胶囊的均衡器只在播放时动；不使用无意义的循环动画。
 
-## 4. Motion
+## 7. 网页
 
-* Standard curve `cubic-bezier(.32,.72,0,1)`, 280 ms; springs for interactive elements
-  `response .35, dampingFraction .82`.
-* Numbers animate by interpolating the value, never the layout.
-* Ring arcs animate stroke-dashoffset 450 ms; sparkline draws left→right 600 ms once, then morphs.
-* Respect `prefers-reduced-motion`: no springs, opacity-only.
+- 中文首页为源，英文页同结构；正文最大宽度 1180 px。
+- 封面作为全屏模糊背景 + Hero 中的清晰框；前景用暗色渐变保证可读。
+- 歌词面板：左列滚动歌词（当前行高亮），右列 NOW + 制作信息；点击行 seek。
+- 不引入外部字体/CDN；离线打开 `site/index.html` 也应可读（BGM 除外）。
 
-## 5. Layout archetypes
+## 8. 文案规则
 
-**Large-title navigation.** 34 pt title, collapses to a 17 pt centered title with a
-translucent blurred bar once scrolled 32 px. Right-side circular icon buttons (36 pt,
-`fill` background) for add/refresh/settings.
-
-**Inset grouped list** (Settings/Sensors): rounded 20 card, rows 52 pt min, 16 pt
-horizontal inset, leading 28 pt icon tile (radius 7, semantic tint at 18 % opacity),
-title 17, trailing value 17 `text-2` tabular, hairline separator inset 60 from left.
-
-**Hero ring card.** 2×2 ring grid on phone: 148 pt ring, 10 pt stroke, rounded caps,
-track = 12 % white. Centre: value 28/`semibold` + unit 12 `text-3` underneath.
-Label + threshold colour under the ring. Tapping a ring opens its detail sheet.
-
-**Metric card.** Title row (icon + name + trailing chevron), big number, sub-line,
-then a 56 pt sparkline with 18 % gradient fill. Cards 20 radius, 16 padding, 12 gap.
-
-**Status pill.** 6 pt dot + 12 pt caption uppercase tracking .08em; online green,
-stale amber, offline red, paused slate.
-
-**Tab bar.** 5 items max (Overview / Sensors / Processes / History / Settings), 49 pt +
-safe area, translucent blur `saturate(180%) blur(20px)`, selected tint = accent-a,
-unselected `text-3`, 10 pt labels.
-
-## 6. Component notes
-
-* **RingGauge** — value 0…1, optional second (thin) arc for min/max; colour semantic;
-  warning state swaps arc to `warn`/`crit` and adds a 2 px outer glow.
-* **Sparkline** — monotone cubic interpolation, 2 pt line, 18 % → 0 gradient fill, no axes,
-  optional end dot pulsing when live.
-* **SensorRow** — name, source chip (`AIDA64` / `HWiNFO` / `Native`, 10 pt uppercase,
-  `fill` bg), value + unit right aligned, tap → line chart sheet with min/avg/max.
-* **ProcessRow** — 2-line: name + pid; trailing CPU %, thin 3 pt bar under the row tinted by load.
-* **EmptyState** — 64 pt glyph in `fill` circle, Title2, one-line Subhead in `text-2`,
-  primary button (pill, 48 pt, gradient only for the single primary CTA on that screen).
-* **Sheet** — 28 radius top, grabber 36×5, 20 padding, detents: 55 % and full.
-* **Skeleton** — shimmer used only on first load, max 800 ms.
-
-## 7. Copy
-
-Chinese-first UI with an English voice option. Tone: quiet, technical, confident.
-Device states: 在线 / 休眠 / 离线 / 已暂停. Sensor source chips stay Latin
-(`AIDA64`, `HWiNFO`, `NATIVE`). Units always separated by a thin space.
-
-The app mark: a 24 pt alpha `α` inside a 1.5 pt gradient-stroked circle; the letter is
-clipped by the circle on the right, echoing a blade. Wordmark `Excαlibur` in Title1
-with the `α` in `accent-b`.
+- 状态用事实：`0.1.0-alpha · 开发中`，不写「即将颠覆」。
+- 能力状态使用 `SHIPPED 1.x` / `PLANNED`，不把路线图伪装成已上线。
+- 危险操作说明后果与回滚方式；不隐藏失败。

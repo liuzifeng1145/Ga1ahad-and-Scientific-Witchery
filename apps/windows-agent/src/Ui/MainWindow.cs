@@ -5,12 +5,12 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
-using Excalibur.Core;
+using GASW.Core;
 
-namespace Excalibur.Ui
+namespace GASW.Ui
 {
     /// <summary>
-    /// The actual desktop window: a dark WinForms shell that hosts the Excαlibur console in
+    /// The actual desktop window: a dark WinForms shell that hosts the GASW console in
     /// WebView2 (the same HTML the phone/browser gets, so the design stays in one place).
     /// Closing hides to the tray; the app keeps sampling and serving.
     /// </summary>
@@ -30,7 +30,7 @@ namespace Excalibur.Ui
             _cfg = cfg;
             _url = "http://127.0.0.1:" + cfg.HttpPort + "/?desktop=1";
 
-            Text = "Excαlibur";
+            Text = "GASW";
             BackColor = Color.FromArgb(8, 9, 12);
             ForeColor = Color.FromArgb(244, 245, 247);
             MinimumSize = new Size(1024, 700);

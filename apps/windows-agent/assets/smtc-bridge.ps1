@@ -1,4 +1,4 @@
-﻿# Excαlibur SMTC bridge: reads Windows media sessions and writes JSON for the agent.
+﻿# GASW SMTC bridge: reads Windows media sessions and writes JSON for the agent.
 $ErrorActionPreference = 'Continue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $outFile = Join-Path $here 'smtc.json'

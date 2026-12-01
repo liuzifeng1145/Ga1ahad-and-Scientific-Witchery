@@ -1,7 +1,5 @@
 {
-  "version": "1.1.0",
-  "notes": "磁盘两卡 / SMTC 媒体控制 / 风扇曲线 / 扫码配对 / 鸿蒙黑体",
-  "url": "https://wwbuh.lanzoul.com/b00q1tkuoh",
-  "password": "9t88",
-  "releasedAt": "2026-10-29"
+  "version": "0.1.0-alpha",
+  "notes": "GASW 首个重改版：独立品牌与包标识、新手引导无音乐、保留硬件监控与中继",
+  "releasedAt": "2026-12-01"
 }

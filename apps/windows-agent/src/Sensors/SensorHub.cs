@@ -8,10 +8,10 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
-using Excalibur.Core;
+using GASW.Core;
 using Microsoft.Win32;
 
-namespace Excalibur.Sensors
+namespace GASW.Sensors
 {
     public sealed class TickEventArgs : EventArgs
     {
@@ -32,7 +32,7 @@ namespace Excalibur.Sensors
     /// <summary>Owns the provider chain, resolves canonical metric values, keeps history and threshold alerts.</summary>
     public sealed class SensorHub
     {
-        public const string AgentVersion = "1.0.0";
+        public const string AgentVersion = "0.1.0-alpha";
 
         readonly Config _cfg;
         int _fanProfile;
@@ -781,7 +781,7 @@ namespace Excalibur.Sensors
                 using (var proc = Process.GetProcessById((int)pid))
                 {
                     string name = proc.ProcessName;
-                    if (name.StartsWith("Excalibur", StringComparison.OrdinalIgnoreCase)) return "";
+                    if (name.StartsWith("GASW", StringComparison.OrdinalIgnoreCase)) return "";
                     return name + ".exe";
                 }
             }
@@ -951,9 +951,9 @@ namespace Excalibur.Sensors
 
             // Synthetic readings so every client (including the phone) shows FPS and
             // total power without extra UI work: they ride the normal sensor list.
-            list.Add(Json.O("id", "exc:game.fps", "name", "游戏帧率", "sensor", "Game", "type", "usage",
+            list.Add(Json.O("id", "gasw:game.fps", "name", "游戏帧率", "sensor", "Game", "type", "usage",
                 "unit", "FPS", "source", "rtss"));
-            list.Add(Json.O("id", "exc:power.total", "name", "整机功耗（估算）", "sensor", "Power", "type", "power",
+            list.Add(Json.O("id", "gasw:power.total", "name", "整机功耗（估算）", "sensor", "Power", "type", "power",
                 "unit", "W", "source", "estimate"));
 
             var thresholds = new List<object>();
@@ -1024,8 +1024,8 @@ namespace Excalibur.Sensors
         public Dictionary<string, object> BuildTick(Dictionary<string, object> metrics, Dictionary<string, double> values, List<Sensor> catalogue)
         {
             var sensors = new Dictionary<string, object>(StringComparer.Ordinal);
-            if (!double.IsNaN(_lastFps) && _lastFps >= 0) sensors["exc:game.fps"] = Math.Round(_lastFps, 1);
-            if (!double.IsNaN(_lastPowerEstimate)) sensors["exc:power.total"] = _lastPowerEstimate;
+            if (!double.IsNaN(_lastFps) && _lastFps >= 0) sensors["gasw:game.fps"] = Math.Round(_lastFps, 1);
+            if (!double.IsNaN(_lastPowerEstimate)) sensors["gasw:power.total"] = _lastPowerEstimate;
             foreach (var s in catalogue)
             {
                 if (double.IsNaN(s.Value) || double.IsInfinity(s.Value)) continue;

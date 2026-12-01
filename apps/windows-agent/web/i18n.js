@@ -1,5 +1,5 @@
 /**
- * Excαlibur web console i18n.
+ * GASW web console i18n.
  *
  * Strategy: translate after render. The console builds its HTML with template strings, so
  * instead of refactoring every one of them we walk the DOM (and re-walk on mutations) and
@@ -143,7 +143,7 @@
     ja: [[/^(\d+)\s*小时\s*(\d+)\s*分钟$/, (m) => `稼働 ${m[1]} 時間 ${m[2]} 分`]],
   };
 
-  let lang = localStorage.getItem('exa-lang') || null;
+  let lang = localStorage.getItem('gasw-lang') || null;
   let serverLang = null;
   const supported = ['zh-CN', 'zh-TW', 'zh-HK', 'en', 'ja'];
   const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA']);
@@ -200,7 +200,7 @@
     });
     sel.addEventListener('change', () => {
       lang = sel.value;
-      localStorage.setItem('exa-lang', lang);
+      localStorage.setItem('gasw-lang', lang);
       document.__exa_lang = lang;
       fetch('/api/settings', {
         method: 'POST',

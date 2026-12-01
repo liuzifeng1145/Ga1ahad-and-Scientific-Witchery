@@ -1,8 +1,8 @@
 {
-  "name": "@excalibur/relay",
+  "name": "@gasw/relay",
   "version": "1.0.0",
   "private": true,
-  "description": "Excαlibur relay server - zero-dependency Node WebSocket relay for the Excαlibur hardware monitor",
+  "description": "GASW relay server - zero-dependency Node WebSocket relay for the GASW hardware monitor",
   "type": "module",
   "engines": {
     "node": ">=20"

@@ -5,10 +5,10 @@ using System.Globalization;
 using System.IO.MemoryMappedFiles;
 using System.Text;
 using System.Text.RegularExpressions;
-using Excalibur.Core;
+using GASW.Core;
 using Microsoft.Win32;
 
-namespace Excalibur.Sensors
+namespace GASW.Sensors
 {
     /// <summary>
     /// Reads AIDA64's "External Applications → Enable shared memory" channel (an XML fragment

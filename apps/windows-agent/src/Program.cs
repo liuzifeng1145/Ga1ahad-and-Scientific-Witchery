@@ -6,12 +6,12 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
-using Excalibur.Core;
-using Excalibur.Net;
-using Excalibur.Sensors;
-using Excalibur.Ui;
+using GASW.Core;
+using GASW.Net;
+using GASW.Sensors;
+using GASW.Ui;
 
-namespace Excalibur
+namespace GASW
 {
     internal static class ConsoleBoot
     {
@@ -52,7 +52,7 @@ namespace Excalibur
         const int SwHide = 0;
 
 
-        /// <summary>把未处理异常写进 %LOCALAPPDATA%\Excαlibur\crash.log，便于用户回传。</summary>
+        /// <summary>把未处理异常写进 %LOCALAPPDATA%\GASW\crash.log，便于用户回传。</summary>
         static void InstallCrashHandlers()
         {
             AppDomain.CurrentDomain.UnhandledException += (s, e) =>
@@ -68,7 +68,7 @@ namespace Excalibur
             try
             {
                 var dir = System.IO.Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Excαlibur");
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GASW");
                 System.IO.Directory.CreateDirectory(dir);
                 var file = System.IO.Path.Combine(dir, "crash.log");
                 var sb = new System.Text.StringBuilder();
@@ -147,7 +147,7 @@ namespace Excalibur
         {
             try
             {
-                ExcaliburService.RunAsService();
+                GASWService.RunAsService();
                 return 0;
             }
             catch (Exception ex)
@@ -178,7 +178,7 @@ namespace Excalibur
 
         static int ShowHelp()
         {
-            Console.WriteLine("Excαlibur Agent " + SensorHub.AgentVersion);
+            Console.WriteLine("GASW Agent " + SensorHub.AgentVersion);
             Console.WriteLine("  (no args)     桌面应用：控制台窗口 + 托盘");
             Console.WriteLine("  --minimized   启动后只留托盘");
             Console.WriteLine("  --headless    不开窗口，仅后台服务（调试）");
@@ -202,15 +202,15 @@ namespace Excalibur
             {
                 try
                 {
-                    using (var show = EventWaitHandle.OpenExisting(@"Local\Excαlibur.ShowWindow"))
+                    using (var show = EventWaitHandle.OpenExisting(@"Local\GASW.ShowWindow"))
                         show.Set();
                 }
                 catch { }
                                 try
                 {
                     System.Windows.Forms.MessageBox.Show(
-                        "Excαlibur 已经在运行，已为你打开控制台窗口。\n\n如果没看到窗口，请点任务栏右下角的托盘图标。",
-                        "Excαlibur", System.Windows.Forms.MessageBoxButtons.OK,
+                        "GASW 已经在运行，已为你打开控制台窗口。\n\n如果没看到窗口，请点任务栏右下角的托盘图标。",
+                        "GASW", System.Windows.Forms.MessageBoxButtons.OK,
                         System.Windows.Forms.MessageBoxIcon.Information);
                 }
                 catch { }
@@ -219,7 +219,7 @@ return 0;
 
             {
 
-                Log.Info("Excαlibur agent starting · data dir " + Config.DataDir);
+                Log.Info("GASW agent starting · data dir " + Config.DataDir);
                 _hub.Start();
                 Thread.Sleep(600);
 
@@ -229,7 +229,7 @@ return 0;
                 relay.Start();
                 Log.Info("primary source: " + _hub.PrimarySource + " · console http://127.0.0.1:" + _cfg.HttpPort + "/");
 
-                using (var showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Excαlibur.ShowWindow"))
+                using (var showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\GASW.ShowWindow"))
                 {
                     var waiter = new Thread(() =>
                     {
@@ -260,7 +260,7 @@ return 0;
             }
         }
 
-        /// <summary>True when an Excαlibur console already answers on this port.</summary>
+        /// <summary>True when an GASW console already answers on this port.</summary>
         static bool ExistingInstanceRunning(int port)
         {
             try

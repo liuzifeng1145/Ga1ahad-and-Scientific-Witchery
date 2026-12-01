@@ -7,11 +7,11 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
-using Excalibur.Core;
-using Excalibur.Sensors;
-using Excalibur.Ui;
+using GASW.Core;
+using GASW.Sensors;
+using GASW.Ui;
 
-namespace Excalibur.Net
+namespace GASW.Net
 {
     /// <summary>
     /// Tiny HTTP/1.1 + WebSocket endpoint: serves the dashboard, exposes a small JSON API and
@@ -200,7 +200,7 @@ namespace Excalibur.Net
 
         bool PinMatches(HttpRequest request)
         {
-            string pin = request.Query("pin") ?? request.Header("x-excalibur-pin");
+            string pin = request.Query("pin") ?? request.Header("x-gasw-pin");
             return !string.IsNullOrEmpty(pin) && string.Equals(pin, Pin, StringComparison.Ordinal);
         }
 
@@ -648,40 +648,6 @@ namespace Excalibur.Net
                 WriteJson(stream, 200, Json.O("games", _hub.Games.Cast<object>().ToList()));
                 return;
             }
-            if (path == "/api/media/onboarding")
-            {
-                // Onboarding soundtrack slot. We never ship a copyrighted track: the user
-                // drops their own file here and it is only served to the local page.
-                string mediaFile = OnboardingMediaPath();
-                if (mediaFile != null)
-                {
-                    var info = new FileInfo(mediaFile);
-                    WriteJson(stream, 200, Json.O("exists", true, "size", info.Length, "name", info.Name,
-                        "contentType", AudioContentType(mediaFile)));
-                }
-                else
-                {
-                    WriteJson(stream, 200, Json.O("exists", false,
-                        "hint", "把音频放到 " + Path.Combine(Config.DataDir, "onboarding.mp3")));
-                }
-                return;
-            }
-            if (path == "/media/onboarding.mp3")
-            {
-                string mediaFile2 = OnboardingMediaPath();
-                if (mediaFile2 == null)
-                {
-                    WriteJson(stream, 404, Json.O("error", "not_found"));
-                    return;
-                }
-                byte[] data = File.ReadAllBytes(mediaFile2);
-                var head = Encoding.ASCII.GetBytes(
-                    "HTTP/1.1 200 OK\r\nContent-Type: " + AudioContentType(mediaFile2) + "\r\nContent-Length: " + data.Length +
-                    "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n");
-                stream.Write(head, 0, head.Length);
-                stream.Write(data, 0, data.Length);
-                return;
-            }
             if (path == "/api/ping")
             {
                 WriteJson(stream, 200, Json.O("ok", true, "device", _hub.DeviceId, "agentVersion", SensorHub.AgentVersion));
@@ -887,33 +853,6 @@ namespace Excalibur.Net
         {
             try { return Json.ParseObject(body ?? ""); }
             catch { return null; }
-        }
-
-        static readonly string[] AudioExtensions = { ".ogg", ".mp3", ".wav", ".m4a" };
-
-        /// <summary>First existing onboarding audio file, in the data dir or next to the exe.</summary>
-        static string OnboardingMediaPath()
-        {
-            foreach (string dir in new[] { Config.DataDir, AppDomain.CurrentDomain.BaseDirectory })
-            {
-                foreach (string ext in AudioExtensions)
-                {
-                    string candidate = Path.Combine(dir, "onboarding" + ext);
-                    if (File.Exists(candidate)) return candidate;
-                }
-            }
-            return null;
-        }
-
-        static string AudioContentType(string path)
-        {
-            switch (Path.GetExtension(path).ToLowerInvariant())
-            {
-                case ".ogg": return "audio/ogg";
-                case ".wav": return "audio/wav";
-                case ".m4a": return "audio/mp4";
-                default: return "audio/mpeg";
-            }
         }
 
         static int ParseInt(string text, int fallback)

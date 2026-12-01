@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Excalibur.Core;
+using GASW.Core;
 
-namespace Excalibur.Sensors
+namespace GASW.Sensors
 {
     public enum SensorType { Temperature, Voltage, Fan, Current, Power, Clock, Usage, Other }
 

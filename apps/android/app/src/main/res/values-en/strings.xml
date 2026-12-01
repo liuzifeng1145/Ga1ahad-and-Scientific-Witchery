@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="app_name">Excαlibur</string>
+    <string name="app_name">GASW</string>
 
     <!-- Root tabs -->
     <string name="tab_devices">Devices</string>
@@ -52,7 +52,7 @@
     <!-- Devices list -->
     <string name="devices_subtitle">Hardware monitor</string>
     <string name="devices_empty_title">No devices yet</string>
-    <string name="devices_empty_body">Add a PC running the Excαlibur Agent to see live hardware data.</string>
+    <string name="devices_empty_body">Add a PC running the GASW Agent to see live hardware data.</string>
     <string name="devices_last_seen">Last seen %1$s</string>
     <string name="devices_never_seen">Never connected</string>
     <string name="devices_count_online">%1$d of %2$d online</string>
@@ -195,8 +195,8 @@
     <string name="settings_about">About</string>
     <string name="about_version">Version</string>
     <string name="about_protocol">Protocol</string>
-    <string name="about_protocol_value">Excαlibur Protocol v1</string>
-    <string name="about_credit">Excαlibur · in homage to Mili’s “Excαlibur”</string>
+    <string name="about_protocol_value">GASW Protocol v1</string>
+    <string name="about_credit">GASW · named after Mili’s “Ga1ahad and Scientific Witchery”</string>
     <string name="about_tagline">Quiet, precise hardware observation.</string>
     <string name="settings_connection">Connection</string>
 

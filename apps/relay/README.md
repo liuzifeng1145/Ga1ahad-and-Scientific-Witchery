@@ -1,8 +1,9 @@
-# Excαlibur relay
+# GASW relay
 
-Zero-dependency relay server for the Excαlibur hardware monitor. It authenticates
-accounts, keeps the Windows agent reachable from the internet and caches enough
-telemetry that a phone which just woke up renders a full dashboard immediately.
+Zero-dependency relay server for GASW. It authenticates accounts, keeps the Windows
+agent reachable from the internet and caches enough telemetry that a phone which just
+woke up renders a full dashboard immediately. In the 0.1.0-alpha rework it is still a
+telemetry bus; the capability/scene control plane will reuse the same transport.
 
 * **No runtime npm dependencies** — Node >= 20 builtins only, including a
   hand-written RFC 6455 WebSocket server (`src/ws.mjs`).
@@ -130,7 +131,7 @@ The relay uses the OAuth 2.0 **device code flow** as a public client, so no
 client secret and no redirect URI are involved.
 
 1. Entra admin center → *Applications* → *App registrations* → **New registration**.
-2. Name it e.g. `Excαlibur Relay`.
+2. Name it e.g. `GASW Relay`.
 3. Supported account types: **Accounts in any organizational directory and personal
    Microsoft accounts** — this is what the `/common` authority expects.
 4. Leave **Redirect URI** empty (device code flow does not use one) and register.

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Excαlibur dashboard — vanilla JS, no build step.
+   GASW dashboard — vanilla JS, no build step.
    Talks to the agent over /api/state + /ws (see packages/protocol).
    ===================================================================== */
 'use strict';
@@ -294,10 +294,10 @@ function scheduleRender() {
 function renderHeader() {
   const d = state.device;
   if (!d) return;
-  $('#deviceName').textContent = d.name || 'Excαlibur';
+  $('#deviceName').textContent = d.name || 'GASW';
   const nameInput = $('#deviceNameInput');
   if (nameInput && document.activeElement !== nameInput) nameInput.value = d.name || '';
-  $('#heroTitle').textContent = d.name || 'Excαlibur';
+  $('#heroTitle').textContent = d.name || 'GASW';
   $('#hostLine').textContent = `${d.host} · ${d.os} ${d.osBuild || ''}`.trim();
   const meta = [
     d.cpuModel,
@@ -659,7 +659,7 @@ function renderSources() {
   const kind = {
     aida64: { icon: '#i-temp', title: 'AIDA64 Extreme', accent: 'var(--temp)' },
     hwinfo: { icon: '#i-cpu', title: 'HWiNFO64', accent: 'var(--cpu)' },
-    native: { icon: '#i-chart', title: 'Excαlibur Native', accent: 'var(--mem)' },
+    native: { icon: '#i-chart', title: 'GASW Native', accent: 'var(--mem)' },
   };
   $('#sourceCards').innerHTML = items.map(item => {
     const meta = kind[item.id] || { icon: '#i-gpu', title: item.label, accent: 'var(--gpu)' };
@@ -696,7 +696,7 @@ async function loadPairing() {
     $('#pairPin').textContent = data.pin || '••••';
     // 配对链接：手机端「粘贴配对信息」直接用（后续二维码也编码这段）
     try {
-      let link = `excalibur://pair?u=${encodeURIComponent(location.origin)}&p=${encodeURIComponent(data.pin || '')}`;
+      let link = `gasw://pair?u=${encodeURIComponent(location.origin)}&p=${encodeURIComponent(data.pin || '')}`;
       try {
         const cfg = await (await fetch('/api/settings')).json();
         const relayBase = cfg.relayPublic || cfg.relayUrl;
@@ -1073,7 +1073,7 @@ function applyTheme(mode) {
     ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
     : mode;
   root.dataset.theme = resolved;
-  localStorage.setItem('exa-theme', mode);
+  localStorage.setItem('gasw-theme', mode);
   $$('#themeSeg button').forEach(b => b.classList.toggle('is-active', b.dataset.themeValue === mode));
   const icon = resolved === 'light' ? '#i-sun' : '#i-moon';
   $('#themeBtn').innerHTML = `<svg><use href="${icon}"/></svg>`;
@@ -1226,7 +1226,7 @@ function bindEvents() {
 
     const langBtn = e.target.closest('#langSeg button');
     if (langBtn) {
-      localStorage.setItem('exa-lang', langBtn.dataset.lang);
+      localStorage.setItem('gasw-lang', langBtn.dataset.lang);
       fetch('/api/settings', { method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ lang: langBtn.dataset.lang }) }).catch(() => {});
       location.reload();
@@ -1297,14 +1297,14 @@ function bindEvents() {
 }
 
 function toggleTheme() {
-  const current = localStorage.getItem('exa-theme') || 'system';
+  const current = localStorage.getItem('gasw-theme') || 'system';
   const resolved = document.documentElement.dataset.theme;
   applyTheme(resolved === 'dark' ? 'light' : 'dark');
   void current;
 }
 
 async function boot() {
-  applyTheme(localStorage.getItem('exa-theme') || 'dark');
+  applyTheme(localStorage.getItem('gasw-theme') || 'dark');
   bindEvents();
   setView('overview');
 
@@ -1333,7 +1333,7 @@ async function loadSettings() {
     if (input) input.value = String(st.sampleMs || 1000);
     $$('#sampleSeg button').forEach(btn => btn.classList.toggle('is-active', Number(btn.dataset.ms) === Number(st.sampleMs)));
     $$('#sourceSeg button').forEach(btn => btn.classList.toggle('is-active', (st.sourcePreference || 'auto') === btn.dataset.src));
-    const curLang = localStorage.getItem('exa-lang') || 'zh-CN';
+    const curLang = localStorage.getItem('gasw-lang') || 'zh-CN';
     $$('#langSeg button').forEach(btn => btn.classList.toggle('is-active', curLang === btn.dataset.lang));
     const sw = $('#autoStartSwitch');
     if (sw) sw.setAttribute('aria-pressed', st.autoStart ? 'true' : 'false');
@@ -1376,7 +1376,7 @@ async function loadGames() {
 const ONBOARD_STEPS = 4;
 
 async function initOnboarding() {
-  const done = localStorage.getItem('exa-onboarded') === '1';
+  const done = localStorage.getItem('gasw-onboarded') === '1';
   const force = new URLSearchParams(location.search).has('onboard');
   if (done && !force) return;
 
@@ -1391,78 +1391,7 @@ async function initOnboarding() {
     if (pair && pair.pin) $('#onboardPin').textContent = String(pair.pin).split('').join(' ');
   } catch { }
 
-  const audio = $('#onboardAudio');
-  const toggle = $('#musicToggle');
-  const label = $('#musicLabel');
-  const hint = $('#musicHint');
-  let muted = localStorage.getItem('exa-onboard-muted') === '1';
-
-  let media = { exists: false };
-  try { media = await (await fetch('/api/media/onboarding')).json(); } catch { }
-
-  const paintToggle = () => {
-    toggle.setAttribute('aria-pressed', muted ? 'false' : 'true');
-    label.textContent = muted ? '音乐：关' : '音乐：开';
-  };
-  paintToggle();
-
-  if (!media.exists) {
-    muted = true;
-    paintToggle();
-    toggle.disabled = true;
-    hint.textContent = '未找到音频：把 Mili《Excαlibur》放到程序目录的 onboarding.mp3 即可（不会随软件分发）';
-  } else {
-    audio.src = '/media/onboarding.mp3';
-    audio.volume = 0.55;
-    if (!muted) {
-      const started = await audio.play().then(() => true).catch(() => false);
-      if (started) fadeTo(0.55, 1400, false);
-      else {
-        paintToggle();
-        hint.textContent = '浏览器阻止了自动播放，点「音乐」开关即可开始';
-      }
-    }
-  }
-
-  toggle.addEventListener('click', async () => {
-    if (!media.exists) return;
-    muted = !muted;
-    localStorage.setItem('exa-onboard-muted', muted ? '1' : '0');
-    paintToggle();
-    if (muted) fadeTo(0, 700, true);
-    else await startAudio();
-  });
-
-  // volume cross-fade, so toggling or finishing never cuts the music abruptly
-  let fadeFrame = null;
-  const fadeTo = (target, ms, thenPause) => {
-    if (fadeFrame) cancelAnimationFrame(fadeFrame);
-    const from = audio.volume;
-    const started = performance.now();
-    const step = (now) => {
-      const t = Math.min(1, (now - started) / Math.max(1, ms));
-      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      audio.volume = Math.max(0, Math.min(1, from + (target - from) * eased));
-      if (t < 1) { fadeFrame = requestAnimationFrame(step); return; }
-      fadeFrame = null;
-      if (thenPause) { try { audio.pause(); } catch { } }
-    };
-    fadeFrame = requestAnimationFrame(step);
-  };
-
-  const stopAudio = () => {
-    if (!audio.getAttribute('src')) return;
-    fadeTo(0, 900, true);
-    setTimeout(() => { try { audio.removeAttribute('src'); audio.load(); } catch { } }, 1000);
-  };
-
-  const startAudio = async () => {
-    try {
-      audio.volume = 0;
-      await audio.play();
-      fadeTo(0.55, 1400, false);
-    } catch { }
-  };
+  // 新手引导不播放音乐：0.1.0-alpha 起移除引导音轨与相关开关。
 
   const goto = (step) => {
     state.onboardStep = Math.max(1, Math.min(ONBOARD_STEPS, step));
@@ -1472,8 +1401,7 @@ async function initOnboarding() {
   };
 
   const finish = () => {
-    stopAudio();
-    localStorage.setItem('exa-onboarded', '1');
+    localStorage.setItem('gasw-onboarded', '1');
     overlay.style.transition = 'opacity .25s ease';
     overlay.style.opacity = '0';
     setTimeout(() => { overlay.hidden = true; overlay.style.opacity = ''; }, 260);
@@ -1491,9 +1419,6 @@ async function initOnboarding() {
   });
 
   goto(1);
-  if (force) {
-    // re-running the tour: keep the audio off unless the user turns it on
-  }
 }
 
 document.addEventListener('DOMContentLoaded', boot);
@@ -1569,62 +1494,17 @@ function renderStorageSpace(disks) {
   if (total) total.textContent = all ? `${fmt.bytes(used)} / ${fmt.bytes(all)}` : '';
 }
 
-/* 检查更新：GitHub Releases（账号恢复后即可验证） */
+/* 更新检查：0.1.0-alpha 开发版仅回显版本，不访问外部更新源。 */
 async function checkForUpdates() {
   const hint = $('#updateHint');
   const btn = $('#checkUpdate');
   if (btn) { btn.disabled = true; btn.textContent = '检查中…'; }
   try {
-    const cur = (await (await fetch('/api/ping')).json()).agentVersion || '0.0.0';
-    // 优先读本地 version.json（发版时随包更新），失败再回退 GitHub
-    let local = null;
-    try {
-      const r0 = await fetch('/version.json', { cache: 'no-store' });
-      if (r0.ok) local = await r0.json();
-    } catch { }
-    if (local && local.version) {
-      const latest = String(local.version).replace(/^v/, '');
-      if (cmp(latest, cur) > 0) {
-        hint.textContent = `发现新版本 ${latest}（当前 ${cur}）`;
-        if (confirm(`发现新版本 ${latest}\n当前 ${cur}\n${local.notes || ''}\n\n是否打开下载页？（密码 ${local.password || '-'}）`)) {
-          window.open(local.url, '_blank');
-        }
-      } else {
-        hint.textContent = `已是最新版本 ${cur}`;
-      }
-      return;
-    }
-    const res = await fetch('https://api.github.com/repos/dasabi114514/Excalibur/releases/latest', {
-      headers: { accept: 'application/vnd.github+json' },
-    });
-    if (!res.ok) {
-      if (res.status === 404 || res.status === 403) throw new Error('unavailable');
-      throw new Error('HTTP ' + res.status);
-    }
-    const rel = await res.json();
-    const latest = (rel.tag_name || '').replace(/^v/, '');
-    const cmp = (a, b) => {
-      const pa = a.split(/[.-]/), pb = b.split(/[.-]/);
-      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-        const na = parseInt(pa[i], 10) || 0, nb = parseInt(pb[i], 10) || 0;
-        if (na !== nb) return na - nb;
-      }
-      return 0;
-    };
-    if (cmp(latest, cur) > 0) {
-      hint.textContent = `发现新版本 ${latest}（当前 ${cur}）`;
-      if (confirm(`发现新版本 ${latest}\n当前版本 ${cur}\n\n是否打开下载页？`)) {
-        window.open(rel.html_url, '_blank');
-      }
-    } else {
-      hint.textContent = `已是最新版本 ${cur}`;
-    }
-  } catch (e) {
-    if (e.message === 'unavailable') {
-      hint.textContent = '仓库暂不可访问（可能账号受限或尚未发布）';
-    } else {
-      hint.textContent = '检查失败：' + (e.message || e);
-    }
+    const ping = await fetch('/api/ping').then(r => r.json()).catch(() => ({}));
+    const cur = ping.agentVersion || '0.1.0-alpha';
+    hint.textContent = `${cur} · 开发版，暂无更新通道`;
+  } catch {
+    hint.textContent = '开发版，暂无更新通道';
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '检查更新'; }
   }

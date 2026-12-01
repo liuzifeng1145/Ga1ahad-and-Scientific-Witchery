@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090C">
-<title>Excαlibur · 硬件监控</title>
+<title>GASW · 控制台</title>
 <link rel="stylesheet" href="/style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238B5CF6'/%3E%3Cstop offset='1' stop-color='%2322D3EE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B0C10'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Georgia,serif' text-anchor='middle' fill='url(%23g)'%3E%CE%B1%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1512'/%3E%3Cpath d='M32 9 L50 19.5 V44.5 L32 55 L14 44.5 V19.5 Z' fill='none' stroke='%23E7C27A' stroke-width='2.5'/%3E%3Ctext x='31' y='44' font-size='32' font-family='Georgia,serif' text-anchor='middle' fill='%23F5E6C8'%3EG%3C/text%3E%3Ccircle cx='49' cy='31' r='4' fill='%235EEAD4'/%3E%3C/svg%3E">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -35,8 +35,8 @@
 <div class="app">
   <aside class="rail">
     <div class="brand">
-      <div class="mark"><span>α</span></div>
-      <div class="brand-text"><b>Excαlibur</b><small>hardware telemetry</small></div>
+      <div class="mark"><span>G</span></div>
+      <div class="brand-text"><b>GASW</b><small>desktop orchestration</small></div>
     </div>
 
     <nav class="rail-nav" data-nav>
@@ -59,7 +59,7 @@
   <main class="main">
     <header class="topbar">
       <div class="titles">
-        <h1 id="deviceName">Excαlibur</h1>
+        <h1 id="deviceName">GASW</h1>
         <div class="subline">
           <span class="pill" id="connPill"><span class="dot"></span>连接中</span>
           <span class="sep-dot">·</span>
@@ -88,7 +88,7 @@
         <div class="rings">
           <div class="ring-block" data-metric="cpu" data-series="cpu" tabindex="0">
             <svg class="ring" viewBox="0 0 120 120">
-              <defs><linearGradient id="grad-cpu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#6366F1"/></linearGradient></defs>
+              <defs><linearGradient id="grad-cpu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EEAD4"/><stop offset="1" stop-color="#0F766E"/></linearGradient></defs>
               <circle class="ring-track" cx="60" cy="60" r="50"></circle>
               <circle class="ring-arc" cx="60" cy="60" r="50" stroke="url(#grad-cpu)"></circle>
             </svg>
@@ -96,7 +96,7 @@
           </div>
           <div class="ring-block" data-metric="gpu" data-series="gpu" tabindex="0">
             <svg class="ring" viewBox="0 0 120 120">
-              <defs><linearGradient id="grad-gpu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs>
+              <defs><linearGradient id="grad-gpu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset="1" stop-color="#0284C7"/></linearGradient></defs>
               <circle class="ring-track" cx="60" cy="60" r="50"></circle>
               <circle class="ring-arc" cx="60" cy="60" r="50" stroke="url(#grad-gpu)"></circle>
             </svg>
@@ -229,10 +229,10 @@
     <!-- ============================= sources ============================= -->
     <section class="view" data-view="sources" hidden>
       <div class="card intro-card">
-        <div class="intro-mark">α</div>
+        <div class="intro-mark">G</div>
         <div>
           <h2>数据源链路</h2>
-          <p>Excαlibur 内置 AIDA64 与 HWiNFO 的原生读取器（共享内存 / 注册表），无需插件；两者都不可用时自动回落到内置原生引擎（WMI · PDH · NVML）。</p>
+          <p>GASW 内置 AIDA64 与 HWiNFO 的原生读取器（共享内存 / 注册表），无需插件；两者都不可用时自动回落到内置原生引擎（WMI · PDH · NVML）。</p>
         </div>
       </div>
       <div id="sourceCards"></div>
@@ -269,7 +269,7 @@
         </div>
       <div class="card note-card">
         <svg><use href="#i-link"/></svg>
-        <p>在外查看：把 Excαlibur 中继部署到任意 VPS（apps/relay），在这里填写中继地址并登录 Microsoft 账户；手机端登录同一账户即可看到这台电脑。</p>
+        <p>在外查看：把 GASW 中继部署到任意 VPS（apps/relay），在这里填写中继地址并登录 Microsoft 账户；手机端登录同一账户即可看到这台电脑。</p>
       </div>
     </section>
 
@@ -335,7 +335,7 @@
             </div>
           </div>
           <div class="row">
-            <div class="row-main"><b>检查更新</b><small id="updateHint">数据源：GitHub Releases</small></div>
+            <div class="row-main"><b>检查更新</b><small id="updateHint">开发版 · 暂无更新通道</small></div>
             <button class="btn btn-ghost" id="checkUpdate">检查更新</button>
           </div>
           <div class="row">
@@ -381,15 +381,15 @@
       <div class="card list-card">
         <header class="card-head"><h3>关于</h3></header>
         <div class="list">
-          <div class="row"><div class="row-main"><b>Excαlibur</b><small>v1.0.0 · Windows 主端</small></div><em class="mono" id="aboutDevice"></em></div>
-          <div class="row"><div class="row-main"><b>名字来源</b><small>致敬 Mili《Excαlibur》</small></div></div>
+          <div class="row"><div class="row-main"><b>GASW</b><small>v0.1.0-alpha · Windows 主端</small></div><em class="mono" id="aboutDevice"></em></div>
+          <div class="row"><div class="row-main"><b>名字来源</b><small>Mili《Ga1ahad and Scientific Witchery》</small></div></div>
           <div class="row"><div class="row-main"><b>数据源</b><small id="aboutSources">—</small></div></div>
         </div>
       </div>
     </section>
 
     <footer class="page-foot">
-      <span>Excαlibur · 致敬 Mili《Excαlibur》</span>
+      <span>GASW · 把电脑当房间</span>
       <span class="mono" id="footVer"></span>
     </footer>
   </main>
@@ -406,21 +406,16 @@
 <div class="onboard" id="onboard" hidden>
   <div class="onboard-card">
     <div class="onboard-head">
-      <div class="onboard-mark">α</div>
-      <div class="onboard-brand">Excαlibur</div>
-      <div class="onboard-tag">跨平台硬件监控 · 致敬 Mili《Excαlibur》</div>
+      <div class="onboard-mark">G</div>
+      <div class="onboard-brand">GASW</div>
+      <div class="onboard-tag">把电脑当房间 · 能力与场景调度（开发版）</div>
     </div>
 
     <div class="onboard-body" data-step="1">
       <div class="onboard-step">
-        <h2>欢迎使用 Excαlibur</h2>
+        <h2>欢迎使用 GASW</h2>
         <p>一个常驻托盘的桌面程序：窗口里是实时控制台，手机上装 App 就能随时查看这台电脑。</p>
-        <div class="onboard-music" id="musicRow">
-          <button class="music-toggle" id="musicToggle" aria-pressed="true">
-            <svg><use href="#i-fan"/></svg><span id="musicLabel">音乐：开</span>
-          </button>
-          <span class="music-hint" id="musicHint">新手引导专属 · 完成后自动停止</span>
-        </div>
+        <p class="onboard-note">开发版 0.1.0-alpha · 新手引导不播放音乐</p>
       </div>
 
       <div class="onboard-step" hidden>
@@ -429,7 +424,7 @@
         <ul class="onboard-list">
           <li><b>AIDA64</b> · 字段最全（共享内存 / 注册表）</li>
           <li><b>HWiNFO64</b> · 免费，共享内存同样支持</li>
-          <li><b>Excαlibur Native</b> · 始终可用（WMI · PDH · NVML）</li>
+          <li><b>GASW Native</b> · 始终可用（WMI · PDH · NVML）</li>
         </ul>
         <p class="onboard-note">游戏帧率需要 RTSS（或 AIDA64 的 RTSS FPS 读数），运行游戏时会自动记录一局。</p>
       </div>
@@ -461,8 +456,6 @@
     </div>
   </div>
 </div>
-
-<audio id="onboardAudio" loop preload="auto"></audio>
 
 <div class="sheet-backdrop" id="sheetBackdrop"></div>
 <div class="sheet" id="sheet">

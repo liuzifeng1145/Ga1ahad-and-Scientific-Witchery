@@ -172,7 +172,7 @@ if (-not (Test-Path $sourceApk)) { Fail "APK not found at $sourceApk" }
 # ASCII-only script body: the artifact name is ASCII so packaging scripts can copy it
 # without codepage issues (the app label inside the APK still uses the alpha brand).
 $platform = if ($Release) { 'release-unsigned' } else { 'debug' }
-$destName = "Excalibur-$platform.apk"
+$destName = "GASW-$platform.apk"
 
 $outDir = Join-Path $projectDir 'build-output'
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null

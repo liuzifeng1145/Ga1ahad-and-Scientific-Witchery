@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="exc_bg">#FF08090C</color>
-    <color name="exc_bg_2">#FF0E1015</color>
-    <color name="exc_card">#FF15171E</color>
-    <color name="exc_accent_a">#FF8B5CF6</color>
-    <color name="exc_accent_b">#FF22D3EE</color>
-    <color name="ic_launcher_background">#FF08090C</color>
+    <color name="gasw_bg">#FF08110D</color>
+    <color name="gasw_bg_2">#FF0D1713</color>
+    <color name="gasw_card">#FF141D18</color>
+    <color name="gasw_accent_a">#FF5EEAD4</color>
+    <color name="gasw_accent_b">#FFE7C27A</color>
+    <color name="ic_launcher_background">#FF08110D</color>
 </resources>

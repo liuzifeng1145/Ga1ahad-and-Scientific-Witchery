@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Excalibur.Core
+namespace GASW.Core
 {
     public struct HistorySample
     {

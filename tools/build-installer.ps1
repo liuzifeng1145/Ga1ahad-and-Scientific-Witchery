@@ -1,5 +1,5 @@
 ﻿param(
-  [string]$Version = '1.0.0',
+  [string]$Version = '0.1.0-alpha',
   [switch]$SkipAgent
 )
 
@@ -9,18 +9,19 @@ $root = Resolve-Path (Join-Path $here '..')
 $agent = Join-Path $root 'apps\windows-agent'
 $agentDist = Join-Path $agent 'dist'
 $out = Join-Path $root 'dist'
-$stage = Join-Path $here '..\.tools\installer-stage'
-$payload = Join-Path $here '..\.tools\installer-payload.zip'
+$build = Join-Path $root '.build'
+$stage = Join-Path $build 'installer-stage'
+$payload = Join-Path $build 'installer-payload.zip'
 $csc = Join-Path $root '.tools\roslyn\tasks\net472\csc.exe'
 $fw = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 
-if (-not (Test-Path $csc)) { throw "Roslyn not found: $csc" }
+if (-not (Test-Path $csc)) { throw "Roslyn not found: $csc (provision .tools or set up the shared toolchain)" }
 
 if (-not $SkipAgent) {
   & (Join-Path $agent 'build.ps1')
 }
 
-if (-not (Test-Path (Join-Path $agentDist 'Excalibur.Agent.exe'))) {
+if (-not (Test-Path (Join-Path $agentDist 'GASW.Agent.exe'))) {
   throw "agent build missing ($agentDist)"
 }
 
@@ -28,31 +29,54 @@ if (-not (Test-Path (Join-Path $agentDist 'Excalibur.Agent.exe'))) {
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
-Copy-Item (Join-Path $agentDist 'Excalibur.Agent.exe') $stage -Force
+Copy-Item (Join-Path $agentDist 'GASW.Agent.exe') $stage -Force
 foreach ($dll in @('Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll')) {
   $p = Join-Path $agentDist $dll
   if (Test-Path $p) { Copy-Item $p $stage -Force }
 }
 Copy-Item (Join-Path $agentDist 'web') $stage -Recurse -Force
-$runtimeStage = Join-Path $root '.tools\runtime-stage'
+$runtimeStage = Join-Path $root '.build\runtime-stage'
+if (-not (Test-Path $runtimeStage)) {
+  $shared = Join-Path $root '.tools\runtime-stage'
+  if (Test-Path $shared) {
+    Write-Warning 'using the shared .tools/runtime-stage; run tools/bundle-runtime.ps1 to build a GASW-branded runtime'
+    $runtimeStage = $shared
+  }
+}
 if (Test-Path $runtimeStage) {
   $rt = Join-Path $stage 'runtime'
   if (Test-Path $rt) { Remove-Item $rt -Recurse -Force }
   Copy-Item $runtimeStage $rt -Recurse -Force
-}
-foreach ($audio in Get-ChildItem $agentDist -Filter 'onboarding.*' -File -ErrorAction SilentlyContinue) {
-  Copy-Item $audio.FullName $stage -Force
+  # never ship local relay state (accounts, device bindings, JWT keys)
+  foreach ($junk in @('relay-data', 'relay-port.txt', 'relay-public.txt', 'cloudflared-local.log')) {
+    $x = Join-Path $rt $junk
+    if (Test-Path $x) { Remove-Item $x -Recurse -Force }
+  }
 }
 Copy-Item (Join-Path $root 'README.md') $stage -Force
 Copy-Item (Join-Path $agent 'README.md') (Join-Path $stage 'AGENT.md') -Force
 Copy-Item (Join-Path $root 'packages\protocol\PROTOCOL.md') $stage -Force
-Copy-Item (Join-Path $root 'docs') $stage -Recurse -Force
-
-$apk = Join-Path $root 'apps\android\build-output\Excalibur-debug.apk'
-if (Test-Path $apk) {
-  New-Item -ItemType Directory -Force -Path (Join-Path $stage 'android') | Out-Null
-  Copy-Item $apk (Join-Path $stage 'android\Excalibur-android.apk') -Force
+if (Test-Path (Join-Path $root 'docs')) {
+  Copy-Item (Join-Path $root 'docs') $stage -Recurse -Force
+  # README screenshots are for the repo/site, not the installer payload.
+  $docAssets = Join-Path $stage 'docs\assets'
+  if (Test-Path $docAssets) { Remove-Item $docAssets -Recurse -Force }
 }
+
+# 安装包只携带签名/可安装的 APK；优先 release，缺省回退 debug。
+$apkCandidates = @(
+  (Join-Path $root 'apps\android\build-output\GASW-release.apk')
+  (Join-Path $root 'apps\android\build-output\GASW-debug.apk')
+)
+$apk = $apkCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($apk) {
+  New-Item -ItemType Directory -Force -Path (Join-Path $stage 'android') | Out-Null
+  Copy-Item $apk (Join-Path $stage 'android\GASW-android.apk') -Force
+}
+
+# 0.1.0-alpha 起新手引导不含音乐：payload 中不得出现任何 onboarding 音轨。
+$audio = Get-ChildItem $stage -Recurse -File -Filter 'onboarding.*' -ErrorAction SilentlyContinue
+if ($audio) { throw "payload must not contain onboarding audio: $($audio.FullName -join ', ')" }
 
 if (Test-Path $payload) { Remove-Item $payload -Force }
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $payload -CompressionLevel Optimal
@@ -65,8 +89,8 @@ $refs = @('mscorlib', 'System', 'System.Core', 'System.Drawing', 'System.Windows
 
 $src = Join-Path $root 'installer\Setup.cs'
 $assemblyInfo = Join-Path $root 'installer\AssemblyInfo.cs'
-$icon = Join-Path $agent 'assets\excalibur.ico'
-$exe = Join-Path $out ("Excalibur-Setup-" + $Version + ".exe")
+$icon = Join-Path $agent 'assets\gasw.ico'
+$exe = Join-Path $out ("GASW-Setup-" + $Version + ".exe")
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 
 $args = @('/nologo', '/target:winexe', '/platform:anycpu', '/langversion:latest', '/optimize+',

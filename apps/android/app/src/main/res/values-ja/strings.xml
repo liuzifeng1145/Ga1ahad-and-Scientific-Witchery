@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 日本語：カタカナを避け、漢字・和語を優先 -->
 <resources>
-    <string name="app_name">Excαlibur</string>
+    <string name="app_name">GASW</string>
     <string name="tab_devices">端末</string>
     <string name="tab_settings">設定</string>
     <string name="action_add">端末を追加</string>
@@ -42,7 +42,7 @@
     <string name="status_disconnected">切断</string>
     <string name="devices_subtitle">ハードウェアを見る</string>
     <string name="devices_empty_title">端末がありません</string>
-    <string name="devices_empty_body">Excαlibur Agent を入れたパソコンを追加すると、リアルタイムの計測値が見られます。</string>
+    <string name="devices_empty_body">GASW Agent を入れたパソコンを追加すると、リアルタイムの計測値が見られます。</string>
     <string name="devices_last_seen">最終 %1$s</string>
     <string name="devices_never_seen">未接続</string>
     <string name="devices_count_online">%1$d / %2$d 台が接続中</string>
@@ -173,8 +173,8 @@
     <string name="settings_about">このアプリについて</string>
     <string name="about_version">バージョン</string>
     <string name="about_protocol">通信規格</string>
-    <string name="about_protocol_value">Excαlibur Protocol v1</string>
-    <string name="about_credit">Excαlibur · Mili「Excαlibur」に捧ぐ</string>
+    <string name="about_protocol_value">GASW Protocol v1</string>
+    <string name="about_credit">GASW · Mili「Ga1ahad and Scientific Witchery」より命名</string>
     <string name="about_tagline">静かで正確なハードウェア監視。</string>
     <string name="settings_connection">接続</string>
     <string name="alert_warn">警告</string>

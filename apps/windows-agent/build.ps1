@@ -27,12 +27,12 @@ if (Test-Path (Join-Path $wv2 'Microsoft.Web.WebView2.WinForms.dll')) {
 $files = Get-ChildItem -Path $src -Recurse -Filter *.cs | ForEach-Object { $_.FullName }
 if ($files.Count -eq 0) { throw "no sources in $src" }
 
-$exe = Join-Path $dist 'Excalibur.Agent.exe'
+$exe = Join-Path $dist 'GASW.Agent.exe'
 $args = @('/nologo', '/target:winexe', '/platform:anycpu', '/langversion:latest',
           '/define:TRACE', ('/out:' + $exe)) + $refs
 if ($Debug) { $args += '/debug:portable', '/define:DEBUG' } else { $args += '/optimize+' }
 
-$icon = Join-Path $here 'assets\excalibur.ico'
+$icon = Join-Path $here 'assets\gasw.ico'
 if (Test-Path $icon) { $args += '/win32icon:' + $icon }
 $manifest = Join-Path $src 'app.manifest'
 if (Test-Path $manifest) { $args += '/win32manifest:' + $manifest }
@@ -49,13 +49,6 @@ foreach ($dll in @('Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.Wi
   Copy-Item (Join-Path $wv2 $dll) (Join-Path $dist $dll) -Force
 }
 if (Test-Path $loader) { Copy-Item $loader (Join-Path $dist 'WebView2Loader.dll') -Force }
-
-$assets = Join-Path $here 'assets'
-if (Test-Path $assets) {
-  foreach ($audio in Get-ChildItem $assets -Filter 'onboarding.*' -File) {
-    Copy-Item $audio.FullName (Join-Path $dist $audio.Name) -Force
-  }
-}
 
 if (Test-Path $web) {
   $target = Join-Path $dist 'web'

@@ -47,6 +47,10 @@ keystore.properties
 apps/windows-agent/assets/onboarding.*
 apps/windows-agent/dist/onboarding.*
 
+# python
+__pycache__/
+*.pyc
+
 # 构建产物与本地工具链
 apps/windows-agent/dist/
 apps/android/build-output/
@@ -57,6 +61,13 @@ out/
 
 # 基线二进制（只保留 SHA256SUMS.txt 与说明）
 baseline/installers/
+
+# 站点大文件：本地构建/部署时生成，不入库
+site/downloads/*.exe
+site/downloads/*.apk
+site/assets/audio/*.ogg
+site/assets/audio/*.mp3
+site/assets/audio/*.wav
 
 docs/site-deploy.zip
 netlify-token.txt

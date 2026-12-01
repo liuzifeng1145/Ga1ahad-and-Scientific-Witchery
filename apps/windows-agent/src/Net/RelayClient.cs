@@ -3,15 +3,15 @@ using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
 using System.Threading;
-using Excalibur.Core;
-using Excalibur.Sensors;
+using GASW.Core;
+using GASW.Sensors;
 
-namespace Excalibur.Net
+namespace GASW.Net
 {
     public enum RelayState { Offline, Connecting, AwaitingLogin, Live, Error }
 
     /// <summary>
-    /// Keeps the agent linked to an Excαlibur relay so phones can reach it from outside the LAN.
+    /// Keeps the agent linked to an GASW relay so phones can reach it from outside the LAN.
     /// Sign-in uses the OAuth device-code flow, so no browser callback or client secret is needed.
     /// </summary>
     public sealed class RelayClient : IDisposable

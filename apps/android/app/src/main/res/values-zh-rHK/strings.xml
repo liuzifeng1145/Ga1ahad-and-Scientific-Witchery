@@ -2,7 +2,7 @@
 <!-- 繁體中文（香港），由 tools/gen-zh-hant.py 生成 -->
 <resources>
 
-    <string name="app_name">Excαlibur</string>
+    <string name="app_name">GASW</string>
 
     <!-- Root tabs -->
     <string name="tab_devices">裝置</string>
@@ -53,7 +53,7 @@
     <!-- Devices list -->
     <string name="devices_subtitle">硬件監视器</string>
     <string name="devices_empty_title">还没有裝置</string>
-    <string name="devices_empty_body">添加一台運行 Excαlibur Agent 的電脑，即可查看即時硬件數據。</string>
+    <string name="devices_empty_body">添加一台運行 GASW Agent 的電脑，即可查看即時硬件數據。</string>
     <string name="devices_last_seen">上次線上 %1$s</string>
     <string name="devices_never_seen">尚未連線</string>
     <string name="devices_count_online">%1$d / %2$d 台線上</string>
@@ -196,8 +196,8 @@
     <string name="settings_about">關於</string>
     <string name="about_version">版本</string>
     <string name="about_protocol">協定</string>
-    <string name="about_protocol_value">Excαlibur Protocol v1</string>
-    <string name="about_credit">Excαlibur · 致敬 Mili《Excαlibur》</string>
+    <string name="about_protocol_value">GASW Protocol v1</string>
+    <string name="about_credit">GASW · 命名取自 Mili《Ga1ahad and Scientific Witchery》</string>
     <string name="about_tagline">安靜、精確的硬件監看。</string>
     <string name="settings_connection">連線</string>
 

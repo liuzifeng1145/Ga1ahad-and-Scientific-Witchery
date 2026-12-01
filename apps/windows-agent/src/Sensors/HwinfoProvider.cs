@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO.MemoryMappedFiles;
 using System.Text;
-using Excalibur.Core;
+using GASW.Core;
 
-namespace Excalibur.Sensors
+namespace GASW.Sensors
 {
     /// <summary>
     /// Native reader for the HWiNFO64 "Shared Memory Support" block (HWiNFO_SENS_SM2).

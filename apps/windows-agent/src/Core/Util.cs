@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading;
 using Microsoft.Win32;
 
-namespace Excalibur.Core
+namespace GASW.Core
 {
     public static class Util
     {

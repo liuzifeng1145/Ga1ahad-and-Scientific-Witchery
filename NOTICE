@@ -1,0 +1,20 @@
+GASW — Ga1ahad and Scientific Witchery
+Copyright © 2026 GASW contributors
+
+This project is a derivative work of Excαlibur:
+  https://github.com/dasabi114514/Excalibur
+  Copyright © 2026 dasabi114514
+  Licensed under the MIT License.
+  Baseline source commit: 90c5d34a42da74fa14060db167be90460ec2cd0b (2026-12-01)
+
+GASW renames, restructures, rebrands and extends that codebase. The original MIT
+license and copyright notice are preserved in LICENSE; this NOTICE records the
+upstream lineage and the scope of the rework.
+
+The product name refers to Mili's song “Ga1ahad and Scientific Witchery” from the
+2016 album Miracle Milk. GASW is not affiliated with, endorsed by, or sponsored by
+Mili or their rights holders. The song and its cover art are used on the project's
+personal website for showcase purposes only; they are not part of, and are not
+distributed with, the software installers. All rights remain with their owners.
+
+Third-party components and their licenses are listed in THIRD-PARTY.md.

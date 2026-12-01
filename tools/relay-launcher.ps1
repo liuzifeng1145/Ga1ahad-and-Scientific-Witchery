@@ -1,4 +1,4 @@
-﻿# Excαlibur 内置中继启动器
+﻿# GASW 内置中继启动器
 #   -NoTunnel   只起中继，不起公网隧道
 #   -Install    注册开机自启（HKCU\Run，隐藏窗口）
 #   -Quiet      不打印进度
@@ -23,7 +23,7 @@ function Say($msg) { if (-not $Quiet) { Write-Output $msg } }
 
 if ($Install) {
   $cmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $here 'start-relay.ps1') + '"'
-  New-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'Excalibur Relay' `
+  New-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'GASW Relay' `
     -Value $cmd -PropertyType String -Force | Out-Null
   Say 'AUTOSTART registered'
   if ($NoTunnel) { exit 0 }

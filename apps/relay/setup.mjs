@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Interactive .env writer for the Excαlibur relay.
+ * Interactive .env writer for the GASW relay.
  *
  *   node setup.mjs                # asks for PUBLIC_BASE_URL, RELAY_SECRET, providers
  *   node setup.mjs --print        # only print the resulting .env
@@ -52,7 +52,7 @@ function normalizeBase(raw) {
 }
 
 async function main() {
-  output.write('\nExcαlibur relay · account setup\n');
+  output.write('\nGASW relay · account setup\n');
   output.write('Docs: ../docs/ACCOUNTS.md\n\n');
 
   const base = normalizeBase(await ask('这个中继对外的地址 (PUBLIC_BASE_URL)', existing.PUBLIC_BASE_URL || 'https://relay.example.com'));

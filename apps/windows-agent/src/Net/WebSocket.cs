@@ -8,9 +8,9 @@ using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
-using Excalibur.Core;
+using GASW.Core;
 
-namespace Excalibur.Net
+namespace GASW.Net
 {
     /// <summary>
     /// Minimal RFC 6455 implementation for both directions: server-side upgrade on a plain
@@ -277,7 +277,7 @@ namespace Excalibur.Net
             Stream stream = tcp.GetStream();
             if (tls)
             {
-                bool insecure = Util.Env("EXCALIBUR_TLS_INSECURE") == "1";
+                bool insecure = Util.Env("GASW_TLS_INSECURE") == "1";
                 var ssl = new SslStream(stream, false, (s, cert, chain, errors) => insecure || errors == SslPolicyErrors.None);
                 ssl.AuthenticateAsClient(host, null, SslProtocols.Tls12, false);
                 stream = ssl;
@@ -291,7 +291,7 @@ namespace Excalibur.Net
             sb.Append("Upgrade: websocket\r\nConnection: Upgrade\r\n");
             sb.Append("Sec-WebSocket-Key: ").Append(key).Append("\r\n");
             sb.Append("Sec-WebSocket-Version: 13\r\n");
-            sb.Append("User-Agent: Excalibur-Agent/1.0\r\n");
+            sb.Append("User-Agent: GASW-Agent/1.0\r\n");
             if (extraHeaders != null)
                 foreach (var kv in extraHeaders) sb.Append(kv.Key).Append(": ").Append(kv.Value).Append("\r\n");
             sb.Append("\r\n");

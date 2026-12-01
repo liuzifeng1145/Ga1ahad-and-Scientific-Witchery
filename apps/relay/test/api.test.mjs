@@ -27,7 +27,7 @@ test('the root endpoint advertises the relay', async (t) => {
   t.after(() => relay.stop());
   const response = await api(relay, 'GET', '/');
   assert.equal(response.status, 200);
-  assert.equal(response.body.name, 'excalibur-relay');
+  assert.equal(response.body.name, 'gasw-relay');
   assert.equal(response.body.protocol, 1);
 });
 

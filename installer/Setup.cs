@@ -14,12 +14,12 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-namespace Excalibur.Setup
+namespace GASW.Setup
 {
     internal static class Program
     {
-        public const string ProductName = "Excαlibur";
-        public const string Version = "1.2";
+        public const string ProductName = "GASW";
+        public const string Version = "0.1.0-alpha";
         /// <summary>
         /// 安装/覆盖前先结束旧的 node 与 cloudflared，避免文件占用导致覆盖失败。
         /// node 只杀「可执行文件在我们安装目录里」的实例，不动用户自己的 node 服务。
@@ -29,7 +29,7 @@ namespace Excalibur.Setup
         static void KillStaleProcesses()
         {
             string home = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            foreach (var name in new[] { "Excalibur.Agent", "node", "cloudflared" })
+            foreach (var name in new[] { "GASW.Agent", "node", "cloudflared" })
             {
                 foreach (var proc in Process.GetProcessesByName(name))
                 {
@@ -65,9 +65,9 @@ namespace Excalibur.Setup
             catch { return false; }
         }
 
-        public const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Excαlibur";
+        public const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\GASW";
         public const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        public const string AppExe = "Excalibur.Agent.exe";
+        public const string AppExe = "GASW.Agent.exe";
         public const string PayloadResource = "payload.zip";
 
         public static string DefaultDir
@@ -75,7 +75,7 @@ namespace Excalibur.Setup
             get
             {
                 return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "Programs", "Excαlibur");
+                    "Programs", "GASW");
             }
         }
 
@@ -83,7 +83,7 @@ namespace Excalibur.Setup
         {
             get
             {
-                try { return Environment.GetEnvironmentVariable("EXCALIBUR_SETUP_DEBUG") == "1"; }
+                try { return Environment.GetEnvironmentVariable("GASW_SETUP_DEBUG") == "1"; }
                 catch { return false; }
             }
         }
@@ -98,7 +98,7 @@ namespace Excalibur.Setup
                 EarlyLog("FATAL(unhandled): " + (ex == null ? "(null)" : ex.ToString()));
                 try
                 {
-                    MessageBox.Show("安装过程中出现错误，已记录到日志：\n%TEMP%\\excalibur-setup.log\n\n"
+                    MessageBox.Show("安装过程中出现错误，已记录到日志：\n%TEMP%\\gasw-setup.log\n\n"
                         + (ex == null ? "" : ex.Message), Program.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 catch { }
@@ -175,7 +175,7 @@ namespace Excalibur.Setup
             string exe = Path.Combine(targetDir, Program.AppExe);
             try
             {
-                string args = "create \"Excαlibur\" binPath= \"\\\"" + exe + "\\\" --service\" start= auto DisplayName= \"Excαlibur 硬件监控\"";
+                string args = "create \"GASW\" binPath= \"\\\"" + exe + "\\\" --service\" start= auto DisplayName= \"GASW 硬件监控\"";
                 var psi = new ProcessStartInfo("sc.exe", args)
                 {
                     UseShellExecute = false,
@@ -194,7 +194,7 @@ namespace Excalibur.Setup
                         return false;
                     }
                 }
-                Run("sc.exe", "start \"Excαlibur\"");
+                Run("sc.exe", "start \"GASW\"");
                 detail = "service installed";
                 return true;
             }
@@ -209,9 +209,9 @@ namespace Excalibur.Setup
         {
             try
             {
-                Run("sc.exe", "stop \"Excαlibur\"");
+                Run("sc.exe", "stop \"GASW\"");
                 Thread.Sleep(500);
-                Run("sc.exe", "delete \"Excαlibur\"");
+                Run("sc.exe", "delete \"GASW\"");
                 return true;
             }
             catch { return false; }
@@ -247,7 +247,7 @@ namespace Excalibur.Setup
                     "  • AIDA64 Extreme — 自动下载并安装（约 60 MB）\n" +
                     "  • HWiNFO64 — 打开官方下载页，点 Download 即可\n\n" +
                     "不装也能用内置引擎，只是拿不到风扇 / 电压 / 功耗的细项。",
-                    "Excαlibur · 数据源组件",
+                    "GASW · 数据源组件",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question,
                     MessageBoxDefaultButton.Button1);
@@ -347,7 +347,7 @@ namespace Excalibur.Setup
             try
             {
                 string dir = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Excαlibur");
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GASW");
                 Directory.CreateDirectory(dir);
                 string file = Path.Combine(dir, "config.json");
                 string json = File.Exists(file) ? File.ReadAllText(file) : "{}";
@@ -381,7 +381,7 @@ namespace Excalibur.Setup
 
         public static void Log(string message)
         {
-            if (Environment.GetEnvironmentVariable("EXCALIBUR_SETUP_DEBUG") != "1") return;
+            if (Environment.GetEnvironmentVariable("GASW_SETUP_DEBUG") != "1") return;
             lock (Gate)
             {
                 string line = DateTime.Now.ToString("HH:mm:ss.fff") + " " + message + Environment.NewLine;
@@ -393,7 +393,7 @@ namespace Excalibur.Setup
                 {
                     try
                     {
-                        File.AppendAllText(Path.Combine(dir, "excalibur-setup.log"), line);
+                        File.AppendAllText(Path.Combine(dir, "gasw-setup.log"), line);
                         return;
                     }
                     catch { }
@@ -406,7 +406,7 @@ namespace Excalibur.Setup
         {
             try
             {
-                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Excαlibur");
+                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GASW");
                 Directory.CreateDirectory(dir);
                 string file = Path.Combine(dir, "config.json");
                 string json = File.Exists(file) ? File.ReadAllText(file) : "{}";
@@ -501,15 +501,15 @@ namespace Excalibur.Setup
                 {
                     Directory.CreateDirectory(startMenuDir);
                     Shortcut.Create(Path.Combine(startMenuDir, Program.ProductName + ".lnk"), exe, targetDir,
-                        "Excαlibur 硬件监控控制台");
-                    Shortcut.Create(Path.Combine(startMenuDir, "卸载 Excαlibur.lnk"), uninstaller, targetDir,
-                        "卸载 Excαlibur", "--uninstall");
+                        "GASW 硬件监控控制台");
+                    Shortcut.Create(Path.Combine(startMenuDir, "卸载 GASW.lnk"), uninstaller, targetDir,
+                        "卸载 GASW", "--uninstall");
                 }
                 if (desktopShortcut)
                 {
                     string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
                     Shortcut.Create(Path.Combine(desktop, Program.ProductName + ".lnk"), exe, targetDir,
-                        "Excαlibur 硬件监控控制台");
+                        "GASW 硬件监控控制台");
                 }
 
                 Report(90, "登记卸载信息…");
@@ -521,7 +521,7 @@ namespace Excalibur.Setup
                     {
                         key.SetValue("DisplayName", Program.ProductName);
                         key.SetValue("DisplayVersion", Program.Version);
-                        key.SetValue("Publisher", "Excαlibur");
+                        key.SetValue("Publisher", "GASW");
                         key.SetValue("DisplayIcon", exe + ",0");
                         key.SetValue("InstallLocation", targetDir);
                         key.SetValue("UninstallString", "\"" + uninstaller + "\" --uninstall");
@@ -602,9 +602,9 @@ namespace Excalibur.Setup
             if (!silent)
             {
                 var answer = MessageBox.Show(
-                    "确定要卸载 Excαlibur 吗？\n\n安装目录：" + dir + "\n\n" +
-                    "卸载会删除程序文件和快捷方式；%LOCALAPPDATA%\\Excαlibur 下的配置与日志会保留。",
-                    "卸载 Excαlibur", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    "确定要卸载 GASW 吗？\n\n安装目录：" + dir + "\n\n" +
+                    "卸载会删除程序文件和快捷方式；%LOCALAPPDATA%\\GASW 下的配置与日志会保留。",
+                    "卸载 GASW", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                 if (answer != DialogResult.Yes) return 0;
             }
 
@@ -643,7 +643,7 @@ namespace Excalibur.Setup
             try
             {
                 // kill a running agent so files are not locked
-                foreach (var p in Process.GetProcessesByName("Excalibur.Agent"))
+                foreach (var p in Process.GetProcessesByName("GASW.Agent"))
                 {
                     try { p.Kill(); p.WaitForExit(3000); } catch { }
                 }
@@ -667,7 +667,7 @@ namespace Excalibur.Setup
             }
 
             if (!silent)
-                MessageBox.Show("Excαlibur 已卸载。", Program.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("GASW 已卸载。", Program.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return 0;
         }
     }
@@ -715,7 +715,7 @@ namespace Excalibur.Setup
 
         public SetupForm()
         {
-            Text = "Excαlibur 安装程序";
+            Text = "GASW 安装程序";
             // 高度不足会把「安装/取消」按钮裁掉（高 DPI 下更明显）
             ClientSize = new Size(620, 500);
             AutoScaleMode = AutoScaleMode.Dpi;
@@ -739,7 +739,7 @@ namespace Excalibur.Setup
 
             _title = new Label
             {
-                Text = "Excαlibur",
+                Text = "GASW",
                 Font = new Font("Georgia", 24f, FontStyle.Regular),
                 ForeColor = Color.FromArgb(244, 245, 247),
                 AutoSize = true,
@@ -928,7 +928,7 @@ namespace Excalibur.Setup
             using (var titleFont = new Font("Segoe UI", 9f))
             using (var titleBrush = new SolidBrush(Color.FromArgb(154, 161, 175)))
             {
-                g.DrawString("Excαlibur 安装程序 · " + Program.Version, titleFont, titleBrush, 16, 11);
+                g.DrawString("GASW 安装程序 · " + Program.Version, titleFont, titleBrush, 16, 11);
             }
             var closeRect = new Rectangle(_header.Width - 46, 0, 46, 37);
             using (var closePen = new Pen(Color.FromArgb(170, 178, 190), 1.4f))
@@ -1084,7 +1084,7 @@ namespace Excalibur.Setup
 }
 
 
-namespace Excalibur.Setup
+namespace GASW.Setup
 {
     internal sealed class ProgressBarPaint : Control
     {

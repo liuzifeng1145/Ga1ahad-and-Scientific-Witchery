@@ -11,7 +11,7 @@ const TEST_SECRET = 'test-secret-0123456789abcdef0123456789abcdef';
 
 /** @returns {Promise<string>} a fresh temp data dir */
 export async function makeDataDir() {
-  return mkdtemp(path.join(os.tmpdir(), 'excalibur-relay-'));
+  return mkdtemp(path.join(os.tmpdir(), 'gasw-relay-'));
 }
 
 /** @param {string} dir */

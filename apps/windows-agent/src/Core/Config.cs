@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace Excalibur.Core
+namespace GASW.Core
 {
     public sealed class ThresholdSetting
     {
@@ -47,8 +47,8 @@ namespace Excalibur.Core
         static string _dataDir;
 
         /// <summary>
-        /// Writable data directory: EXCALIBUR_DATA_DIR → %LOCALAPPDATA%\Excalibur → portable
-        /// &lt;exe&gt;\data → %TEMP%\Excalibur. The fallbacks keep the agent usable in sandboxes,
+        /// Writable data directory: GASW_DATA_DIR → %LOCALAPPDATA%\GASW → portable
+        /// &lt;exe&gt;\data → %TEMP%\GASW. The fallbacks keep the agent usable in sandboxes,
         /// locked-down profiles and portable (USB) installs instead of crashing at startup.
         /// </summary>
         public static string DataDir
@@ -56,13 +56,13 @@ namespace Excalibur.Core
             get
             {
                 if (_dataDir != null) return _dataDir;
-                string custom = Environment.GetEnvironmentVariable("EXCALIBUR_DATA_DIR");
+                string custom = Environment.GetEnvironmentVariable("GASW_DATA_DIR");
                 var candidates = new List<string>();
                 if (!string.IsNullOrWhiteSpace(custom)) candidates.Add(custom);
-                candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Excalibur"));
+                candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GASW"));
                 candidates.Add(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data"));
-                candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Excalibur"));
-                candidates.Add(Path.Combine(Path.GetTempPath(), "Excalibur"));
+                candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "GASW"));
+                candidates.Add(Path.Combine(Path.GetTempPath(), "GASW"));
 
                 foreach (string candidate in candidates)
                 {
@@ -77,7 +77,7 @@ namespace Excalibur.Core
                     }
                     catch { }
                 }
-                throw new IOException("no writable data directory (set EXCALIBUR_DATA_DIR)");
+                throw new IOException("no writable data directory (set GASW_DATA_DIR)");
             }
         }
 

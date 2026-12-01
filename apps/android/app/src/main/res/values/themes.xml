@@ -3,9 +3,9 @@
 
     <!-- Single Compose activity: the platform theme only paints the window and the
          launch background. Edge-to-edge is driven from MainActivity. -->
-    <style name="Theme.Excalibur" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/exc_bg</item>
-        <item name="android:colorBackground">@color/exc_bg</item>
+    <style name="Theme.Gasw" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/gasw_bg</item>
+        <item name="android:colorBackground">@color/gasw_bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
@@ -13,11 +13,11 @@
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
-        <item name="android:colorAccent">@color/exc_accent_a</item>
+        <item name="android:colorAccent">@color/gasw_accent_a</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
 
-    <style name="Theme.Excalibur.Launch" parent="Theme.Excalibur">
+    <style name="Theme.Gasw.Launch" parent="Theme.Gasw">
         <item name="android:windowBackground">@drawable/launch_background</item>
     </style>
 

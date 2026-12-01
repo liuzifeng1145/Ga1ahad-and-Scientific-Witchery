@@ -6,26 +6,26 @@ using System.IO;
 using System.Linq;
 using System.ServiceProcess;
 using System.Threading;
-using Excalibur.Core;
-using Excalibur.Net;
-using Excalibur.Sensors;
+using GASW.Core;
+using GASW.Net;
+using GASW.Sensors;
 
-namespace Excalibur.Ui
+namespace GASW.Ui
 {
     /// <summary>
     /// Windows service host: sampling + HTTP console + relay link without any UI.
     /// The tray app talks to it over 127.0.0.1, so only one process owns the sensors.
     /// </summary>
-    public sealed class ExcaliburService : ServiceBase
+    public sealed class GASWService : ServiceBase
     {
         Config _cfg;
         SensorHub _hub;
         HttpServer _server;
         RelayClient _relay;
 
-        public ExcaliburService()
+        public GASWService()
         {
-            ServiceName = "Excαlibur";
+            ServiceName = "GASW";
             CanStop = true;
             CanShutdown = true;
             AutoLog = true;
@@ -61,14 +61,14 @@ namespace Excalibur.Ui
         /// <summary>Runs the SCM entry point; called from Program when `--service` is present.</summary>
         public static void RunAsService()
         {
-            ServiceBase.Run(new ExcaliburService());
+            ServiceBase.Run(new GASWService());
         }
     }
 
     /// <summary>Thin wrapper around sc.exe for install/uninstall from the app or the installer.</summary>
     public static class ServiceInstaller
     {
-        public const string Name = "Excαlibur";
+        public const string Name = "GASW";
 
         public static bool IsInstalled()
         {
@@ -130,8 +130,8 @@ namespace Excalibur.Ui
         {
             string exe = ExePath;
             string binPath = Quote(Quote(exe) + " --service");
-            var output = Sc("create " + Quote(Name) + " binPath= " + binPath + " start= auto DisplayName= " + Quote("Excαlibur 硬件监控"));
-            Sc("description " + Quote(Name) + " " + Quote("Excαlibur 遥测服务：采集传感器并通过本机控制台与中继提供数据"));
+            var output = Sc("create " + Quote(Name) + " binPath= " + binPath + " start= auto DisplayName= " + Quote("GASW 硬件监控"));
+            Sc("description " + Quote(Name) + " " + Quote("GASW 遥测服务：采集传感器并通过本机控制台与中继提供数据"));
             Sc("start " + Quote(Name));
             return output;
         }

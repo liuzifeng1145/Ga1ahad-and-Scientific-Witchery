@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace Excalibur.Core
+namespace GASW.Core
 {
     /// <summary>Minimal allocation-friendly JSON writer + recursive-descent parser (net48, no deps).</summary>
     public static class Json

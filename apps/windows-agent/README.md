@@ -1,6 +1,10 @@
-# Excαlibur · Windows 主端
+# GASW · Windows 主端
 
 Windows 上常驻的采集与广播进程。零运行时依赖：.NET Framework 4.8（Windows 10/11 自带）+ 一个 exe + 一个 `web/` 目录。
+
+> 0.1.0-alpha 是 GASW 的独立重改版：包名、数据目录与传感器 ID 均已与 Excαlibur 分离；
+> 新手引导不再包含音乐；不启用自动更新。当前仍以观测与连接能力为主，能力/场景调度在
+> 后续版本接入。
 
 ## 运行
 
@@ -8,22 +12,22 @@ Windows 上常驻的采集与广播进程。零运行时依赖：.NET Framework 
 
 ```powershell
 # 桌面窗口 + 托盘（推荐）
-.\Excalibur.Agent.exe
+.\GASW.Agent.exe
 
 # 只留托盘，不弹窗口（开机自启用的就是这个）
-.\Excalibur.Agent.exe --minimized
+.\GASW.Agent.exe --minimized
 
 # 调试：保留控制台窗口
-.\Excalibur.Agent.exe --console
+.\GASW.Agent.exe --console
 
 # 只跑服务、不出窗口（服务化 / CI）
-.\Excalibur.Agent.exe --headless
+.\GASW.Agent.exe --headless
 
 # 打印一份 snapshot + tick JSON 后退出
-.\Excalibur.Agent.exe --dump
+.\GASW.Agent.exe --dump
 
 # 打印数据源与传感器清单
-.\Excalibur.Agent.exe --selftest
+.\GASW.Agent.exe --selftest
 ```
 
 窗口里就是本地控制台，同一份页面也能用浏览器打开 `http://127.0.0.1:8899/`；同一局域网内手机访问 `http://<内网IP>:8899/` 需要托盘/控制台显示的 4 位 PIN。
@@ -36,7 +40,7 @@ Windows 上常驻的采集与广播进程。零运行时依赖：.NET Framework 
 | --- | --- | --- | --- |
 | 1 | AIDA64 Extreme | 共享内存 `AIDA64_SensorValues`（XML 片段）、注册表 `HKCU\Software\FinalWire\AIDA64\SensorValues` | 需要在 AIDA64 中开启「外部应用程序 → 启用共享内存」 |
 | 2 | HWiNFO64 | 共享内存 `Global\HWiNFO_SENS_SM2`（头驱动的结构解析） | 需要开启 Sensors → Shared Memory Support，并保持传感器窗口 |
-| 3 | Excαlibur Native | WMI + PDH + NVML + 注册表 | 始终可用：CPU 占用/频率、内存、磁盘、网络、GPU 负载/温度/功耗/风扇、进程 |
+| 3 | GASW Native | WMI + PDH + NVML + 注册表 | 始终可用：CPU 占用/频率、内存、磁盘、网络、GPU 负载/温度/功耗/风扇、进程 |
 
 规则：**只有处于 Live 状态的数据源才会参与指标计算**；`stale`（例如 AIDA64 已退出、只剩过期注册表值）与 `absent` 只用于 UI 提示，不会污染实时读数。指标按「CPU 温度 → CPU 占用 → GPU 温度 …」逐字段回落。
 
@@ -45,14 +49,14 @@ Windows 上常驻的采集与广播进程。零运行时依赖：.NET Framework 
 * 监听 `0.0.0.0:8899`（`config.json` 可改 `httpPort`）。
 * 回环地址无需认证；局域网访问一律校验 4 位 PIN（10 分钟轮换）。
 * 中继链路使用设备令牌（32 字节随机，服务端只存 sha256）与 WSS。
-* 配置与日志位于 `%LOCALAPPDATA%\Excalibur\`：`config.json`、`agent.log`。可用 `EXCALIBUR_DATA_DIR` 覆盖为便携模式。
-* `EXCALIBUR_TLS_INSECURE=1` 仅用于自签证书调试。
+* 配置与日志位于 `%LOCALAPPDATA%\GASW\`：`config.json`、`agent.log`。可用 `GASW_DATA_DIR` 覆盖为便携模式。
+* `GASW_TLS_INSECURE=1` 仅用于自签证书调试。
 
 ## 构建
 
 ```powershell
 # 首次：下载 Roslyn 编译器到 ../../.tools（也可直接用 Windows 自带的 csc）
-.\build.ps1            # 产物：dist\Excalibur.Agent.exe + web + WebView2 运行时 DLL
+.\build.ps1            # 产物：dist\GASW.Agent.exe + web + WebView2 运行时 DLL
 .\build.ps1 -Debug     # 带调试符号
 ```
 

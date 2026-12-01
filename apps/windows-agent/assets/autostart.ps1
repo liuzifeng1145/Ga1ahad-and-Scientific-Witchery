@@ -1,4 +1,4 @@
-﻿# Excαlibur autostart: relay (node) + cloudflared named tunnel (local config).
+﻿# GASW autostart: relay (node) + cloudflared named tunnel (local config).
 # Registered as a logon scheduled task by the installer / setup step.
 $ErrorActionPreference = 'Continue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path

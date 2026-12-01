@@ -4,11 +4,11 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
-using Excalibur.Core;
-using Excalibur.Net;
-using Excalibur.Sensors;
+using GASW.Core;
+using GASW.Net;
+using GASW.Sensors;
 
-namespace Excalibur.Ui
+namespace GASW.Ui
 {
     /// <summary>Tray icon + desktop window lifecycle for the GUI build.</summary>
     public sealed class DesktopShell : ApplicationContext
@@ -49,12 +49,12 @@ namespace Excalibur.Ui
             menu.Items.Add(new ToolStripMenuItem("数据源设置说明", null, (s, e) => ShowSourceHelp()));
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(_autoStartItem);
-            menu.Items.Add(new ToolStripMenuItem("退出 Excαlibur", null, (s, e) => ExitApp()));
+            menu.Items.Add(new ToolStripMenuItem("退出 GASW", null, (s, e) => ExitApp()));
 
             _icon = new NotifyIcon
             {
                 Icon = AppIcon.Build(),
-                Text = "Excαlibur · 硬件监控",
+                Text = "GASW · 硬件监控",
                 ContextMenuStrip = menu,
                 Visible = true,
             };
@@ -87,7 +87,7 @@ namespace Excalibur.Ui
             string relay = _relay != null && _relay.Connected ? " · 中继在线" : "";
             _statusItem.Text = string.Format("{0} · {1} 个读数{2}", label, sensors?.Count ?? 0, relay);
             _pinItem.Text = "配对的 PIN：" + _server.Pin;
-            _icon.Text = Shorten("Excαlibur · " + label + " · " + _server.Pin, 62);
+            _icon.Text = Shorten("GASW · " + label + " · " + _server.Pin, 62);
         }
 
         static string Shorten(string text, int max) => text.Length <= max ? text : text.Substring(0, max - 1) + "…";
@@ -150,8 +150,8 @@ namespace Excalibur.Ui
                 "文件 → 设置 → 硬件监视 → 外部应用程序\n" +
                 "勾选「启用共享内存」，并在列表里勾选需要的传感器（温度 / 风扇 / 电压 / 功耗 / 频率 / 占用）。\n\n" +
                 "HWiNFO64 同理：打开 Sensors 窗口 → 设置 → 勾选「Shared Memory Support」。\n\n" +
-                "两者都未开启时，Excαlibur 会自动使用内置原生引擎（WMI · PDH · NVML）。",
-                "Excαlibur · 数据源",
+                "两者都未开启时，GASW 会自动使用内置原生引擎（WMI · PDH · NVML）。",
+                "GASW · 数据源",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -236,7 +236,7 @@ namespace Excalibur.Ui
     public static class Autostart
     {
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        const string Name = "Excαlibur";
+        const string Name = "GASW";
 
         public static string ExePath
         {

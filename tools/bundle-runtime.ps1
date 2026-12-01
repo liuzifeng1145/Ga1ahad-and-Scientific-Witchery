@@ -5,12 +5,12 @@
 #   runtime\start-relay.ps1     launcher used by the agent (and by hand for debugging)
 #
 # Run: powershell -File tools\bundle-runtime.ps1
-# Output: .tools\runtime-stage  (consumed by tools\package.ps1 / build-installer.ps1)
+# Output: .build\runtime-stage  (consumed by tools\package.ps1 / build-installer.ps1)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $bundle = Join-Path $root '.tools\bundle'
-$stage = Join-Path $root '.tools\runtime-stage'
+$stage = Join-Path $root '.build\runtime-stage'
 $relay = Join-Path $root 'apps\relay'
 
 function Need($path, $what) {

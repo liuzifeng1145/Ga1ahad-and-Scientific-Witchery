@@ -23,15 +23,15 @@ android {
         }
     }
 
-    namespace = "cn.excalibur.monitor"
+    namespace = "top.liuzifeng.gasw"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "cn.excalibur.monitor"
+        applicationId = "top.liuzifeng.gasw"
         minSdk = 26
         targetSdk = 34
-        versionCode = 21
-        versionName = "1.2"
+        versionCode = 1
+        versionName = "0.1.0-alpha"
         vectorDrawables.useSupportLibrary = false
         multiDexEnabled = true
     }

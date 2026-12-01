@@ -1,4 +1,4 @@
-# Excαlibur Protocol v1
+# GASW Protocol v1
 
 Single source of truth for the Windows agent, the relay server, the web console and the Android app.
 Everything is UTF-8 JSON. Numbers are SI units unless a `unit` string is present.
@@ -76,7 +76,7 @@ Sent after `hello` and whenever the catalogue changes (new provider, sensors app
     "items": [
       { "id": "aida64", "label": "AIDA64 Extreme", "state": "live",   "detail": "shared memory · 5 ms",       "sensors": 84 },
       { "id": "hwinfo", "label": "HWiNFO64",      "state": "absent", "detail": "not running" },
-      { "id": "native", "label": "Excαlibur Native", "state": "live", "detail": "WMI · PDH · NVML",           "sensors": 46 }
+      { "id": "native", "label": "GASW Native", "state": "live", "detail": "WMI · PDH · NVML",           "sensors": 46 }
     ]
   },
   "sensors": [

@@ -33,7 +33,7 @@ function authPage({ ok, title, detail, provider }) {
   return `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Excαlibur · ${title}</title>
+<title>GASW · ${title}</title>
 <style>
   html,body{height:100%;margin:0}
   body{background:#08090c;color:#f4f5f7;font:15px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
@@ -56,11 +56,11 @@ function authPage({ ok, title, detail, provider }) {
   <div class="badge">${glyph} ${provider}</div>
   <h1>${title}</h1>
   <p>${detail}</p>
-  <div class="hint">可以回到 Excαlibur 了，这个页面会自动关闭。</div>
+  <div class="hint">可以回到 GASW 了，这个页面会自动关闭。</div>
 </div>
 <script>
   setTimeout(() => { try { window.close(); } catch (e) {} }, 1200);
-  try { location.href = 'excalibur://auth'; } catch (e) {}
+  try { location.href = 'gasw://auth'; } catch (e) {}
 </script>
 </body></html>`;
 }
@@ -296,7 +296,7 @@ export function createApi(options) {
       pattern: '/',
       handler: () => ({
         body: {
-          name: 'excalibur-relay',
+          name: 'gasw-relay',
           version: config.version,
           protocol: 1,
           mode: config.tls ? 'https' : 'http',
@@ -431,7 +431,7 @@ export function createApi(options) {
           : { ok: false, status: 400, code: 'unknown_provider', message: `unknown provider "${provider}"` };
         const label = provider === 'qq' ? 'QQ' : provider === 'wechat' ? '微信' : provider || '账号';
         const html = result.ok
-          ? authPage({ ok: true, provider: label, title: '登录成功', detail: `已用 ${result.value.account.name} 登录，回到 Excαlibur 即可看到设备。` })
+          ? authPage({ ok: true, provider: label, title: '登录成功', detail: `已用 ${result.value.account.name} 登录，回到 GASW 即可看到设备。` })
           : authPage({ ok: false, provider: label, title: '登录未完成', detail: result.message || '授权被取消或已过期，请重试。' });
         sendHtml(res, result.ok ? 200 : 400, html);
         void req;

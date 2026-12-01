@@ -22,14 +22,14 @@ createServer((req, res) => {
         type: 'snapshot',
         device: {
           id: 'dev_demo', name: 'X79 WORKSTATION', host: 'DESKTOP-X79',
-          os: 'Windows 11 Pro for Workstations', osBuild: '29648.1000', agentVersion: '1.0.0',
+          os: 'Windows 11 Pro for Workstations', osBuild: '29648.1000', agentVersion: '0.1.0-alpha',
           board: 'HUANANZHI X79-16D', cpuModel: 'Intel Xeon E5-2696 v2 @ 2.50GHz',
           cpuCores: 12, cpuThreads: 24, gpuModel: 'NVIDIA GeForce RTX 2080', memTotal: 34282795008,
         },
         sources: { primary: 'aida64', confidence: 0.98, items: [
           { id: 'aida64', label: 'AIDA64 Extreme', state: 'live', detail: 'shared memory · 10 ms', sensors: 84 },
           { id: 'hwinfo', label: 'HWiNFO64', state: 'absent', detail: 'not running' },
-          { id: 'native', label: 'Excαlibur Native', state: 'live', detail: 'WMI · PDH · NVML', sensors: 46 },
+          { id: 'native', label: 'GASW Native', state: 'live', detail: 'WMI · PDH · NVML', sensors: 46 },
         ] },
         sensors: [], thresholds: [],
         games: [
@@ -60,7 +60,6 @@ createServer((req, res) => {
     { name: 'Cyberpunk2077.exe', start: Date.now() / 1000 - 5400, end: Date.now() / 1000 - 3600, fpsAvg: 78.4, fpsMin: 52, fpsMax: 96 },
     { name: 'ForzaHorizon5.exe', start: Date.now() / 1000 - 90000, end: Date.now() / 1000 - 88200, fpsAvg: 112.6, fpsMin: 88, fpsMax: 141 },
   ] });
-  if (url.pathname === '/api/media/onboarding') return json(res, { exists: false, hint: 'drop onboarding.mp3' });
   if (url.pathname === '/api/relay/status') return json(res, { state: 'live', detail: '已通过中继在线', relayUrl: 'https://relay.example.com', linked: true, connected: true, account: { name: 'Mili', email: '' }, deviceId: 'dev_demo' });
   if (url.pathname === '/api/relay/providers') return json(res, { providers: [{ id: 'local', label: '本地账户', kind: 'local', ready: true, initialized: true, name: 'Mili' }] });
   if (url.pathname === '/api/relay/local/status') return json(res, { enabled: true, initialized: true, name: 'Mili' });
@@ -70,6 +69,6 @@ createServer((req, res) => {
   if (!file.startsWith(root) || !existsSync(file)) {
     res.writeHead(404); res.end('not found'); return;
   }
-  res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
+  res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
   res.end(readFileSync(file));
 }).listen(port, '127.0.0.1', () => console.log('preview on', port));

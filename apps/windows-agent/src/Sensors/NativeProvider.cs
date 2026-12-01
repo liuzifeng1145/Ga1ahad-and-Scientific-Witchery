@@ -9,10 +9,10 @@ using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
-using Excalibur.Core;
+using GASW.Core;
 using Microsoft.Win32;
 
-namespace Excalibur.Sensors
+namespace GASW.Sensors
 {
     /// <summary>
     /// Built-in fallback engine: WMI + PDH + NVML + registry. Always available on Windows,
@@ -21,7 +21,7 @@ namespace Excalibur.Sensors
     public sealed class NativeProvider : ISensorProvider
     {
         public string Id { get { return "native"; } }
-        public string Label { get { return "Excαlibur Native"; } }
+        public string Label { get { return "GASW Native"; } }
 
         readonly object _gate = new object();
         List<Sensor> _sensors = new List<Sensor>();

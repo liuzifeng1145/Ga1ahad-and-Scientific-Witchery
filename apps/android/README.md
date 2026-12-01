@@ -1,13 +1,15 @@
-# Excαlibur · Android viewer
+# GASW · Android viewer
 
-The phone companion for **Excαlibur**, a cross-platform hardware monitor. It speaks
-**Excαlibur Protocol v1** (`packages/protocol/PROTOCOL.md`) to a Windows agent — either
+The phone companion for **GASW**, a desktop orchestrator. In 0.1.0-alpha it is still a
+telemetry viewer, but the product direction is capability → scene → automation. It speaks
+**GASW Protocol v1** (`packages/protocol/PROTOCOL.md`) to a Windows agent — either
 directly over the LAN with the agent's 4-digit PIN, or through the relay with a
 Microsoft-account device-code sign-in — and renders it with the **Aether Glass** design
 language (`packages/design/DESIGN.md`).
 
-* package / applicationId: `cn.excalibur.monitor`
-* label: `Excαlibur` (alpha in the wordmark, ASCII everywhere else)
+* package / applicationId: `top.liuzifeng.gasw`
+* label: `GASW`
+* version: `0.1.0-alpha` (versionCode 1)
 * minSdk 26 · target/compileSdk 34 · single activity · 100 % Compose · no navigation library
 
 ---
@@ -48,18 +50,18 @@ the APK to `build-output\`. Options:
 
 ```powershell
 $env:JAVA_HOME    = 'C:\Program Files\Java\jdk-21.0.12.1'
-$env:ANDROID_HOME = 'G:\Users\liuzi\Documents\deepseek-harness\default-workspace\Excalibur\.tools\android-sdk'
-& 'G:\Users\liuzi\Documents\deepseek-harness\default-workspace\Excalibur\.tools\gradle-8.9\bin\gradle.bat' :app:assembleDebug
+$env:ANDROID_HOME = '<repo>\.tools\android-sdk'
+& '<repo>\.tools\gradle-8.9\bin\gradle.bat' :app:assembleDebug
 ```
 
 ### Artifact
 
 ```
-apps\android\build-output\Excalibur-debug.apk      (~16.6 MB, debug-signed)
+apps\android\build-output\GASW-debug.apk      (~29.7 MB, debug-signed)
 ```
 
 `build-output/` is ignored by git. The file name is intentionally ASCII
-(`Excalibur-debug.apk`) so packaging scripts can copy it on any codepage; the in-app
+(`GASW-debug.apk`) so packaging scripts can copy it on any codepage; the in-app
 label keeps the brand alpha.
 
 ---
@@ -67,22 +69,22 @@ label keeps the brand alpha.
 ## 2. Install
 
 ```powershell
-$adb = 'G:\Users\liuzi\Documents\deepseek-harness\default-workspace\Excalibur\.tools\android-sdk\platform-tools\adb.exe'
+$adb = '<repo>\.tools\android-sdk\platform-tools\adb.exe'
 
-& $adb install -r 'G:\Users\liuzi\Documents\deepseek-harness\default-workspace\Excalibur\apps\android\build-output\Excalibur-debug.apk'
-& $adb shell am start -n cn.excalibur.monitor/.MainActivity
+& $adb install -r 'build-output\GASW-debug.apk'
+& $adb shell am start -n top.liuzifeng.gasw/.MainActivity
 ```
 
 The APK is signed with the standard Android debug certificate (`CN=Android Debug`, generated
 by AGP at `%USERPROFILE%\.android\debug.keystore`), so `adb install` works on a normal
 device without any extra setup. Uninstall first if a build from a different machine with a
-different debug key is already installed: `adb uninstall cn.excalibur.monitor`.
+different debug key is already installed: `adb uninstall top.liuzifeng.gasw`.
 
 ### First run
 
 1. **局域网直连** — enter the agent host/IP, port (default `8899`) and the 4-digit PIN from
    the agent's tray menu.
-2. **Excαlibur Cloud** — set the relay URL, tap *使用微软账户登录*, then open the shown
+2. **GASW Cloud** — set the relay URL, tap *使用微软账户登录*, then open the shown
    `verificationUri` in a browser and enter the big device code. The app polls
    `/auth/poll` until approved, lists the account's devices and connects to the one you pick.
 3. **演示模式** — only when the relay runs `AUTH=demo`: a display name + PIN `1337`
@@ -130,7 +132,7 @@ HTML report: `app\build\reports\tests\testDebugUnitTest\index.html`.
 | Demo sign-in | `POST /api/v1/auth/demo` `{name,pin:"1337"}` |
 | Account | `GET /api/v1/me`, `GET /api/v1/devices`, `DELETE /api/v1/devices/:id` |
 
-* Default relay: `https://relay.excalibur.app` (`Store.DEFAULT_RELAY`) — a placeholder that
+* Default relay: `https://relay.gasw.app` (`Store.DEFAULT_RELAY`) — a placeholder that
   is editable in the onboarding and settings screens; it is stored in SharedPreferences.
 * After `hello` the client sends `subscribe {topics:["tick","alert"],intervalMs:1000}` and
   sends a JSON `ping` every 20 s.
@@ -146,20 +148,20 @@ HTML report: `app\build\reports\tests\testDebugUnitTest\index.html`.
 ```
 apps/android
 ├── build.gradle.kts / settings.gradle.kts / gradle.properties
-├── build.ps1                       one-command build → build-output/Excalibur-debug.apk
+├── build.ps1                       one-command build → build-output/GASW-debug.apk
 ├── README.md
 └── app
     ├── build.gradle.kts            AGP 8.7.2, Kotlin 2.0.21, Compose BOM 2024.10.01
     └── src
         ├── main
         │   ├── AndroidManifest.xml
-        │   ├── java/cn/excalibur/monitor
+        │   ├── java/top/liuzifeng/gasw
         │   │   ├── MainActivity.kt          single activity, edge-to-edge, lifecycle hooks
         │   │   ├── AppViewModel.kt          all app state: nav, connection, history, settings
         │   │   ├── data
         │   │   │   ├── Models.kt            protocol data classes
         │   │   │   ├── Protocol.kt          tolerant JSON → models, frame envelope
-        │   │   │   ├── ExcaliburClient.kt   WebSocket: reconnect, heartbeat, watchdog
+        │   │   │   ├── GaswClient.kt   WebSocket: reconnect, heartbeat, watchdog
         │   │   │   ├── RelayApi.kt          device-code / poll / demo / me / devices REST
         │   │   │   ├── Endpoints.kt         LAN + relay URL shaping (pure)
         │   │   │   ├── Store.kt             SharedPreferences, offline tick/snapshot cache
@@ -171,18 +173,18 @@ apps/android
         │   │       ├── theme                Color.kt / Type.kt / Theme.kt (DESIGN.md tokens)
         │   │       ├── components           RingGauge, MiniRing, Sparkline/AreaChart/
         │   │       │                        StackedAreaChart, MetricCard, InsetList,
-        │   │       │                        StatusPill, Segmented, ExcSheet, ExcTopBar,
-        │   │       │                        BottomTabBar, ExcTextField, Banners, Format
+        │   │       │                        StatusPill, Segmented, GaswSheet, GaswTopBar,
+        │   │       │                        BottomTabBar, GaswTextField, Banners, Format
         │   │       └── screens              RootScreen (devices + settings pane),
         │   │                                SettingsScreen, AddDeviceScreen,
         │   │                                DetailScreen, DetailSheets
         │   └── res                          strings (zh + values-en), adaptive icon, splash theme
-        └── test/java/cn/excalibur/monitor/data   ProtocolTest, RingMathTest, EndpointsTest
+        └── test/java/top/liuzifeng/gasw/data   ProtocolTest, RingMathTest, EndpointsTest
 ```
 
 ### State flow
 
-`ExcaliburClient` (OkHttp WebSocket) emits parsed `Protocol.Frame`s; `AppViewModel` folds
+`GaswClient` (OkHttp WebSocket) emits parsed `Protocol.Frame`s; `AppViewModel` folds
 them into `Live` (one immutable snapshot of the hero metrics + sparkline arrays),
 `SensorState` (raw values + per-sensor min/avg/max), `processes`, `alerts` and `history`.
 Screens collect only the flows they need via `collectAsStateWithLifecycle`, and charts
@@ -204,8 +206,8 @@ returns first), matching the "background beyond 30 s" rule.
 
 ## 6. Design implementation
 
-* **Tokens** — `ExcColors` (dark + light) mirrors DESIGN.md §1 exactly, including the
-  semantic series colours; `ExcType` is the §2 scale with `tnum` on every numeric style;
+* **Tokens** — `GaswColors` (dark + light) mirrors DESIGN.md §1 exactly, including the
+  semantic series colours; `GaswType` is the §2 scale with `tnum` on every numeric style;
   radii 10/14/20/28, gutter 16, card padding 16, hairlines are 1 physical pixel
   (`1/density` dp).
 * **Hero rings** — 270° arcs, 10 pt round caps, 12 % track, accent-gradient stroke, 450 ms
@@ -224,9 +226,9 @@ returns first), matching the "background beyond 30 s" rule.
 
 ### Deliberate compromises
 
-1. **App mark clipping.** DESIGN.md asks for the alpha to be clipped by the ring. The
-   adaptive-icon safe zone (72 dp of 108) would crop it, so the letter stays fully inside
-   the ring; the ring + gradient stroke still reads as the blade mark.
+1. **App mark clipping.** The adaptive icon uses the generated G/hex-ring foreground
+   (`tools/make-icon.py`); the mark sits inside the 72 dp safe zone so launchers can mask
+   it without cutting the letter. The old alpha-blade metaphor is retired.
 2. **No backdrop blur.** Translucency/blur of the nav bar and tab bar is approximated with
    a high-alpha fill and a hairline. Compose cannot blur content *behind* a composable
    (and `RenderEffect` blur is API 31+), so a solid/translucent bar is the faithful
@@ -241,8 +243,8 @@ returns first), matching the "background beyond 30 s" rule.
 6. **Sensor history** is in-memory only (last 300 samples/sensor, ~5 min of ticks), which
    is what the sensor sheet charts and the "min/avg/max" row use; longer ranges come from
    `request{what:"history"}`.
-7. The release variant is unsigned (no signing config was provisioned); the deliverable is
-   the debug-signed APK above.
+7. The 0.1.0-alpha deliverable is the debug-signed APK above. A release keystore is
+   intentionally not provisioned yet; see `docs/DECISIONS.md` ADR-004.
 
 ---
 

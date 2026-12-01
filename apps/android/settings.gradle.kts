@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ExcaliburAndroid"
+rootProject.name = "GASWAndroid"
 include(":app")
