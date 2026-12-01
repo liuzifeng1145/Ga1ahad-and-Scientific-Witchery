@@ -1,4 +1,4 @@
-# GASW 0.1dev
+﻿# GASW 0.1dev
 
 > **内部开发版，不是公开 beta。** 请勿分发；正式版完成前不对外发布。
 
@@ -32,7 +32,7 @@ GASW（Ga1ahad and Scientific Witchery，加拉哈德1号与科学性巫术）�
 | 文件 | 大小 | SHA-256 |
 | --- | --- | --- |
 | `GASW-Setup-0.1dev.exe` | 82.9 MB | `892F4F0717A7249CA737A7A3D9EDBF125E84F9BAB9B848F132983E5BF6093B1D` |
-| `GASW-android-0.1dev.apk` | 28.9 MB | `9B678BF3A166B60B91A28B16AC72DFF06BBF7BD858F92A86D8EF979FDB13B11D` |
+| `GASW-android-0.1dev.apk` | 29.6 MB | `9B678BF3A166B60B91A28B16AC72DFF06BBF7BD858F92A86D8EF979FDB13B11D` |
 
 安装前请先核对 SHA-256。
 
@@ -49,3 +49,4 @@ GASW（Ga1ahad and Scientific Witchery，加拉哈德1号与科学性巫术）�
 - 仓库：https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery
 - 能力文档：`docs/CAPABILITIES.md`
 - 路线图：`ROADMAP.md`
+
