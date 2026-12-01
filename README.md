@@ -8,6 +8,10 @@ GASW 是一个**桌面侧调度器**：把 Windows 主机当成智能家居里�
 
 当前版本：**0.1.0-alpha**（内部开发版；把 Excαlibur 1.2 完整复制为功能基线后重写的第一块地基，不是公开 beta）。
 
+当前阶段：**0.2 能力注册表（进行中）**。2026-12-01 起 Excαlibur 1.3 取消，GASW 成为唯一主线；能力注册表、调用 API 与控制台「能力」页已落地，详见 [docs/CAPABILITIES.md](docs/CAPABILITIES.md)。
+
+![GASW 能力注册表](docs/assets/capabilities.png)
+
 ## 缘起：它原本是 Excαlibur 的 2.0
 
 GASW 最早并不是一个从零开始的新产品，而是 **Excαlibur 的 2.0 设想**：不再只做硬件观测，而是借用智能家居的「设备 / 能力 / 场景 / 自动化」范式，把电脑当成可以被编排的房间。
@@ -34,6 +38,21 @@ GASW 最早并不是一个从零开始的新产品，而是 **Excαlibur 的 2.0
 - **新手引导无音乐**：安装包与引导流程不包含任何音轨。
 - **独立的视觉与文案**：深绿 / 古金 / 象牙白，新图标、新控制台标题、新关于页。
 - **开发版策略**：不带自动更新通道，APK 使用 debug 签名，Windows 安装器未做代码签名。
+
+## 0.2 第一块：能力注册表
+
+控制台侧栏新增 **「能力」**：每个能力显示 id、状态、参数、风险级别，并可直接调用媒体控制、风扇手动/自动。Windows Agent 同时提供：
+
+```http
+GET  /api/capabilities         发现 + 最近调用审计
+POST /api/capabilities/invoke  按 id 调用，参数再次校验
+```
+
+```json
+{ "id": "fan.manual", "params": { "percent": 55 } }
+```
+
+已可用：`media.transport`、`fan.manual`、`fan.auto`、`device.rename`；音量、屏幕亮度、免打扰、启动进程登记为 `planned`，不会伪装成可用。`GASW.Agent.exe --capabilities` 可在不开 GUI 的情况下导出注册表，供构建校验与后续 Android 动态渲染使用。
 
 ## 它不是什么
 

@@ -60,6 +60,43 @@ createServer((req, res) => {
     { name: 'Cyberpunk2077.exe', start: Date.now() / 1000 - 5400, end: Date.now() / 1000 - 3600, fpsAvg: 78.4, fpsMin: 52, fpsMax: 96 },
     { name: 'ForzaHorizon5.exe', start: Date.now() / 1000 - 90000, end: Date.now() / 1000 - 88200, fpsAvg: 112.6, fpsMin: 88, fpsMax: 141 },
   ] });
+  if (url.pathname === '/api/capabilities') return json(res, {
+    ok: true,
+    capabilities: [
+      { id: 'media.transport', name: '媒体播放控制', group: '媒体', state: 'ready', risk: 'low',
+        description: '控制 Windows 当前媒体会话：播放 / 暂停、上一首、下一首。场景可调用它切歌或静音前暂停。',
+        params: [{ name: 'action', type: 'enum', required: true, options: ['playpause', 'next', 'prev'] }] },
+      { id: 'fan.manual', name: '风扇手动转速', group: '散热', state: 'ready', risk: 'medium',
+        description: '设置 GPU 风扇百分比（30–100）。低于 30% 会被拒绝；无 NVIDIA GPU 或 NVML 不可用时调用失败。',
+        params: [{ name: 'percent', type: 'number', required: true, min: 30, max: 100 }] },
+      { id: 'fan.auto', name: '风扇恢复自动', group: '散热', state: 'ready', risk: 'low',
+        description: '结束手动/曲线控制，把风扇交还给驱动或厂商工具。', params: [] },
+      { id: 'device.rename', name: '设备重命名', group: '设备', state: 'ready', risk: 'low',
+        description: '修改当前电脑在手机与中继上的显示名称。',
+        params: [{ name: 'name', type: 'string', required: true, min: 1, max: 64 }] },
+      { id: 'volume.set', name: '主音量', group: '媒体', state: 'planned', risk: 'low',
+        description: '设置 Windows 主音量。当前版本尚未接入 Core Audio，计划在 0.2 能力批次实现。',
+        params: [{ name: 'percent', type: 'number', required: true, min: 0, max: 100 }] },
+      { id: 'display.brightness', name: '屏幕亮度', group: '显示', state: 'planned', risk: 'low',
+        description: '设置屏幕亮度。台式机通常不支持；计划先检测 WMI 亮度接口再暴露。',
+        params: [{ name: 'percent', type: 'number', required: true, min: 0, max: 100 }] },
+      { id: 'focus.dnd', name: '免打扰', group: '专注', state: 'planned', risk: 'low',
+        description: '开启/关闭 Windows 通知免打扰。需要接入专注助手/通知状态，当前未实现。',
+        params: [{ name: 'enabled', type: 'boolean', required: true }] },
+      { id: 'process.launch', name: '启动进程', group: '进程', state: 'planned', risk: 'high',
+        description: '启动一个可执行文件或 URI。出于安全考虑会先做白名单与参数校验，当前未实现。',
+        params: [{ name: 'target', type: 'string', required: true }] },
+    ],
+    audit: [
+      { at: Date.now() / 1000 - 90, id: 'media.transport', ok: true, params: { action: 'playpause' } },
+      { at: Date.now() / 1000 - 240, id: 'fan.manual', ok: true, params: { percent: 55 } },
+    ],
+  });
+  if (url.pathname === '/api/capabilities/invoke') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ ok: true, id: 'preview', result: { preview: true } }));
+    return;
+  }
   if (url.pathname === '/api/relay/status') return json(res, { state: 'live', detail: '已通过中继在线', relayUrl: 'https://relay.example.com', linked: true, connected: true, account: { name: 'Mili', email: '' }, deviceId: 'dev_demo' });
   if (url.pathname === '/api/relay/providers') return json(res, { providers: [{ id: 'local', label: '本地账户', kind: 'local', ready: true, initialized: true, name: 'Mili' }] });
   if (url.pathname === '/api/relay/local/status') return json(res, { enabled: true, initialized: true, name: 'Mili' });

@@ -10,6 +10,7 @@ using System.Threading;
 using GASW.Core;
 using GASW.Sensors;
 using GASW.Ui;
+using GASW.Capabilities;
 
 namespace GASW.Net
 {
@@ -29,6 +30,7 @@ namespace GASW.Net
 
         readonly Config _cfg;
         readonly SensorHub _hub;
+        readonly CapabilityRegistry _capabilities;
         readonly List<Viewer> _viewers = new List<Viewer>();
         readonly object _viewersLock = new object();
         TcpListener _listener;
@@ -60,6 +62,7 @@ namespace GASW.Net
         {
             _cfg = cfg;
             _hub = hub;
+            _capabilities = new CapabilityRegistry(hub);
             _hub.Tick += OnTick;
             _hub.Alert += OnAlert;
         }
@@ -640,6 +643,27 @@ namespace GASW.Net
                 bool ok = _hub.SetFanProfile(profile);
                 WriteJson(stream, ok ? 200 : 500, Json.O("ok", ok, "profile", profile,
                     "hint", ok ? "已切换" : "未找到 MSI Afterburner 或调用失败"));
+                return;
+            }
+
+            if (path == "/api/capabilities" && req.Method == "GET")
+            {
+                WriteJson(stream, 200, Json.O(
+                    "ok", true,
+                    "capabilities", _capabilities.List(),
+                    "audit", _capabilities.Audit()));
+                return;
+            }
+
+            if (path == "/api/capabilities/invoke" && req.Method == "POST")
+            {
+                var msg = SafeParse(req.Body);
+                string id = msg != null ? Json.Str(msg, "id", "").Trim() : "";
+                Dictionary<string, object> p = null;
+                if (msg != null && msg.ContainsKey("params"))
+                    p = msg["params"] as Dictionary<string, object>;
+                var result = _capabilities.Invoke(id, p);
+                WriteJson(stream, Json.Bool(result, "ok", false) ? 200 : 400, result);
                 return;
             }
 

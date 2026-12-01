@@ -1056,12 +1056,143 @@ function toast(text, kind) {
 }
 
 /* ------------------------------------------------------------------ routing */
+async function loadCapabilities() {
+  const list = $('#capList');
+  if (!list) return;
+  list.innerHTML = '<div class="cap-empty">加载中…</div>';
+  try {
+    const res = await fetch('/api/capabilities');
+    const data = await res.json();
+    renderCapabilities(data || {});
+  } catch (e) {
+    list.innerHTML = '<div class="cap-empty">能力列表加载失败</div>';
+  }
+}
+
+function renderCapabilities(data) {
+  const list = $('#capList');
+  if (!list) return;
+  const caps = data.capabilities || [];
+  const audit = data.audit || [];
+  const ready = caps.filter(c => c.state === 'ready').length;
+  const count = $('#capCount');
+  if (count) count.textContent = `${ready} 个可用 / ${caps.length} 个已登记`;
+  list.innerHTML = '';
+
+  for (const cap of caps) {
+    const item = document.createElement('div');
+    item.className = 'cap-item';
+    const head = document.createElement('div');
+    head.className = 'cap-head';
+    const title = document.createElement('div');
+    const b = document.createElement('b');
+    b.textContent = cap.name || cap.id;
+    title.appendChild(b);
+    const code = document.createElement('code');
+    code.textContent = cap.id || '';
+    title.appendChild(code);
+    head.appendChild(title);
+    const chip = document.createElement('span');
+    chip.className = 'cap-state ' + (cap.state === 'ready' ? 'ready' : 'planned');
+    chip.textContent = cap.state === 'ready' ? '可用' : '规划中';
+    head.appendChild(chip);
+    item.appendChild(head);
+
+    const desc = document.createElement('p');
+    desc.textContent = cap.description || '';
+    item.appendChild(desc);
+
+    const meta = document.createElement('small');
+    const params = (cap.params || []).map(p => `${p.name}${p.required ? '*' : ''}`).join(', ') || '无参数';
+    meta.textContent = `参数：${params} · 风险：${cap.risk || 'low'}`;
+    item.appendChild(meta);
+
+    const actions = document.createElement('div');
+    actions.className = 'cap-actions';
+    const addBtn = (label, fn) => {
+      const btn = document.createElement('button');
+      btn.textContent = label;
+      btn.addEventListener('click', fn);
+      actions.appendChild(btn);
+    };
+
+    if (cap.id === 'media.transport') {
+      const labels = { playpause: '播放 / 暂停', prev: '上一首', next: '下一首' };
+      ['playpause', 'prev', 'next'].forEach(action => {
+        addBtn(labels[action], () => invokeCapability('media.transport', { action }));
+      });
+    } else if (cap.id === 'fan.manual') {
+      const range = document.createElement('input');
+      range.type = 'range';
+      range.min = '30';
+      range.max = '100';
+      range.value = '50';
+      const pct = document.createElement('span');
+      pct.className = 'cap-pct';
+      pct.textContent = '50%';
+      range.addEventListener('input', () => { pct.textContent = range.value + '%'; });
+      const apply = document.createElement('button');
+      apply.textContent = '应用';
+      apply.addEventListener('click', () => invokeCapability('fan.manual', { percent: Number(range.value) }));
+      actions.appendChild(range);
+      actions.appendChild(pct);
+      actions.appendChild(apply);
+    } else if (cap.id === 'fan.auto') {
+      addBtn('恢复自动', () => invokeCapability('fan.auto', {}));
+    }
+
+    if (actions.childElementCount) item.appendChild(actions);
+    list.appendChild(item);
+  }
+
+  const auditEl = $('#capAudit');
+  if (auditEl) {
+    auditEl.innerHTML = '';
+    if (!audit.length) {
+      auditEl.innerHTML = '<div class="cap-empty">暂无调用记录</div>';
+    } else {
+      for (const entry of audit) {
+        const row = document.createElement('div');
+        row.className = 'row';
+        const main = document.createElement('div');
+        main.className = 'row-main';
+        const name = document.createElement('b');
+        name.textContent = entry.id || '';
+        const note = document.createElement('small');
+        const time = entry.at ? new Date(entry.at * 1000).toLocaleTimeString() : '';
+        note.textContent = `${time} · ${entry.ok ? '成功' : '失败'}${entry.error ? ' · ' + entry.error : ''}`;
+        main.appendChild(name);
+        main.appendChild(note);
+        row.appendChild(main);
+        auditEl.appendChild(row);
+      }
+    }
+  }
+}
+
+async function invokeCapability(id, params) {
+  try {
+    const res = await fetch('/api/capabilities/invoke', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, params: params || {} })
+    });
+    const data = await res.json();
+    if (data.ok) toast('已执行：' + id);
+    else toast('调用失败：' + (data.error || '未知错误'), 'warn');
+    loadCapabilities();
+  } catch (e) {
+    toast('调用失败：网络错误', 'warn');
+  }
+}
+
 function setView(view) {
   state.view = view;
   $$('.view').forEach(v => { v.hidden = v.dataset.view !== view; });
   $$('[data-nav] .nav-item, [data-nav] .tab').forEach(b => b.classList.toggle('is-active', b.dataset.view === view));
   if (view === 'history') loadHistory();
   if (view === 'settings') loadSettings();
+  if (view === 'capabilities') loadCapabilities();
   if (view === 'sources') { loadPairing(); relayLocal = null; relayProviders = null; renderRelay(); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }

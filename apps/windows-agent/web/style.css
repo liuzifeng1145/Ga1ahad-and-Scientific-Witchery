@@ -477,7 +477,7 @@ a.btn { display: inline-block; text-decoration: none; text-align: center; }
   background: color-mix(in srgb, var(--bg) 78%, transparent);
   backdrop-filter: var(--blur-bar);
   border-top: 1px solid var(--stroke);
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
 }
 .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; color: var(--text-3); font-size: 10px; border-radius: 10px; }
 .tab svg { width: 20px; height: 20px; }
@@ -695,3 +695,20 @@ body.has-bg::after {
   pointer-events: none;
 }
 body.has-bg .card, body.has-bg .panel { backdrop-filter: blur(10px); }
+
+/* ============================= capability registry ============================= */
+.cap-item { padding: 12px 2px; border-bottom: 1px solid var(--sep); }
+.cap-item:last-child { border-bottom: 0; }
+.cap-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cap-head b { font-size: 13.5px; font-weight: 600; }
+.cap-head code { margin-left: 7px; font-family: var(--mono); font-size: 10.5px; color: var(--text-3); }
+.cap-state { flex: 0 0 auto; padding: 2px 8px; border: 1px solid var(--stroke); border-radius: 999px; font-size: 10.5px; color: var(--text-3); }
+.cap-state.ready { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, transparent); background: color-mix(in srgb, var(--ok) 9%, transparent); }
+.cap-item p { margin: 7px 0 4px; font-size: 12.5px; line-height: 1.7; color: var(--text-2); }
+.cap-item small { font-size: 11px; color: var(--text-3); }
+.cap-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cap-actions button { padding: 6px 11px; border: 1px solid var(--stroke); border-radius: 8px; background: var(--fill); color: var(--text-2); font-size: 12px; }
+.cap-actions button:hover { color: var(--text); border-color: var(--stroke-strong); background: var(--fill-2); }
+.cap-actions input[type="range"] { width: 150px; accent-color: var(--accent-a); }
+.cap-actions .cap-pct { min-width: 34px; font-family: var(--mono); font-size: 11.5px; color: var(--text-2); }
+.cap-empty { padding: 14px 2px; color: var(--text-3); font-size: 12.5px; }

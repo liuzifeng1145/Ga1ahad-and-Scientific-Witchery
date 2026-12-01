@@ -38,6 +38,14 @@ Check (Test-Path $web) 'payload contains web/index.html'
 Check (-not $audio) 'payload has no onboarding audio'
 Check (Test-Path $apk) 'payload contains android/GASW-android.apk'
 
+if (Test-Path $web) {
+    $html = Get-Content $web -Raw -Encoding UTF8
+    $jsPath = Join-Path $work 'web\app.js'
+    $js = if (Test-Path $jsPath) { Get-Content $jsPath -Raw -Encoding UTF8 } else { '' }
+    Check ($html -match 'data-view="capabilities"') 'console has the capability view'
+    Check ($js -match '/api/capabilities') 'console calls the capability API'
+}
+
 $runtime = Join-Path $work 'runtime'
 if (Test-Path $runtime) {
     $legacy = Get-ChildItem $runtime -Recurse -File -Include *.ps1, *.md, *.json, *.mjs -ErrorAction SilentlyContinue |

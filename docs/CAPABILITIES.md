@@ -1,0 +1,96 @@
+# GASW · 能力注册表（0.2）
+
+> 状态：进行中 · 2026-12-01 第一版
+> 代码：`apps/windows-agent/src/Capabilities/CapabilityRegistry.cs`
+> 控制台：侧栏「能力」
+
+能力（Capability）是 GASW 里**可被场景 / 自动化 / 手机端调用的最小动作**。
+每个能力都有固定 id、参数 schema、状态和风险级别；调用统一进审计。
+
+## 当前能力
+
+| id | 状态 | 说明 |
+| --- | --- | --- |
+| `media.transport` | 可用 | 当前媒体会话的播放 / 暂停、上一首、下一首 |
+| `fan.manual` | 可用 | GPU 风扇百分比，30–100，低于 30 拒绝 |
+| `fan.auto` | 可用 | 结束手动/曲线控制，交还驱动或厂商工具 |
+| `device.rename` | 可用 | 修改设备在手机 / 中继上的显示名 |
+| `volume.set` | 规划中 | Windows 主音量，待接 Core Audio |
+| `display.brightness` | 规划中 | 屏幕亮度，待接 WMI 亮度接口 |
+| `focus.dnd` | 规划中 | 通知免打扰，待接专注助手状态 |
+| `process.launch` | 规划中 | 启动进程，需先做白名单与参数校验 |
+
+`planned` 的能力会出现在发现列表里，但调用返回 `not_available`，不会静默执行。
+
+## API
+
+### 发现
+
+```http
+GET /api/capabilities
+```
+
+```json
+{
+  "ok": true,
+  "capabilities": [
+    {
+      "id": "media.transport",
+      "name": "媒体播放控制",
+      "group": "媒体",
+      "state": "ready",
+      "risk": "low",
+      "description": "控制 Windows 当前媒体会话……",
+      "params": [
+        { "name": "action", "type": "enum", "required": true,
+          "options": ["playpause", "next", "prev"] }
+      ]
+    }
+  ],
+  "audit": [
+    { "at": 1764600000.123, "id": "media.transport",
+      "ok": true, "error": null, "params": { "action": "playpause" } }
+  ]
+}
+```
+
+### 调用
+
+```http
+POST /api/capabilities/invoke
+Content-Type: application/json
+
+{ "id": "fan.manual", "params": { "percent": 55 } }
+```
+
+成功：
+
+```json
+{ "ok": true, "id": "fan.manual", "result": { "percent": 55 } }
+```
+
+失败：HTTP 400，返回 `{ "ok": false, "error": "...", "code": "..." }`。
+常见 code：`missing_id`、`unknown_capability`、`not_available`、参数校验失败。
+
+### CLI
+
+```powershell
+GASW.Agent.exe --capabilities
+```
+
+输出注册表 JSON，用于构建校验与不启动 GUI 的外部探测。
+
+## 设计约束
+
+- **只登记真实可用的能力为 ready**；没做的不伪装，统一 `planned`。
+- 参数在注册表里声明，调用时**再次校验**（注册表描述不是安全边界）。
+- 每次调用都写审计（当前为进程内 20 条，持久化在 0.2 后续批次）。
+- 场景 / 自动化后续只依赖 id 与参数，不直接调具体实现。
+- 同一个能力未来可被本地 HTTP、WebSocket、中继转发三种入口调用，语义一致。
+
+## 下一步
+
+1. 音量（Core Audio）与屏幕亮度（WMI）从 `planned` 转 `ready`。
+2. 审计持久化到本地 JSON，并按天轮转。
+3. Android 端读取 `/api/capabilities` 动态渲染，不再硬编码。
+4. 场景层开始消费能力：进入时快照，退出时回滚。

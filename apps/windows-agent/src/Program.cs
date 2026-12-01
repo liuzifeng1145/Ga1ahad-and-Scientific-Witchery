@@ -10,6 +10,7 @@ using GASW.Core;
 using GASW.Net;
 using GASW.Sensors;
 using GASW.Ui;
+using GASW.Capabilities;
 
 namespace GASW
 {
@@ -115,6 +116,7 @@ namespace GASW
                 string arg = a.ToLowerInvariant();
                 if (arg == "--dump" || arg == "-d") mode = "dump";
                 else if (arg == "--selftest") mode = "selftest";
+                else if (arg == "--capabilities") mode = "capabilities";
                 else if (arg == "--console" || arg == "-c") console = true;
                 else if (arg == "--headless") mode = "headless";
                 else if (arg == "--service") mode = "service";
@@ -135,6 +137,7 @@ namespace GASW
                 case "help": ConsoleBoot.Attach(); return ShowHelp();
                 case "dump": ConsoleBoot.Attach(); return Dump();
                 case "selftest": ConsoleBoot.Attach(); return SelfTest();
+                case "capabilities": ConsoleBoot.Attach(); return DumpCapabilities();
                 case "install-service": ConsoleBoot.Attach(); return InstallService();
                 case "uninstall-service": ConsoleBoot.Attach(); return UninstallService();
                 case "service": return RunService();
@@ -186,7 +189,15 @@ namespace GASW
             Console.WriteLine("  --install-service / --uninstall-service   注册/卸载 Windows 服务（需管理员）");
             Console.WriteLine("  --console, -c 同时保留控制台输出");
             Console.WriteLine("  --dump        输出一份 snapshot + tick JSON 后退出");
+            Console.WriteLine("  --capabilities 输出能力注册表 JSON 后退出");
             Console.WriteLine("  --selftest    打印数据源与传感器清单");
+            return 0;
+        }
+
+        static int DumpCapabilities()
+        {
+            var reg = new CapabilityRegistry(_hub);
+            Console.WriteLine(Json.Write(Json.O("ok", true, "capabilities", reg.List())));
             return 0;
         }
 
