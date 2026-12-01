@@ -223,7 +223,7 @@ fun AddDeviceScreen(vm: AppViewModel) {
                     GaswTextField(
                         value = relayDraft,
                         onValueChange = { relayDraft = it },
-                        placeholder = "https://relay.example.com",
+                        placeholder = "https://relay.liuzifeng.top",
                         keyboardType = KeyboardType.Uri,
                     )
                     if (true) {  // 远程访问固定展示，不依赖中继探测

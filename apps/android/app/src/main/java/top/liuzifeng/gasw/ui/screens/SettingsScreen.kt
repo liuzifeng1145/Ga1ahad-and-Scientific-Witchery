@@ -139,7 +139,7 @@ fun SettingsPane(vm: AppViewModel) {
             GaswTextField(
                 value = draft,
                 onValueChange = { draft = it },
-                placeholder = "https://relay.example.com",
+                placeholder = "https://relay.liuzifeng.top",
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri,
             )
             Spacer(Modifier.height(16.dp))

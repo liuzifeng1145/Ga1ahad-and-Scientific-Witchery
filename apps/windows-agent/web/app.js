@@ -852,7 +852,7 @@ async function renderRelay() {
     ${ready.length ? `<div class="relay-local-title" style="margin-top:16px">或使用第三方账号</div>
       <div class="provider-row">${buttons}</div>` : ''}
     ${showUrl ? `<div class="relay-form">
-      <input id="relayUrlInput" class="text-input" placeholder="https://relay.example.com" value="${st.relayUrl || ''}">
+      <input id="relayUrlInput" class="text-input" placeholder="https://relay.liuzifeng.top" value="${st.relayUrl || ''}">
       <button class="btn" data-relay="save">保存中继地址</button>
     </div>` : `<button class="link" style="margin-top:12px" data-relay="toggle-url">${st.relayUrl ? '修改中继地址' : '设置中继地址'}</button>`}
     ${st.linked ? `<div class="relay-form" style="margin-top:10px"><button class="btn" data-relay="disconnect">断开绑定</button></div>` : ''}

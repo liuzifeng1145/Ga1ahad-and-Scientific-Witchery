@@ -22,9 +22,10 @@ namespace GASW.Core
 
     public sealed class Config
     {
+        public const string DefaultRelay = "https://relay.liuzifeng.top";
         public string DeviceName = "";
         public int HttpPort = 8900;
-        public string RelayUrl = "";
+        public string RelayUrl = DefaultRelay;
         public string RelayDeviceId = "";
         public string RelayDeviceToken = "";
         public string RelayAccountName = "";

@@ -38,7 +38,7 @@
 | 传感器 ID | `exc:game.fps` / `exc:power.total` | `gasw:game.fps` / `gasw:power.total` |
 | 配对 URI | `excalibur://pair` | `gasw://pair` |
 | 局域网 PIN 头 | `x-excalibur-pin` | `x-gasw-pin` |
-| 默认中继占位 | `relay.excalibur.app` | `relay.gasw.app`（占位，不指向任何线上服务） |
+| 默认中继 | `relay.excalibur.app`（占位） | `relay.liuzifeng.top`（沿用原域名，Android/Windows 默认） |
 | 中继名称 | `excalibur-relay` | `gasw-relay` |
 | WebView/HTTP UA | `Excalibur-Agent/1.0` | `GASW-Agent/0.1` |
 

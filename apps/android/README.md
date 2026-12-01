@@ -132,8 +132,9 @@ HTML report: `app\build\reports\tests\testDebugUnitTest\index.html`.
 | Demo sign-in | `POST /api/v1/auth/demo` `{name,pin:"1337"}` |
 | Account | `GET /api/v1/me`, `GET /api/v1/devices`, `DELETE /api/v1/devices/:id` |
 
-* Default relay: `https://relay.gasw.app` (`Store.DEFAULT_RELAY`) — a placeholder that
-  is editable in the onboarding and settings screens; it is stored in SharedPreferences.
+* Default relay: `https://relay.liuzifeng.top` (`Store.DEFAULT_RELAY`) — the project's
+  existing relay; editable in the onboarding and settings screens and stored in
+  SharedPreferences.
 * After `hello` the client sends `subscribe {topics:["tick","alert"],intervalMs:1000}` and
   sends a JSON `ping` every 20 s.
 * History comes from `request{what:"history", seconds:3600|86400, step:5|30}`.
