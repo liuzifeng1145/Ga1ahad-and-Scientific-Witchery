@@ -135,7 +135,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build-installer.ps1 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\apps\android\build.ps1 -Test
 
 # 官网本地预览
-node tools/serve-site.mjs 8901
+node tools/serve-site.mjs 8910
 ```
 
 完整工具链、产物校验与常见问题见 [docs/BUILD.md](docs/BUILD.md)。
@@ -170,7 +170,7 @@ docs/              构建、重改说明、决策记录
 # 见 docs/BUILD.md「产物校验」
 
 # 站点：中英双语、390/1440 宽度无横向溢出、BGM 可播放
-node tools/serve-site.mjs 8901
+node tools/serve-site.mjs 8910
 ```
 
 ## 命名与版权
