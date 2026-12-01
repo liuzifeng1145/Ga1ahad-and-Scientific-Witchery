@@ -8,13 +8,23 @@
 
 > 用智能家居的调度思路，管这台电脑。能力是设备，场景是按钮，自动化是规则。
 
+<div align="center">
+  <img src="docs/assets/banner.png" alt="GASW · Ga1ahad and Scientific Witchery" width="100%">
+</div>
+
 GASW 是一个**桌面侧调度器**：把 Windows 主机当成智能家居里的一个「房间」，把媒体、音量、屏幕、风扇、免打扰、进程这些动作抽象成**能力**，再用**场景**与**自动化**把它们串起来。主机仍然是电脑，手机只是遥控器，中继是总线。
 
 当前版本：**0.1dev**（内部开发版；把 Excαlibur 1.2 完整复制为功能基线后重写的第一块地基，不是公开 beta）。
 
 当前阶段：**0.2 能力注册表（进行中）**。2026-12-01 起 Excαlibur 1.3 取消，GASW 成为唯一主线；能力注册表、调用 API 与控制台「能力」页已落地，详见 [docs/CAPABILITIES.md](docs/CAPABILITIES.md)。
 
-![GASW 能力注册表](docs/assets/capabilities.png)
+> [!NOTE]
+> ### 关于名字里的 Ga1ahad
+>
+> `Ga1ahad` 里的 **`1` 是数字 1**，不是字母 `l`；这是 Mili 曲名里的字形写法。
+>
+> 正式名称是 **Ga1ahad and Scientific Witchery**，中文名 **加拉哈德1号与科学性巫术**，缩写 **GASW**。
+> 名称取自 [Mili](https://projectmili.com/) 第二张专辑 *Miracle Milk*（2016）的同名曲；GASW 与 Mili 无隶属关系，封面与词曲版权归原权利人所有。
 
 ## 缘起：它原本是 Excαlibur 的 2.0
 
@@ -29,10 +39,6 @@ GASW 最早并不是一个从零开始的新产品，而是 **Excαlibur 的 2.0
 - **开发期不公开**：不发布 alpha/beta 给公众，只有完成到可以正式发布时，才一次性发布正式版。
 
 所以 GASW 不是 Excαlibur 的 1.x 续作，也不是「换个名字的 2.0」；它是一个从 Excαlibur 生长出来、但已经独立成形的产品。
-
-![GASW 控制台](docs/assets/app-console.png)
-
-> 截图来自本地预览服务（模拟数据），用于展示信息架构与视觉，不代表最终功能。
 
 ## 0.1dev 包含什么
 
@@ -61,6 +67,39 @@ POST /api/capabilities/invoke  按 id 调用，参数再次校验
 手机端详情页也新增了 **「能力」** tab：通过 WebSocket 的 `capabilities` / `invoke` 帧读取同一份注册表，动态渲染状态、参数和最近调用，不在手机里硬编码能力列表。
 
 **1.0 能力主清单**：主音量、免打扰、启动进程；Android 快捷设置磁贴（快捷菜单）也在 1.0 范围内。
+
+## 🖼 界面
+
+### 桌面控制台 · 概览
+
+<p align="center">
+  <img src="docs/assets/desktop-overview.png" width="940" alt="GASW 桌面控制台 · 概览">
+</p>
+
+<p align="center"><sub>实时读数 · 三源传感器 · 中继在线状态 · 风扇 / 功耗 / 内存</sub></p>
+
+### 能力注册表
+
+<p align="center">
+  <img src="docs/assets/desktop-capabilities.png" width="940" alt="GASW 能力注册表">
+</p>
+
+<p align="center"><sub>4 个可用 / 8 个已登记 · 参数、风险、目标版本与调用审计</sub></p>
+
+### 官网 · 桌面与手机
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/assets/site-hero.png" width="680" alt="GASW 官网桌面版"></td>
+    <td align="center"><img src="docs/assets/site-mobile.png" width="220" alt="GASW 官网手机版"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>官网桌面版 · 能力 / 场景 / 歌词 / 路线图</sub></td>
+    <td align="center"><sub>官网手机版 · 单列自适应</sub></td>
+  </tr>
+</table>
+
+> 截图来自当前 0.1dev 构建与官网；Windows 控制台为真实本机数据，手机端 App 与桌面共用同一份能力注册表。
 
 ## 它不是什么
 
