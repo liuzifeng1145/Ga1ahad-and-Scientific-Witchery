@@ -173,6 +173,50 @@ docs/              构建、重改说明、决策记录
 node tools/serve-site.mjs 8910
 ```
 
+## ❤️ 支持作者（完全可选）
+
+GASW 的代码以 **MIT** 开源，当前 0.1dev 开发版不收费、没有付费墙、没有功能限制。如果它帮你省了时间，可以通过下面的方式支持作者——**这只是对作者的支持，不影响软件本身，也不解锁任何功能**。
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/assets/sponsor/wechat.png" width="220" alt="微信支付"></td>
+    <td align="center"><img src="docs/assets/sponsor/alipay.png" width="220" alt="支付宝"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>微信支付</b></td>
+    <td align="center"><b>支付宝</b></td>
+  </tr>
+</table>
+
+<p align="center"><sub>长按或扫码；金额随意，一分也是心意 ☕</sub></p>
+
+<div align="center">
+
+| 其他支持方式 | 地址 |
+| :---: | :--- |
+| ⭐ 给仓库点 Star | [Gitee](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery) |
+| 📺 关注 B 站 | <https://space.bilibili.com/1039201913> |
+| 🐛 提 Issue / 建议 | [GASW Issues](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/issues) |
+
+</div>
+
+## 👤 作者
+
+**我宣布个事叫我mc玩家** —— 独立开发者 / 数码爱好者 / B 站 UP 主，Excαlibur、GASW 与站内资料存档的作者。
+
+<div align="center">
+
+| 平台 | 主页 |
+| :---: | :--- |
+| 📺 哔哩哔哩 | <https://space.bilibili.com/1039201913> |
+| 🎮 小黑盒 | <https://www.xiaoheihe.cn/app/user/profile/61224411> |
+| 🧑‍💻 Gitee | <https://gitee.com/liuzifeng114514> |
+| 🐛 问题反馈 | [GASW Issues](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/issues) |
+
+</div>
+
+GASW 的命名来自 [Mili](https://projectmili.com/) 的《Ga1ahad and Scientific Witchery》；后续产品继续沿用「一首 Mili 曲子对应一个产品定位」的命名策略。
+
 ## 命名与版权
 
 - 正式名称：**Ga1ahad and Scientific Witchery**，中文名 **加拉哈德1号与科学性巫术**，缩写 **GASW**。
