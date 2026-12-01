@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>document.documentElement.classList.add('js')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GASW · Ga1ahad and Scientific Witchery | Desktop orchestration</title>
+<meta name="description" content="GASW (Ga1ahad and Scientific Witchery) is a desktop orchestrator for one machine: capabilities, scenes and automations, borrowed from the grammar of a smart home.">
+<meta name="theme-color" content="#070910">
+<link rel="canonical" href="https://www.liuzifeng.top/gasw/en/">
+<link rel="alternate" hreflang="zh-CN" href="https://www.liuzifeng.top/gasw/">
+<link rel="alternate" hreflang="en" href="https://www.liuzifeng.top/gasw/en/">
+<link rel="alternate" hreflang="x-default" href="https://www.liuzifeng.top/gasw/">
+<link rel="icon" href="../assets/img/mark.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GASW">
+<meta property="og:title" content="GASW · Ga1ahad and Scientific Witchery">
+<meta property="og:description" content="Treat your PC as a room: capabilities, scenes, automation. GASW 0.1.0-alpha in development.">
+<meta property="og:image" content="../assets/img/ga1ahad-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/></symbol>
+  <symbol id="i-media" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm10-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M4 9v6h4l5 4V5L8 9H4Zm12.5-.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M3 5h18v11H3zM8 20h8m-4-4v4"/></symbol>
+  <symbol id="i-fan" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M12 12c-1-4 1-7 3-7s4 2 2.5 4.5S13 12 12 12Zm0 0c4-1 7 1 7 3s-2 4-4.5 2.5S12 13 12 12Zm0 0c1 4-1 7-3 7s-4-2-2.5-4.5S11 12 12 12Z"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7m4.5 10a2 2 0 0 0 3 0M3 3l18 18"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M10 3v4m4-4v4m-4 10v4m4-4v4M3 10h4m-4 4h4m10-4h4m-4 4h4"/></symbol>
+  <symbol id="i-windows" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.5 10.5 4.5v7H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></symbol>
+  <symbol id="i-android" viewBox="0 0 24 24"><path fill="currentColor" d="M7.2 9h9.6a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1H7.2a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1Zm-2.4 1.2a1.1 1.1 0 0 1 1.1 1.1v4a1.1 1.1 0 1 1-2.2 0v-4A1.1 1.1 0 0 1 4.8 10.2Zm14.4 0a1.1 1.1 0 0 1 1.1 1.1v4a1.1 1.1 0 1 1-2.2 0v-4a1.1 1.1 0 0 1 1.1-1.1ZM7.4 7.5l-1-1.8a.4.4 0 0 1 .7-.4l1 1.8a6.4 6.4 0 0 1 5.8 0l1-1.8a.4.4 0 1 1 .7.4l-1 1.8A5.6 5.6 0 0 1 18 12H6a5.6 5.6 0 0 1 1.4-4.5ZM9.2 9.6a.6.6 0 1 0 0-1.2.6.6 0 0 0 0 1.2Zm5.6 0a.6.6 0 1 0 0-1.2.6.6 0 0 0 0 1.2Z"/></symbol>
+</svg>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="GASW home">
+      <img src="../assets/img/mark.svg" alt="">
+      <span class="brand-text">GASW<small>GA1AHAD AND SCIENTIFIC WITCHERY</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="#premise">Vision</a>
+      <a href="#capabilities" class="nav-extra">Capabilities</a>
+      <a href="#scenes" class="nav-extra">Scenes</a>
+      <a href="#lyrics" class="nav-extra">Lyrics</a>
+      <a href="#roadmap" class="nav-extra">Roadmap</a>
+      <a href="#download">Download</a>
+      <a class="lang-switch" href="../" hreflang="zh-CN" lang="zh-CN">中文</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow reveal"><span class="status-dot"></span> 0.1.0-alpha · IN DEVELOPMENT</p>
+        <h1 class="reveal">Ga1ahad<em>and Scientific Witchery</em></h1>
+        <p class="hero-cn reveal">加拉哈德1号与科学性巫术</p>
+        <p class="hero-lede reveal">Borrow the grammar of a smart home and point it at one machine. Capabilities are devices. Scenes are buttons. Automations are rules. The PC is still the brain; the phone is only a remote.</p>
+        <div class="hero-actions reveal">
+          <a class="btn btn-primary" href="#download"><svg><use href="#i-download"/></svg>Download alpha</a>
+          <a class="btn" href="#premise">Read the idea<svg><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="hero-meta reveal">
+          <span>WINDOWS 10 / 11</span><i></i><span>ANDROID 8.0+</span><i></i><span>MIT</span><i></i><span>v0.1.0-alpha</span>
+        </div>
+      </div>
+      <figure class="cover-card reveal">
+        <div class="cover-frame"><img src="../assets/img/ga1ahad-cover.jpg" alt="Cover art for Ga1ahad and Scientific Witchery: an armoured knight and a white-haired witch" width="640" height="640"></div>
+        <figcaption class="cover-caption"><b>Mili</b> · Ga1ahad and Scientific Witchery<br>Miracle Milk (2016) · cover by Ao Fujimori</figcaption>
+      </figure>
+    </div>
+    <div class="scroll-cue" aria-hidden="true">SCROLL</div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>CAPABILITY · SCENE · AUTOMATION · MULTI-ROOM · DESKTOP ORCHESTRATION · MIT · 0.1.0-ALPHA</span>
+      <span>CAPABILITY · SCENE · AUTOMATION · MULTI-ROOM · DESKTOP ORCHESTRATION · MIT · 0.1.0-ALPHA</span>
+    </div>
+  </div>
+
+  <section class="section" id="premise">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="section-label">01 / PREMISE</p>
+        <h2>Not another<br><em>dashboard</em></h2>
+        <p class="section-lede">1.x was about <strong>observation</strong>: reading the heartbeat of the CPU, GPU, fans and disks. GASW changes the organisation — not one more gauge, but treating the PC as a <strong>room</strong> in a smart home.</p>
+      </div>
+      <div class="premise-grid">
+        <article class="premise reveal">
+          <p class="num">LAYER 01</p>
+          <h3>Observation remains the floor</h3>
+          <p>Sensors, hardware telemetry and history stay, as the sensing layer of the orchestrator. Without observation, a scene is just blind motion.</p>
+        </article>
+        <article class="premise reveal">
+          <p class="num">LAYER 02</p>
+          <h3>Actions become capabilities</h3>
+          <p>Media, volume, display, fans, focus, processes — each capability has a name, parameters, state and permissions. Callable alone, composable together.</p>
+        </article>
+        <article class="premise reveal">
+          <p class="num">LAYER 03</p>
+          <h3>Scenes and automations compose them</h3>
+          <p>A scene is a snapshot of capabilities; an automation is a trigger → scene. Time, processes, load, or your phone rejoining the LAN can all trigger.</p>
+        </article>
+      </div>
+      <p class="callout reveal"><span>◆</span><span>Scope: <b>no IoT hardware</b>. No light strips, plugs or sensors. The thing being orchestrated is always this PC. We only borrow the abstraction.</span></p>
+    </div>
+  </section>
+
+  <section class="section" id="capabilities">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="section-label">02 / CAPABILITIES</p>
+        <h2>Everything on the PC<br><em>gets a name</em></h2>
+        <p class="section-lede">A capability is the smallest unit in GASW: discoverable, describable, permissioned, reversible. These are the first ones to be brought in; “shipped” items already run in Excαlibur 1.x.</p>
+      </div>
+      <div class="cards">
+        <article class="cap-card reveal">
+          <div class="cap-icon"><svg><use href="#i-media"/></svg></div>
+          <h3>Media playback</h3>
+          <p class="en">MEDIA</p>
+          <p>Read what Windows is playing and control play / pause / next. A scene can “start the focus playlist”.</p>
+          <span class="cap-state">SHIPPED 1.x · SMTC</span>
+        </article>
+        <article class="cap-card reveal">
+          <div class="cap-icon"><svg><use href="#i-volume"/></svg></div>
+          <h3>Volume</h3>
+          <p class="en">VOLUME</p>
+          <p>Master volume and mute join the capability table, with fade in/out so scene changes never pop.</p>
+          <span class="cap-state">PLANNED</span>
+        </article>
+        <article class="cap-card reveal">
+          <div class="cap-icon"><svg><use href="#i-screen"/></svg></div>
+          <h3>Display &amp; sleep</h3>
+          <p class="en">DISPLAY</p>
+          <p>Brightness, blanking and sleep policy. A night scene can dim the panel and postpone sleep.</p>
+          <span class="cap-state">PLANNED</span>
+        </article>
+        <article class="cap-card reveal">
+          <div class="cap-icon"><svg><use href="#i-fan"/></svg></div>
+          <h3>Fans &amp; performance</h3>
+          <p class="en">THERMALS</p>
+          <p>Fan curves, power profiles and temperature thresholds. Game switches to performance; focus switches to quiet.</p>
+          <span class="cap-state">SHIPPED 1.x · NVML</span>
+        </article>
+        <article class="cap-card reveal">
+          <div class="cap-icon"><svg><use href="#i-bell"/></svg></div>
+          <h3>Focus / DND</h3>
+          <p class="en">FOCUS</p>
+          <p>Notification suppression and focus state, composed with media and fans into one “focus” scene.</p>
+          <span class="cap-state">PLANNED</span>
+        </article>
+        <article class="cap-card reveal">
+          <div class="cap-icon"><svg><use href="#i-cpu"/></svg></div>
+          <h3>Processes &amp; startup</h3>
+          <p class="en">PROCESSES</p>
+          <p>Match processes by name or path; start, stop or watch them. A game trigger can watch for a process appearing.</p>
+          <span class="cap-state">PLANNED</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="scenes">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="section-label">03 / SCENES</p>
+        <h2>One trigger,<br><em>a group of moves</em></h2>
+        <p class="section-lede">A scene is not a pile of saved settings; it is a snapshot of capabilities, applied on entry and rolled back on exit. These are design examples, landing with the capability registry.</p>
+      </div>
+      <div class="scene-grid">
+        <article class="scene reveal">
+          <p class="scene-tag">SCENE 01 · EXAMPLE</p>
+          <h3>Focus</h3>
+          <p>Turn the noise off, keep the attention.</p>
+          <ul>
+            <li>Do Not Disturb on</li>
+            <li>Start the focus playlist</li>
+            <li>Quiet fan curve</li>
+            <li>Suppress notifications and popups</li>
+          </ul>
+          <p class="scene-note">TRIGGER: manual / schedule / phone joins LAN</p>
+        </article>
+        <article class="scene reveal">
+          <p class="scene-tag">SCENE 02 · EXAMPLE</p>
+          <h3>Game</h3>
+          <p>Give the machine to performance; keep interruptions outside.</p>
+          <ul>
+            <li>Performance curve + fan ramp</li>
+            <li>Do Not Disturb on</li>
+            <li>Mute selected processes</li>
+            <li>Record FPS and thermals</li>
+          </ul>
+          <p class="scene-note">TRIGGER: game process starts / exits</p>
+        </article>
+        <article class="scene reveal">
+          <p class="scene-tag">SCENE 03 · EXAMPLE</p>
+          <h3>Night</h3>
+          <p>Quiet the room, and let the machine rest.</p>
+          <ul>
+            <li>Lower / fade volume</li>
+            <li>Dim the display</li>
+            <li>Lowest fan curve</li>
+            <li>Postpone auto-sleep</li>
+          </ul>
+          <p class="scene-note">TRIGGER: time window / after last notification</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="lyrics">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="section-label">04 / LYRICS</p>
+        <h2>When the machine<br><em>starts to chant</em></h2>
+        <p class="section-lede">Lyrics follow the BGM line by line; <strong>click any line</strong> to jump to it. Words, music and cover art belong to Mili and their rights holders.</p>
+      </div>
+      <div class="lyrics-panel reveal">
+        <div class="lyrics-scroll" id="lyricsScroll" tabindex="0" aria-label="Lyrics synced to the music; click a line to seek">
+          <ol class="lyrics-list" id="lyricsList">
+            <!-- LYRICS:START -->
+            <li class="lyric-line" data-t="17.33"><span class="lyric-text">The magical potion of reanimation</span></li>
+            <li class="lyric-line" data-t="20.36"><span class="lyric-text">Bittersweet cranberry flavored euphoria</span></li>
+            <li class="lyric-line" data-t="23.35"><span class="lyric-text">Rise from bed my darling</span></li>
+            <li class="lyric-line" data-t="26.04"><span class="lyric-text">So I can see you again</span></li>
+            <li class="lyric-line" data-t="27.74"><span class="lyric-text">So I can kill you again</span></li>
+            <li class="lyric-line" data-t="29.18"><span class="lyric-text">My brains accelerate</span></li>
+            <li class="lyric-line" data-t="31.78"><span class="lyric-text">And I'll</span></li>
+            <li class="lyric-line" data-t="32.52"><span class="lyric-text">Reassemble you again</span></li>
+            <li class="lyric-line is-gap" data-t="35.41" aria-hidden="true"></li>
+            <li class="lyric-line" data-t="40.60"><span class="lyric-text">The witches can't be loved</span></li>
+            <li class="lyric-line" data-t="44.59"><span class="lyric-text">So bravely I fought</span></li>
+            <li class="lyric-line" data-t="47.57"><span class="lyric-text">They fell and failed</span></li>
+            <li class="lyric-line" data-t="50.46"><span class="lyric-text">My lady doesn't wilt</span></li>
+            <li class="lyric-line" data-t="52.35"><span class="lyric-text">Lata lulila lulula lilula ta</span></li>
+            <li class="lyric-line" data-t="55.29"><span class="lyric-text">Lata lulila lulula lulalila</span></li>
+            <li class="lyric-line" data-t="57.83"><span class="lyric-text">Lata lulila lulula lilula ta</span></li>
+            <li class="lyric-line" data-t="61.22"><span class="lyric-text">Lata lulila lulula lulalila</span></li>
+            <li class="lyric-line" data-t="63.90"><span class="lyric-text">Poisoned sandwich tea party starts now</span></li>
+            <li class="lyric-line" data-t="69.66"><span class="lyric-text">Eat up</span></li>
+            <li class="lyric-line" data-t="70.76"><span class="lyric-text">If you're lucky you won't rot</span></li>
+            <li class="lyric-line" data-t="72.65"><span class="lyric-text">Eat up</span></li>
+            <li class="lyric-line" data-t="73.70"><span class="lyric-text">It's your turn</span></li>
+            <li class="lyric-line" data-t="74.39"><span class="lyric-text">Eat till you drop</span></li>
+            <li class="lyric-line" data-t="75.49"><span class="lyric-text">Eat up</span></li>
+            <li class="lyric-line" data-t="76.73"><span class="lyric-text">Maybe this time you'll be caught</span></li>
+            <li class="lyric-line" data-t="78.78"><span class="lyric-text">Eat up</span></li>
+            <li class="lyric-line" data-t="79.63"><span class="lyric-text">Fill your stomach till it pops</span></li>
+            <li class="lyric-line" data-t="81.27"><span class="lyric-text">Eat up</span></li>
+            <li class="lyric-line" data-t="82.41"><span class="lyric-text">Eat it all just eat it all</span></li>
+            <li class="lyric-line" data-t="84.28"><span class="lyric-text">Cause there's no poison after all</span></li>
+            <li class="lyric-line is-gap" data-t="87.31" aria-hidden="true"></li>
+            <li class="lyric-line" data-t="90.10"><span class="lyric-text">I've cleared mountains and dungeons</span></li>
+            <li class="lyric-line" data-t="95.78"><span class="lyric-text">Iron maiden</span></li>
+            <li class="lyric-line" data-t="99.67"><span class="lyric-text">My lady has spoken</span></li>
+            <li class="lyric-line" data-t="103.71"><span class="lyric-text">&quot;Ga1ahad, you will shall never collapse&quot;</span></li>
+            <li class="lyric-line" data-t="107.19"><span class="lyric-text">So I charged up my lasers</span></li>
+            <li class="lyric-line" data-t="113.07"><span class="lyric-text">Talilal lulila</span></li>
+            <li class="lyric-line" data-t="115.16"><span class="lyric-text">That makes your bones stronger than steel</span></li>
+            <li class="lyric-line" data-t="118.20"><span class="lyric-text">Talilal lulila</span></li>
+            <li class="lyric-line" data-t="120.29"><span class="lyric-text">That backs up your thoughts to the cloud</span></li>
+            <li class="lyric-line" data-t="123.18"><span class="lyric-text">Truth or false</span></li>
+            <li class="lyric-line" data-t="124.18"><span class="lyric-text">It's the logic that dictates it all</span></li>
+            <li class="lyric-line" data-t="126.36"><span class="lyric-text">Rising edge ticks the clock</span></li>
+            <li class="lyric-line" data-t="128.05"><span class="lyric-text">Stimulates your flip flop</span></li>
+            <li class="lyric-line" data-t="129.34"><span class="lyric-text">Generate</span></li>
+            <li class="lyric-line" data-t="130.04"><span class="lyric-text">Oscillate</span></li>
+            <li class="lyric-line" data-t="130.79"><span class="lyric-text">Let your blood fill the gates</span></li>
+            <li class="lyric-line" data-t="132.23"><span class="lyric-text">Multiplex</span></li>
+            <li class="lyric-line" data-t="132.94"><span class="lyric-text">Process registration</span></li>
+            <li class="lyric-line" data-t="134.73"><span class="lyric-text">Wipe off your pus</span></li>
+            <li class="lyric-line" data-t="136.72"><span class="lyric-text">Grind down your vitamins</span></li>
+            <li class="lyric-line" data-t="138.91"><span class="lyric-text">The end justifies the means</span></li>
+            <li class="lyric-line" data-t="140.60"><span class="lyric-text">Open the book</span></li>
+            <li class="lyric-line" data-t="141.89"><span class="lyric-text">Turn to page 617 - Scientific Witchery</span></li>
+            <li class="lyric-line is-gap" data-t="146.83" aria-hidden="true"></li>
+            <li class="lyric-line" data-t="157.84"><span class="lyric-text">Someday</span></li>
+            <li class="lyric-line" data-t="158.94"><span class="lyric-text">I'll conquer the land and have you slain</span></li>
+            <li class="lyric-line" data-t="160.43"><span class="lyric-text">Blast away</span></li>
+            <li class="lyric-line" data-t="161.09"><span class="lyric-text">Don't be like Lancelot</span></li>
+            <li class="lyric-line" data-t="163.44"><span class="lyric-text">You are the new upgrade</span></li>
+            <li class="lyric-line" data-t="164.88"><span class="lyric-text">I appreciate your thoughts</span></li>
+            <li class="lyric-line" data-t="165.38"><span class="lyric-text">But you've given me too much to tolerate</span></li>
+            <li class="lyric-line" data-t="166.73"><span class="lyric-text">I've done so much for you</span></li>
+            <li class="lyric-line" data-t="168.07"><span class="lyric-text">But you treat me this way</span></li>
+            <li class="lyric-line" data-t="169.46"><span class="lyric-text">No forgiveness for this endless love</span></li>
+            <li class="lyric-line" data-t="172.81"><span class="lyric-text">My goddess never looked at me</span></li>
+            <li class="lyric-line" data-t="175.64"><span class="lyric-text">Finally our wounds closed （Our wounds closed）</span></li>
+            <li class="lyric-line" data-t="181.34"><span class="lyric-text">Turned into</span></li>
+            <li class="lyric-line" data-t="183.96"><span class="lyric-text">Purple scabs</span></li>
+            <li class="lyric-line" data-t="185.90"><span class="lyric-text">Kiss me tenderly gently violently</span></li>
+            <li class="lyric-line" data-t="198.36"><span class="lyric-text">There's no undo and there's no repeat</span></li>
+            <li class="lyric-line" data-t="202.50"><span class="lyric-text">Can't go back to how we used to be</span></li>
+            <li class="lyric-line" data-t="206.86"><span class="lyric-text">There's no restart but only proceed</span></li>
+            <li class="lyric-line" data-t="211.14"><span class="lyric-text">Take up from where we've left off and see</span></li>
+            <!-- LYRICS:END -->
+          </ol>
+        </div>
+        <aside class="lyrics-side">
+          <p class="lyrics-now-label">NOW</p>
+          <p class="lyrics-now" id="lyricsNow">Press the BGM pill and the lyrics will follow</p>
+          <dl class="lyrics-credits">
+            <div><dt>Lyrics</dt><dd>momocashew</dd></div>
+            <div><dt>Music / arrangement</dt><dd>Yamato Kasai</dd></div>
+            <div><dt>Album</dt><dd>Miracle Milk · 2016</dd></div>
+            <div><dt>Length</dt><dd>3:41</dd></div>
+          </dl>
+          <p class="lyrics-hint">Click to seek · timestamped sync · original words from Mili's “Ga1ahad and Scientific Witchery”</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="architecture">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="section-label">05 / ARCHITECTURE</p>
+        <h2>The brain stays on the PC,<br><em>the phone is a remote</em></h2>
+        <p class="section-lede">The same three-part shape as 1.x: the PC senses and executes, the relay acts as a bus, the phone is a board and remote. Multiple PCs are multiple rooms, orchestrated from one entry point.</p>
+      </div>
+      <div class="arch">
+        <div class="arch-box reveal">
+          <p class="k">ROOM / PC</p>
+          <h3>GASW Agent</h3>
+          <p>Sensors + capability executor + local rules. Data and decisions stay on the machine where possible.</p>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">⟶</div>
+        <div class="arch-box reveal">
+          <p class="k">BUS / RELAY</p>
+          <h3>Relay</h3>
+          <p>Accounts, device binding, history and forwarding. A tunnel across networks; almost invisible on the LAN.</p>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">⟶</div>
+        <div class="arch-box reveal">
+          <p class="k">REMOTE</p>
+          <h3>Phone / Web</h3>
+          <p>Board, remote and scene buttons. An API for other systems can follow later.</p>
+        </div>
+      </div>
+      <p class="arch-foot reveal"><span>◇ Local first, works offline</span><span>◇ Relay optional, not forced cloud</span><span>◇ Many PCs = many rooms</span><span>◇ MIT / self-hosted</span></p>
+    </div>
+  </section>
+
+  <section class="section" id="roadmap">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="section-label">06 / ROADMAP</p>
+        <h2>From a rework<br><em>to an orchestrator</em></h2>
+        <p class="section-lede">0.1 establishes identity, builds and maintainability. Every step after that follows “capability → scene → automation”, not a feature count.</p>
+      </div>
+      <div class="roadmap">
+        <div class="road-step reveal">
+          <span class="ver">0.1.0-alpha</span>
+          <div><h3>Independent identity, buildable rework</h3><p>New brand, package id, standalone installer and APK; music removed from onboarding; monitoring, relay and pairing inherited.</p></div>
+          <span class="road-state now">IN PROGRESS</span>
+        </div>
+        <div class="road-step reveal">
+          <span class="ver">0.2</span>
+          <div><h3>Capability registry</h3><p>A common description, parameters, permissions and invocation surface; media, fans and volume become orchestration units first.</p></div>
+          <span class="road-state next">NEXT</span>
+        </div>
+        <div class="road-step reveal">
+          <span class="ver">0.3</span>
+          <div><h3>Scene snapshots and rollback</h3><p>Apply a capability set on entry and restore on exit; scene editing and preview.</p></div>
+          <span class="road-state">PLANNED</span>
+        </div>
+        <div class="road-step reveal">
+          <span class="ver">0.4+</span>
+          <div><h3>Automation triggers and a multi-PC bus</h3><p>Time, processes, load, peripherals, phone rejoin; many PCs as many rooms, orchestrated together.</p></div>
+          <span class="road-state">LATER</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="download">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="section-label">07 / DOWNLOAD</p>
+        <h2>0.1.0-alpha<br><em>developer build</em></h2>
+        <p class="section-lede">The first independent rework: it installs, connects and shows data, but it is not the full GASW yet. UI and protocol may change. Do not use it in production.</p>
+      </div>
+      <div class="download-grid">
+        <article class="dl-card reveal">
+          <div class="dl-head"><svg><use href="#i-windows"/></svg><h3>Windows installer</h3></div>
+          <p class="dl-file">GASW-Setup-0.1.0-alpha.exe</p>
+          <div class="dl-meta"><span>82.9 MB</span><span>Windows 10 / 11 x64</span><span>Unsigned</span></div>
+          <p class="dl-hash">SHA-256<br>125735F1 E5C75653 9CC35AA6 A666E2DD 3349380F A17E6781 6C19DF72 F2C0E608</p>
+          <a class="btn btn-primary" href="../downloads/GASW-Setup-0.1.0-alpha.exe" download><svg><use href="#i-download"/></svg>Download EXE</a>
+        </article>
+        <article class="dl-card reveal">
+          <div class="dl-head"><svg><use href="#i-android"/></svg><h3>Android APK</h3></div>
+          <p class="dl-file">GASW-android-0.1.0-alpha.apk</p>
+          <div class="dl-meta"><span>29.7 MB</span><span>Android 8.0+</span><span>Debug signed</span></div>
+          <p class="dl-hash">SHA-256<br>91651A3A 539D4CBA 7E5A2BFB C2DD56C6 7034CA57 0E212417 3B6E7F25 27638DE7</p>
+          <a class="btn btn-primary" href="../downloads/GASW-android-0.1.0-alpha.apk" download><svg><use href="#i-download"/></svg>Download APK</a>
+        </article>
+      </div>
+      <p class="dl-note reveal"><b>Before installing:</b> the Windows installer is not code-signed, so SmartScreen may warn about an unknown publisher. The Android build uses a debug signature and cannot upgrade over any older GASW install. The alpha has no update channel.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="../assets/img/mark.svg" alt="">
+        <div><b>GASW</b><br><span style="color:var(--dim);font-size:10.5px;letter-spacing:.14em">GA1AHAD AND SCIENTIFIC WITCHERY</span></div>
+      </div>
+      <div class="foot-links">
+        <a href="https://projectmili.com/" target="_blank" rel="noopener">Mili official ↗</a>
+        <a href="https://www.bilibili.com/video/BV15s41197V3/" target="_blank" rel="noopener">Official PV (Bilibili) ↗</a>
+        <a href="../" hreflang="zh-CN" lang="zh-CN">中文</a>
+      </div>
+    </div>
+    <div class="foot-legal">
+      <p>GASW is an independent rework fork of Excαlibur, under the MIT licence; original copyright and licence notices are in LICENSE / NOTICE.</p>
+      <p>The name comes from Mili's song “Ga1ahad and Scientific Witchery” on the 2016 album <em>Miracle Milk</em>. Cover art by Ao Fujimori. Music and artwork remain the property of Mili and their rights holders; this site is a personal showcase and does not ship the music with the software.</p>
+      <p>© <span id="year">2026</span> GASW contributors · In development; UI and protocol may change.</p>
+    </div>
+  </div>
+</footer>
+
+<button class="bgm" id="bgm" type="button" aria-pressed="false" aria-label="Background music: Mili — Ga1ahad and Scientific Witchery">
+  <span class="bgm-icon"><svg><use href="#i-play"/></svg></span>
+  <span class="bgm-text">
+    <span class="bgm-title">Ga1ahad and Scientific Witchery</span>
+    <span class="bgm-sub" id="bgmSub">Mili · click to play</span>
+  </span>
+  <span class="bgm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</button>
+<audio id="bgmAudio" loop preload="metadata">
+  <source src="../assets/audio/ga1ahad.ogg" type="audio/ogg">
+  <source src="../assets/audio/ga1ahad.mp3" type="audio/mpeg">
+</audio>
+
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

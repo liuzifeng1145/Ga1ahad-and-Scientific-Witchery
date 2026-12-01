@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<script>document.documentElement.classList.add('js')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GASW · Ga1ahad and Scientific Witchery｜加拉哈德1号与科学性巫术</title>
+<meta name="description" content="GASW（Ga1ahad and Scientific Witchery，加拉哈德1号与科学性巫术）是一台电脑的桌面调度器：把能力、场景与自动化串起来，让主机像房间一样被管理。">
+<meta name="theme-color" content="#070910">
+<link rel="canonical" href="https://www.liuzifeng.top/gasw/">
+<link rel="alternate" hreflang="zh-CN" href="https://www.liuzifeng.top/gasw/">
+<link rel="alternate" hreflang="en" href="https://www.liuzifeng.top/gasw/en/">
+<link rel="alternate" hreflang="x-default" href="https://www.liuzifeng.top/gasw/">
+<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GASW">
+<meta property="og:title" content="GASW · Ga1ahad and Scientific Witchery">
+<meta property="og:description" content="把电脑当房间：能力、场景、自动化。GASW 0.1.0-alpha 开发中。">
+<meta property="og:image" content="assets/img/ga1ahad-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/></symbol>
+  <symbol id="i-media" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm10-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M4 9v6h4l5 4V5L8 9H4Zm12.5-.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M3 5h18v11H3zM8 20h8m-4-4v4"/></symbol>
+  <symbol id="i-fan" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M12 12c-1-4 1-7 3-7s4 2 2.5 4.5S13 12 12 12Zm0 0c4-1 7 1 7 3s-2 4-4.5 2.5S12 13 12 12Zm0 0c1 4-1 7-3 7s-4-2-2.5-4.5S11 12 12 12Z"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7m4.5 10a2 2 0 0 0 3 0M3 3l18 18"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M10 3v4m4-4v4m-4 10v4m4-4v4M3 10h4m-4 4h4m10-4h4m-4 4h4"/></symbol>
+  <symbol id="i-windows" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.5 10.5 4.5v7H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></symbol>
+  <symbol id="i-android" viewBox="0 0 24 24"><path fill="currentColor" d="M7.2 9h9.6a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1H7.2a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1Zm-2.4 1.2a1.1 1.1 0 0 1 1.1 1.1v4a1.1 1.1 0 1 1-2.2 0v-4A1.1 1.1 0 0 1 4.8 10.2Zm14.4 0a1.1 1.1 0 0 1 1.1 1.1v4a1.1 1.1 0 1 1-2.2 0v-4a1.1 1.1 0 0 1 1.1-1.1ZM7.4 7.5l-1-1.8a.4.4 0 0 1 .7-.4l1 1.8a6.4 6.4 0 0 1 5.8 0l1-1.8a.4.4 0 1 1 .7.4l-1 1.8A5.6 5.6 0 0 1 18 12H6a5.6 5.6 0 0 1 1.4-4.5ZM9.2 9.6a.6.6 0 1 0 0-1.2.6.6 0 0 0 0 1.2Zm5.6 0a.6.6 0 1 0 0-1.2.6.6 0 0 0 0 1.2Z"/></symbol>
+</svg>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="GASW 首页">
+      <img src="assets/img/mark.svg" alt="">
+      <span class="brand-text">GASW<small>GA1AHAD AND SCIENTIFIC WITCHERY</small></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="#premise">构想</a>
+      <a href="#capabilities" class="nav-extra">能力</a>
+      <a href="#scenes" class="nav-extra">场景</a>
+      <a href="#lyrics" class="nav-extra">歌词</a>
+      <a href="#roadmap" class="nav-extra">路线图</a>
+      <a href="#download">下载</a>
+      <a class="lang-switch" href="en/" hreflang="en" lang="en">EN</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow reveal"><span class="status-dot"></span> 0.1.0-alpha · 开发中</p>
+        <h1 class="reveal">Ga1ahad<em>and Scientific Witchery</em></h1>
+        <p class="hero-cn reveal">加拉哈德1号与科学性巫术</p>
+        <p class="hero-lede reveal">用智能家居的调度思路，管理这台电脑。能力是设备，场景是按钮，自动化是规则——主机仍是电脑，手机只是遥控器。</p>
+        <div class="hero-actions reveal">
+          <a class="btn btn-primary" href="#download"><svg><use href="#i-download"/></svg>下载开发版</a>
+          <a class="btn" href="#premise">读一读构想<svg><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="hero-meta reveal">
+          <span>WINDOWS 10 / 11</span><i></i><span>ANDROID 8.0+</span><i></i><span>MIT</span><i></i><span>v0.1.0-alpha</span>
+        </div>
+      </div>
+      <figure class="cover-card reveal">
+        <div class="cover-frame"><img src="assets/img/ga1ahad-cover.jpg" alt="《Ga1ahad and Scientific Witchery》专辑封面：盔甲骑士与白女巫" width="640" height="640"></div>
+        <figcaption class="cover-caption"><b>Mili</b> · Ga1ahad and Scientific Witchery<br>Miracle Milk (2016) · 封面绘制 藤森倉</figcaption>
+      </figure>
+    </div>
+    <div class="scroll-cue" aria-hidden="true">SCROLL</div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>CAPABILITY · SCENE · AUTOMATION · MULTI-ROOM · DESKTOP ORCHESTRATION · MIT · 0.1.0-ALPHA</span>
+      <span>CAPABILITY · SCENE · AUTOMATION · MULTI-ROOM · DESKTOP ORCHESTRATION · MIT · 0.1.0-ALPHA</span>
+    </div>
+  </div>
+
+  <section class="section" id="premise">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="section-label">01 / 构想</p>
+        <h2>不是又一个<br><em>监控面板</em></h2>
+        <p class="section-lede">1.x 做的是<strong>观测</strong>：把 CPU、GPU、风扇、磁盘的心跳读出来。GASW 换掉的是组织方式——不是再添一块仪表，而是把电脑当成智能家居里的一个<strong>房间</strong>。</p>
+      </div>
+      <div class="premise-grid">
+        <article class="premise reveal">
+          <p class="num">LAYER 01</p>
+          <h3>观测仍然是底座</h3>
+          <p>传感器、硬件监控、历史曲线都保留，作为调度系统的“感知层”。没有观测，场景只是盲动。</p>
+        </article>
+        <article class="premise reveal">
+          <p class="num">LAYER 02</p>
+          <h3>把动作抽象成能力</h3>
+          <p>媒体、音量、屏幕、风扇、免打扰、进程——每个能力有名字、参数、状态与权限，可被单独调用，也可被组合。</p>
+        </article>
+        <article class="premise reveal">
+          <p class="num">LAYER 03</p>
+          <h3>用场景与自动化编排</h3>
+          <p>场景是一组能力的快照；自动化是“触发器 → 场景”。时间、进程、负载、手机回到局域网，都可以成为触发器。</p>
+        </article>
+      </div>
+      <p class="callout reveal"><span>◆</span><span>范围声明：<b>不做 IoT 硬件</b>。不接灯带、插座、传感器；被调度的对象始终是这台电脑本身。这里借用的只是智能家居的抽象方式。</span></p>
+    </div>
+  </section>
+
+  <section class="section" id="capabilities">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="section-label">02 / 能力</p>
+        <h2>电脑上的东西，<br><em>都能被点名</em></h2>
+        <p class="section-lede">能力是 GASW 的最小单位：可发现、可描述、可授权、可回滚。下面是首批要收编的能力；标注为“沿用”的部分已在 Excαlibur 1.x 中跑通。</p>
+      </div>
+      <div class="cards">
+        <article class="cap-card reveal">
+          <div class="cap-icon"><svg><use href="#i-media"/></svg></div>
+          <h3>媒体播放</h3>
+          <p class="en">MEDIA</p>
+          <p>读取 Windows 正在播放的曲目，控制播放 / 暂停 / 切歌。场景里可以“播放专注歌单”。</p>
+          <span class="cap-state">沿用 1.x · SMTC</span>
+        </article>
+        <article class="cap-card reveal">
+          <div class="cap-icon"><svg><use href="#i-volume"/></svg></div>
+          <h3>音量</h3>
+          <p class="en">VOLUME</p>
+          <p>主音量与静音状态纳入能力表，支持渐入渐出，避免场景切换时突然爆音。</p>
+          <span class="cap-state">规划中</span>
+        </article>
+        <article class="cap-card reveal">
+          <div class="cap-icon"><svg><use href="#i-screen"/></svg></div>
+          <h3>屏幕与休眠</h3>
+          <p class="en">DISPLAY</p>
+          <p>亮度、息屏、休眠策略。夜间场景可以一键调暗并推迟休眠。</p>
+          <span class="cap-state">规划中</span>
+        </article>
+        <article class="cap-card reveal">
+          <div class="cap-icon"><svg><use href="#i-fan"/></svg></div>
+          <h3>风扇与性能</h3>
+          <p class="en">THERMALS</p>
+          <p>风扇曲线、性能档位与温度阈值。游戏场景切性能曲线，专注场景切静音曲线。</p>
+          <span class="cap-state">沿用 1.x · NVML</span>
+        </article>
+        <article class="cap-card reveal">
+          <div class="cap-icon"><svg><use href="#i-bell"/></svg></div>
+          <h3>免打扰</h3>
+          <p class="en">FOCUS</p>
+          <p>通知抑制与专注状态。与媒体、风扇组合成“专注”场景，而不是散落在设置里。</p>
+          <span class="cap-state">规划中</span>
+        </article>
+        <article class="cap-card reveal">
+          <div class="cap-icon"><svg><use href="#i-cpu"/></svg></div>
+          <h3>进程与启动项</h3>
+          <p class="en">PROCESSES</p>
+          <p>按名字或路径识别进程，执行启动 / 结束 / 观察。游戏触发器可以监听进程出现与消失。</p>
+          <span class="cap-state">规划中</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="scenes">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="section-label">03 / 场景</p>
+        <h2>一句触发，<br><em>一组联动</em></h2>
+        <p class="section-lede">场景不是“设置预设”，而是能力的快照：进入时应用，退出时回滚。以下为设计示例，随能力注册表逐步落地。</p>
+      </div>
+      <div class="scene-grid">
+        <article class="scene reveal">
+          <p class="scene-tag">SCENE 01 · 示例</p>
+          <h3>专注</h3>
+          <p>把噪音关掉，把注意力留下。</p>
+          <ul>
+            <li>免打扰开启</li>
+            <li>播放专注歌单</li>
+            <li>风扇静音曲线</li>
+            <li>通知与弹窗抑制</li>
+          </ul>
+          <p class="scene-note">触发：手动 / 日程 / 手机进入局域网</p>
+        </article>
+        <article class="scene reveal">
+          <p class="scene-tag">SCENE 02 · 示例</p>
+          <h3>游戏</h3>
+          <p>把机器交给性能，把打扰挡在门外。</p>
+          <ul>
+            <li>性能曲线 + 风扇提速</li>
+            <li>免打扰开启</li>
+            <li>屏蔽指定进程通知</li>
+            <li>记录本局帧率与温度</li>
+          </ul>
+          <p class="scene-note">触发：游戏进程出现 / 消失</p>
+        </article>
+        <article class="scene reveal">
+          <p class="scene-tag">SCENE 03 · 示例</p>
+          <h3>夜间</h3>
+          <p>让房间安静下来，也让机器休息。</p>
+          <ul>
+            <li>音量降低 / 渐隐</li>
+            <li>屏幕调暗</li>
+            <li>风扇最低曲线</li>
+            <li>推迟自动休眠</li>
+          </ul>
+          <p class="scene-note">触发：时间窗口 / 最后一条通知之后</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="lyrics">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="section-label">04 / 歌词</p>
+        <h2>当机器<br><em>念起咒语</em></h2>
+        <p class="section-lede">歌词随 BGM 逐行同步；<strong>点击任意一行</strong>，就跳到那一句。词、曲与封面版权归 Mili 及原权利人所有。</p>
+      </div>
+      <div class="lyrics-panel reveal">
+        <div class="lyrics-scroll" id="lyricsScroll" tabindex="0" aria-label="歌词：按时间同步，点击任意一行跳转">
+          <ol class="lyrics-list" id="lyricsList">
+            <!-- LYRICS:START -->
+            <li class="lyric-line" data-t="17.33"><span class="lyric-text">The magical potion of reanimation</span></li>
+            <li class="lyric-line" data-t="20.36"><span class="lyric-text">Bittersweet cranberry flavored euphoria</span></li>
+            <li class="lyric-line" data-t="23.35"><span class="lyric-text">Rise from bed my darling</span></li>
+            <li class="lyric-line" data-t="26.04"><span class="lyric-text">So I can see you again</span></li>
+            <li class="lyric-line" data-t="27.74"><span class="lyric-text">So I can kill you again</span></li>
+            <li class="lyric-line" data-t="29.18"><span class="lyric-text">My brains accelerate</span></li>
+            <li class="lyric-line" data-t="31.78"><span class="lyric-text">And I'll</span></li>
+            <li class="lyric-line" data-t="32.52"><span class="lyric-text">Reassemble you again</span></li>
+            <li class="lyric-line is-gap" data-t="35.41" aria-hidden="true"></li>
+            <li class="lyric-line" data-t="40.60"><span class="lyric-text">The witches can't be loved</span></li>
+            <li class="lyric-line" data-t="44.59"><span class="lyric-text">So bravely I fought</span></li>
+            <li class="lyric-line" data-t="47.57"><span class="lyric-text">They fell and failed</span></li>
+            <li class="lyric-line" data-t="50.46"><span class="lyric-text">My lady doesn't wilt</span></li>
+            <li class="lyric-line" data-t="52.35"><span class="lyric-text">Lata lulila lulula lilula ta</span></li>
+            <li class="lyric-line" data-t="55.29"><span class="lyric-text">Lata lulila lulula lulalila</span></li>
+            <li class="lyric-line" data-t="57.83"><span class="lyric-text">Lata lulila lulula lilula ta</span></li>
+            <li class="lyric-line" data-t="61.22"><span class="lyric-text">Lata lulila lulula lulalila</span></li>
+            <li class="lyric-line" data-t="63.90"><span class="lyric-text">Poisoned sandwich tea party starts now</span></li>
+            <li class="lyric-line" data-t="69.66"><span class="lyric-text">Eat up</span></li>
+            <li class="lyric-line" data-t="70.76"><span class="lyric-text">If you're lucky you won't rot</span></li>
+            <li class="lyric-line" data-t="72.65"><span class="lyric-text">Eat up</span></li>
+            <li class="lyric-line" data-t="73.70"><span class="lyric-text">It's your turn</span></li>
+            <li class="lyric-line" data-t="74.39"><span class="lyric-text">Eat till you drop</span></li>
+            <li class="lyric-line" data-t="75.49"><span class="lyric-text">Eat up</span></li>
+            <li class="lyric-line" data-t="76.73"><span class="lyric-text">Maybe this time you'll be caught</span></li>
+            <li class="lyric-line" data-t="78.78"><span class="lyric-text">Eat up</span></li>
+            <li class="lyric-line" data-t="79.63"><span class="lyric-text">Fill your stomach till it pops</span></li>
+            <li class="lyric-line" data-t="81.27"><span class="lyric-text">Eat up</span></li>
+            <li class="lyric-line" data-t="82.41"><span class="lyric-text">Eat it all just eat it all</span></li>
+            <li class="lyric-line" data-t="84.28"><span class="lyric-text">Cause there's no poison after all</span></li>
+            <li class="lyric-line is-gap" data-t="87.31" aria-hidden="true"></li>
+            <li class="lyric-line" data-t="90.10"><span class="lyric-text">I've cleared mountains and dungeons</span></li>
+            <li class="lyric-line" data-t="95.78"><span class="lyric-text">Iron maiden</span></li>
+            <li class="lyric-line" data-t="99.67"><span class="lyric-text">My lady has spoken</span></li>
+            <li class="lyric-line" data-t="103.71"><span class="lyric-text">&quot;Ga1ahad, you will shall never collapse&quot;</span></li>
+            <li class="lyric-line" data-t="107.19"><span class="lyric-text">So I charged up my lasers</span></li>
+            <li class="lyric-line" data-t="113.07"><span class="lyric-text">Talilal lulila</span></li>
+            <li class="lyric-line" data-t="115.16"><span class="lyric-text">That makes your bones stronger than steel</span></li>
+            <li class="lyric-line" data-t="118.20"><span class="lyric-text">Talilal lulila</span></li>
+            <li class="lyric-line" data-t="120.29"><span class="lyric-text">That backs up your thoughts to the cloud</span></li>
+            <li class="lyric-line" data-t="123.18"><span class="lyric-text">Truth or false</span></li>
+            <li class="lyric-line" data-t="124.18"><span class="lyric-text">It's the logic that dictates it all</span></li>
+            <li class="lyric-line" data-t="126.36"><span class="lyric-text">Rising edge ticks the clock</span></li>
+            <li class="lyric-line" data-t="128.05"><span class="lyric-text">Stimulates your flip flop</span></li>
+            <li class="lyric-line" data-t="129.34"><span class="lyric-text">Generate</span></li>
+            <li class="lyric-line" data-t="130.04"><span class="lyric-text">Oscillate</span></li>
+            <li class="lyric-line" data-t="130.79"><span class="lyric-text">Let your blood fill the gates</span></li>
+            <li class="lyric-line" data-t="132.23"><span class="lyric-text">Multiplex</span></li>
+            <li class="lyric-line" data-t="132.94"><span class="lyric-text">Process registration</span></li>
+            <li class="lyric-line" data-t="134.73"><span class="lyric-text">Wipe off your pus</span></li>
+            <li class="lyric-line" data-t="136.72"><span class="lyric-text">Grind down your vitamins</span></li>
+            <li class="lyric-line" data-t="138.91"><span class="lyric-text">The end justifies the means</span></li>
+            <li class="lyric-line" data-t="140.60"><span class="lyric-text">Open the book</span></li>
+            <li class="lyric-line" data-t="141.89"><span class="lyric-text">Turn to page 617 - Scientific Witchery</span></li>
+            <li class="lyric-line is-gap" data-t="146.83" aria-hidden="true"></li>
+            <li class="lyric-line" data-t="157.84"><span class="lyric-text">Someday</span></li>
+            <li class="lyric-line" data-t="158.94"><span class="lyric-text">I'll conquer the land and have you slain</span></li>
+            <li class="lyric-line" data-t="160.43"><span class="lyric-text">Blast away</span></li>
+            <li class="lyric-line" data-t="161.09"><span class="lyric-text">Don't be like Lancelot</span></li>
+            <li class="lyric-line" data-t="163.44"><span class="lyric-text">You are the new upgrade</span></li>
+            <li class="lyric-line" data-t="164.88"><span class="lyric-text">I appreciate your thoughts</span></li>
+            <li class="lyric-line" data-t="165.38"><span class="lyric-text">But you've given me too much to tolerate</span></li>
+            <li class="lyric-line" data-t="166.73"><span class="lyric-text">I've done so much for you</span></li>
+            <li class="lyric-line" data-t="168.07"><span class="lyric-text">But you treat me this way</span></li>
+            <li class="lyric-line" data-t="169.46"><span class="lyric-text">No forgiveness for this endless love</span></li>
+            <li class="lyric-line" data-t="172.81"><span class="lyric-text">My goddess never looked at me</span></li>
+            <li class="lyric-line" data-t="175.64"><span class="lyric-text">Finally our wounds closed （Our wounds closed）</span></li>
+            <li class="lyric-line" data-t="181.34"><span class="lyric-text">Turned into</span></li>
+            <li class="lyric-line" data-t="183.96"><span class="lyric-text">Purple scabs</span></li>
+            <li class="lyric-line" data-t="185.90"><span class="lyric-text">Kiss me tenderly gently violently</span></li>
+            <li class="lyric-line" data-t="198.36"><span class="lyric-text">There's no undo and there's no repeat</span></li>
+            <li class="lyric-line" data-t="202.50"><span class="lyric-text">Can't go back to how we used to be</span></li>
+            <li class="lyric-line" data-t="206.86"><span class="lyric-text">There's no restart but only proceed</span></li>
+            <li class="lyric-line" data-t="211.14"><span class="lyric-text">Take up from where we've left off and see</span></li>
+            <!-- LYRICS:END -->
+          </ol>
+        </div>
+        <aside class="lyrics-side">
+          <p class="lyrics-now-label">NOW / 当前</p>
+          <p class="lyrics-now" id="lyricsNow">点击右下角 BGM，歌词会跟着走</p>
+          <dl class="lyrics-credits">
+            <div><dt>作词</dt><dd>momocashew</dd></div>
+            <div><dt>作曲 · 编曲</dt><dd>Yamato Kasai</dd></div>
+            <div><dt>专辑</dt><dd>Miracle Milk · 2016</dd></div>
+            <div><dt>时长</dt><dd>3:41</dd></div>
+          </dl>
+          <p class="lyrics-hint">点击行跳转 · 带时间轴同步 · 原词来自 Mili《Ga1ahad and Scientific Witchery》</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="architecture">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="section-label">05 / 架构</p>
+        <h2>大脑在 PC，<br><em>手机只是遥控器</em></h2>
+        <p class="section-lede">沿用 1.x 的三段式：PC 采集与执行，中继做总线，手机做看板与遥控。多台电脑就是多个房间，由同一个入口统一编排。</p>
+      </div>
+      <div class="arch">
+        <div class="arch-box reveal">
+          <p class="k">ROOM / PC</p>
+          <h3>GASW Agent</h3>
+          <p>传感器 + 能力执行器 + 本地规则。数据与判定尽量留在本机。</p>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">⟶</div>
+        <div class="arch-box reveal">
+          <p class="k">BUS / RELAY</p>
+          <h3>Relay</h3>
+          <p>账户、设备绑定、历史与转发。跨网络时是隧道，局域网时退居幕后。</p>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">⟶</div>
+        <div class="arch-box reveal">
+          <p class="k">REMOTE</p>
+          <h3>Phone / Web</h3>
+          <p>看板、遥控、场景按钮。未来可开放接口给其他系统调用。</p>
+        </div>
+      </div>
+      <p class="arch-foot reveal"><span>◇ 单机优先，离线可用</span><span>◇ 中继可选，不强制上云</span><span>◇ 多机 = 多房间</span><span>◇ MIT / 自托管</span></p>
+    </div>
+  </section>
+
+  <section class="section" id="roadmap">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="section-label">06 / 路线图</p>
+        <h2>从重改版<br><em>走到调度器</em></h2>
+        <p class="section-lede">0.1 先把身份、构建与可维护性立住；之后每一步都围绕“能力 → 场景 → 自动化”推进，不追功能数量。</p>
+      </div>
+      <div class="roadmap">
+        <div class="road-step reveal">
+          <span class="ver">0.1.0-alpha</span>
+          <div><h3>独立身份与可构建重改版</h3><p>新品牌、新包标识、独立安装器与 APK；新手引导移除音乐；继承监控、中继与配对。</p></div>
+          <span class="road-state now">进行中</span>
+        </div>
+        <div class="road-step reveal">
+          <span class="ver">0.2</span>
+          <div><h3>能力注册表</h3><p>统一的能力描述、参数、权限与调用接口；先把媒体、风扇、音量做成可编排单元。</p></div>
+          <span class="road-state next">下一步</span>
+        </div>
+        <div class="road-step reveal">
+          <span class="ver">0.3</span>
+          <div><h3>场景快照与回滚</h3><p>进入场景时应用一组能力，退出时恢复原状；新增场景编辑与预览。</p></div>
+          <span class="road-state">计划</span>
+        </div>
+        <div class="road-step reveal">
+          <span class="ver">0.4+</span>
+          <div><h3>自动化触发器与多机总线</h3><p>时间、进程、负载、外设、手机进网；多台电脑作为多个房间统一编排。</p></div>
+          <span class="road-state">远期</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="download">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="section-label">07 / 下载</p>
+        <h2>0.1.0-alpha<br><em>开发版</em></h2>
+        <p class="section-lede">这是第一个独立重改版：能装、能连、能看，但还不是完整的 GASW。界面与协议都可能变化，请勿用于生产环境。</p>
+      </div>
+      <div class="download-grid">
+        <article class="dl-card reveal">
+          <div class="dl-head"><svg><use href="#i-windows"/></svg><h3>Windows 安装器</h3></div>
+          <p class="dl-file">GASW-Setup-0.1.0-alpha.exe</p>
+          <div class="dl-meta"><span>82.9 MB</span><span>Windows 10 / 11 x64</span><span>未签名</span></div>
+          <p class="dl-hash">SHA-256<br>125735F1 E5C75653 9CC35AA6 A666E2DD 3349380F A17E6781 6C19DF72 F2C0E608</p>
+          <a class="btn btn-primary" href="downloads/GASW-Setup-0.1.0-alpha.exe" download><svg><use href="#i-download"/></svg>下载 EXE</a>
+        </article>
+        <article class="dl-card reveal">
+          <div class="dl-head"><svg><use href="#i-android"/></svg><h3>Android APK</h3></div>
+          <p class="dl-file">GASW-android-0.1.0-alpha.apk</p>
+          <div class="dl-meta"><span>29.7 MB</span><span>Android 8.0+</span><span>Debug 签名</span></div>
+          <p class="dl-hash">SHA-256<br>91651A3A 539D4CBA 7E5A2BFB C2DD56C6 7034CA57 0E212417 3B6E7F25 27638DE7</p>
+          <a class="btn btn-primary" href="downloads/GASW-android-0.1.0-alpha.apk" download><svg><use href="#i-download"/></svg>下载 APK</a>
+        </article>
+      </div>
+      <p class="dl-note reveal"><b>安装前请知悉：</b>Windows 安装器未做代码签名，SmartScreen 可能提示“未知发布者”；Android 为 debug 签名，与任何旧版 GASW 不能覆盖安装。开发版不包含自动更新通道。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="assets/img/mark.svg" alt="">
+        <div><b>GASW</b><br><span style="color:var(--dim);font-size:10.5px;letter-spacing:.14em">GA1AHAD AND SCIENTIFIC WITCHERY</span></div>
+      </div>
+      <div class="foot-links">
+        <a href="https://projectmili.com/" target="_blank" rel="noopener">Mili 官网 ↗</a>
+        <a href="https://www.bilibili.com/video/BV15s41197V3/" target="_blank" rel="noopener">官方 PV（B 站）↗</a>
+        <a href="en/" hreflang="en" lang="en">English</a>
+      </div>
+    </div>
+    <div class="foot-legal">
+      <p>GASW 是 Excαlibur 的独立重改分支，沿用 MIT 许可；原始版权与许可声明见仓库 LICENSE / NOTICE。</p>
+      <p>名称取自 Mili 第二张专辑《Miracle Milk》(2016) 的同名曲《Ga1ahad and Scientific Witchery》。封面绘制：藤森倉（Ao Fujimori）。音乐与封面版权归 Mili 及原权利人所有，本站仅作个人作品展示与试听，不随软件分发。</p>
+      <p>© <span id="year">2026</span> GASW contributors · 开发中，界面与协议均可能变化。</p>
+    </div>
+  </div>
+</footer>
+
+<button class="bgm" id="bgm" type="button" aria-pressed="false" aria-label="背景音乐：Mili《Ga1ahad and Scientific Witchery》">
+  <span class="bgm-icon"><svg><use href="#i-play"/></svg></span>
+  <span class="bgm-text">
+    <span class="bgm-title">Ga1ahad and Scientific Witchery</span>
+    <span class="bgm-sub" id="bgmSub">Mili · 点击播放</span>
+  </span>
+  <span class="bgm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</button>
+<audio id="bgmAudio" loop preload="metadata">
+  <source src="assets/audio/ga1ahad.ogg" type="audio/ogg">
+  <source src="assets/audio/ga1ahad.mp3" type="audio/mpeg">
+</audio>
+
+<script src="assets/js/site.js"></script>
+</body>
+</html>
