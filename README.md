@@ -2,6 +2,8 @@
 
 **Ga1ahad and Scientific Witchery** · **加拉哈德1号与科学性巫术**
 
+> 仓库：[gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery)
+
 > 用智能家居的调度思路，管这台电脑。能力是设备，场景是按钮，自动化是规则。
 
 GASW 是一个**桌面侧调度器**：把 Windows 主机当成智能家居里的一个「房间」，把媒体、音量、屏幕、风扇、免打扰、进程这些动作抽象成**能力**，再用**场景**与**自动化**把它们串起来。主机仍然是电脑，手机只是遥控器，中继是总线。
