@@ -1,0 +1,12 @@
+# Build output (the signed debug APK is copied here by build.ps1 — never committed)
+build-output/
+build/
+.gradle/
+.kotlin/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+*.hprof

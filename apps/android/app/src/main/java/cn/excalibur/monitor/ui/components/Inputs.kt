@@ -1,0 +1,170 @@
+package cn.excalibur.monitor.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.FocusInteraction
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import cn.excalibur.monitor.ui.theme.ExcTheme
+import cn.excalibur.monitor.ui.theme.hairline
+
+/**
+ * Inset text field: 12 radius, `fill` background, accent focus ring. Matches the
+ * grouped-list language instead of Material's filled/outlined looks.
+ */
+@Composable
+fun ExcTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    imeAction: ImeAction = ImeAction.Done,
+    singleLine: Boolean = true,
+    enabled: Boolean = true,
+    leadingIcon: ImageVector? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val colors = ExcTheme.colors
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(12.dp)
+    val interaction = remember { MutableInteractionSource() }
+
+    LaunchedEffect(interaction) {
+        interaction.interactions.collect { event ->
+            when (event) {
+                is FocusInteraction.Focus -> focused = true
+                is FocusInteraction.Unfocus -> focused = false
+                else -> Unit
+            }
+        }
+    }
+
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        enabled = enabled,
+        singleLine = singleLine,
+        textStyle = ExcTheme.type.body.copy(color = colors.text),
+        cursorBrush = SolidColor(colors.accentA),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
+        interactionSource = interaction,
+        modifier = modifier.fillMaxWidth(),
+        decorationBox = { innerTextField ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 50.dp)
+                    .clip(shape)
+                    .background(colors.fill)
+                    .border(
+                        width = if (focused) 1.dp else hairline(),
+                        color = if (focused) colors.accentA else colors.stroke,
+                        shape = shape,
+                    )
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (leadingIcon != null) {
+                    Icon(leadingIcon, null, tint = colors.text3, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(10.dp))
+                }
+                Box(Modifier.weight(1f)) {
+                    if (value.isEmpty()) {
+                        Text(placeholder, style = ExcTheme.type.body, color = colors.text3, maxLines = 1)
+                    }
+                    innerTextField()
+                }
+                if (trailing != null) {
+                    Spacer(Modifier.width(8.dp))
+                    trailing()
+                }
+            }
+        },
+    )
+}
+
+/** Search field for the sensor catalogue. */
+@Composable
+fun ExcSearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    clearDescription: String? = null,
+    onClear: (() -> Unit)? = null,
+) {
+    val colors = ExcTheme.colors
+    ExcTextField(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = placeholder,
+        modifier = modifier,
+        keyboardType = KeyboardType.Text,
+        imeAction = ImeAction.Search,
+        leadingIcon = ExcIcons.Search,
+        trailing = {
+            if (value.isNotEmpty() && onClear != null) {
+                Box(
+                    Modifier
+                        .size(22.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(colors.text3.copy(alpha = 0.25f))
+                        .padding(4.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        ExcIcons.Close,
+                        contentDescription = clearDescription,
+                        tint = colors.bg,
+                        modifier = Modifier.size(13.dp),
+                    )
+                }
+            }
+        },
+    )
+}
+
+/** Small caption label placed above a field. */
+@Composable
+fun FieldLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text.uppercase(),
+        style = ExcTheme.type.caption.copy(letterSpacing = 0.6.sp),
+        color = ExcTheme.colors.text3,
+        modifier = modifier.padding(start = 4.dp, bottom = 6.dp),
+    )
+}
+
+@Composable
+fun InlineUnit(text: String, color: Color = ExcTheme.colors.text3) {
+    Text(text, style = ExcTheme.type.callout, color = color)
+}

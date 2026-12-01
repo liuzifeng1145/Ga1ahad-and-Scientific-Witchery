@@ -1,0 +1,65 @@
+# dev / toolchain (installed by tools/bootstrap.ps1 and the Android setup)
+.tools/
+artifacts/
+*.tmp
+*.log
+
+# windows agent build output
+apps/windows-agent/dist/data/
+apps/windows-agent/dist/*.pdb
+apps/windows-agent/selftest*.txt
+apps/windows-agent/run*.txt
+apps/windows-agent/out.txt
+apps/windows-agent/err.txt
+apps/windows-agent/metrics.json
+
+# android
+apps/android/.gradle/
+apps/android/.kotlin/
+apps/android/build/
+apps/android/app/build/
+apps/android/build-output/
+apps/android/local.properties
+apps/android/build/
+.gradle/
+build/
+
+# relay runtime state
+apps/relay/data/
+apps/relay/.env
+apps/relay/node_modules/
+
+# packaged output
+tools/dist/
+
+# 用户自备的引导音乐（版权归原权利人，不入库）
+apps/windows-agent/assets/onboarding.*
+apps/windows-agent/dist/onboarding.*
+
+dist/
+
+# 签名密钥与口令（绝对不能入库）
+*.jks
+*.keystore
+keystore.properties
+
+# 用户自备的引导音乐（版权归原权利人）
+apps/windows-agent/assets/onboarding.*
+apps/windows-agent/dist/onboarding.*
+
+# 构建产物与本地工具链
+apps/windows-agent/dist/
+apps/android/build-output/
+.tools/
+artifacts/
+.build/
+out/
+
+# 基线二进制（只保留 SHA256SUMS.txt 与说明）
+baseline/installers/
+
+docs/site-deploy.zip
+netlify-token.txt
+cloudflare-token.txt
+
+release/

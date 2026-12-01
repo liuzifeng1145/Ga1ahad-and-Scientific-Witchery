@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">Excαlibur</string>
+
+    <!-- Root tabs -->
+    <string name="tab_devices">Devices</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Actions -->
+    <string name="action_add">Add device</string>
+    <string name="action_connect">Connect</string>
+    <string name="action_connecting">Connecting…</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_save">Save</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_close">Close</string>
+    <string name="action_reconnect">Reconnect</string>
+    <string name="action_back">Back</string>
+    <string name="action_open_browser">Open browser</string>
+    <string name="action_sign_in">Connect with a code</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="action_demo">Use demo account</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_clear_search">Clear</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_add_device">Add device</string>
+    <string name="cd_open_settings">Open settings</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_more">More</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_refresh">Refresh</string>
+    <string name="cd_online">Online</string>
+    <string name="cd_offline">Offline</string>
+    <string name="cd_ring">%1$s at %2$s%%</string>
+
+    <!-- Connection states -->
+    <string name="status_online">Online</string>
+    <string name="status_offline">Offline</string>
+    <string name="status_sleeping">Sleeping</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_connecting">Connecting</string>
+    <string name="status_reconnecting">Reconnecting…</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_disconnected">Disconnected</string>
+
+    <!-- Devices list -->
+    <string name="devices_subtitle">Hardware monitor</string>
+    <string name="devices_empty_title">No devices yet</string>
+    <string name="devices_empty_body">Add a PC running the Excαlibur Agent to see live hardware data.</string>
+    <string name="devices_last_seen">Last seen %1$s</string>
+    <string name="devices_never_seen">Never connected</string>
+    <string name="devices_count_online">%1$d of %2$d online</string>
+    <string name="devices_remove_title">Remove device?</string>
+    <string name="devices_remove_body">“%1$s” will be removed from this phone. The agent on the PC is untouched.</string>
+    <string name="devices_cached">Offline cache</string>
+    <string name="kind_lan">LAN</string>
+    <string name="kind_cloud">Cloud</string>
+
+    <!-- Add device / onboarding -->
+    <string name="add_title">Add device</string>
+    <string name="add_lan_title">Local network</string>
+    <string name="add_lan_body">Join the same Wi-Fi as the PC, then enter the 4-digit PIN shown by the agent.</string>
+    <string name="add_cloud_title">Remote access</string>
+    <string name="add_cloud_body">Reach the machine remotely through the relay — no shared network needed.</string>
+    <string name="field_host">Host or IP</string>
+    <string name="field_port">Port</string>
+    <string name="field_pin">4-digit PIN</string>
+    <string name="field_relay">Relay URL</string>
+    <string name="field_name">Device name</string>
+    <string name="cloud_sign_in_title">Finish signing in on your browser</string>
+    <string name="cloud_code_label">Device code</string>
+    <string name="cloud_waiting">Waiting for approval…</string>
+    <string name="cloud_expired">Code expired — request a new one</string>
+    <string name="cloud_devices_title">Choose a device</string>
+    <string name="cloud_no_devices">No devices are bound to this account</string>
+    <string name="cloud_signed_in_as">Signed in as %1$s</string>
+    <string name="add_demo_title">Demo mode</string>
+    <string name="add_demo_body">Only when the relay runs AUTH=demo. PIN 1337.</string>
+    <string name="add_connected">Connected to %1$s</string>
+    <string name="error_host_required">Enter a host address or IP</string>
+    <string name="error_pin_required">The PIN must be 4 digits</string>
+    <string name="error_relay_required">Enter a relay URL</string>
+    <string name="error_unauthorized">The PIN has expired — check the new one on the PC</string>
+    <string name="error_network">Network unavailable</string>
+    <string name="error_connection">Connection failed: %1$s</string>
+    <string name="error_timeout">Timed out — check the network and the PIN</string>
+    <string name="pin_expired_title">PIN expired</string>
+    <string name="pin_expired_body">Read the new 4-digit PIN from the agent’s tray menu, then reconnect.</string>
+
+    <!-- Device detail -->
+    <string name="section_overview">Overview</string>
+    <string name="section_sensors">Sensors</string>
+    <string name="section_processes">Processes</string>
+    <string name="section_history">History</string>
+    <string name="detail_uptime">Up %1$s</string>
+    <string name="detail_offline_hint">Offline · showing the last synced data</string>
+    <string name="ring_cpu">CPU</string>
+    <string name="ring_gpu">GPU</string>
+    <string name="ring_memory">Memory</string>
+    <string name="ring_storage">Storage</string>
+    <string name="card_cpu">Processor</string>
+    <string name="card_gpu">Graphics</string>
+    <string name="card_network">Network</string>
+    <string name="label_temp">Temp</string>
+    <string name="label_hotspot">Hotspot</string>
+    <string name="label_clock">Clock</string>
+    <string name="label_power">Power</string>
+    <string name="label_voltage">Voltage</string>
+    <string name="label_fan_speed">Fan</string>
+    <string name="label_load">Load</string>
+    <string name="label_used">Used</string>
+    <string name="label_total">Total</string>
+    <string name="label_cached">Cached</string>
+    <string name="net_down">Down</string>
+    <string name="net_up">Up</string>
+    <string name="net_total">Total ↓%1$s ↑%2$s</string>
+    <string name="net_interface">%1$s · %2$s</string>
+    <string name="fans_title">Fans</string>
+    <string name="fans_empty">No fan sensors</string>
+    <string name="sources_title">Data source</string>
+    <string name="sources_live">Live</string>
+    <string name="sources_absent">Not running</string>
+    <string name="sources_degraded">Degraded</string>
+    <string name="sources_primary">Live data is provided by %1$s</string>
+    <string name="sources_none">No provider detected yet</string>
+    <string name="gpu_absent">No discrete GPU detected</string>
+    <string name="no_data">No data yet</string>
+    <string name="storage_used">%1$s used</string>
+    <string name="storage_total">%1$s total</string>
+    <string name="cpu_cores">%1$d cores · %2$d threads</string>
+
+    <!-- Sensors -->
+    <string name="sensors_search">Search sensors</string>
+    <string name="sensors_empty">No matching sensors</string>
+    <string name="sensors_none">No sensor catalogue received yet</string>
+    <string name="sensors_group_temperature">Temperature</string>
+    <string name="sensors_group_fan">Fans</string>
+    <string name="sensors_group_voltage">Voltage</string>
+    <string name="sensors_group_power">Power</string>
+    <string name="sensors_group_clock">Clock</string>
+    <string name="sensors_group_usage">Usage</string>
+    <string name="sensors_group_other">Other</string>
+    <string name="sensors_count">%1$d sensors</string>
+    <string name="sensor_sheet_now">Now</string>
+    <string name="sensor_sheet_min">Min</string>
+    <string name="sensor_sheet_avg">Avg</string>
+    <string name="sensor_sheet_max">Max</string>
+    <string name="sensor_sheet_samples">%1$d samples</string>
+    <string name="sensor_sheet_empty">Collecting samples…</string>
+
+    <!-- Processes -->
+    <string name="processes_header">%1$d processes · %2$s%% total</string>
+    <string name="processes_cpu">CPU</string>
+    <string name="processes_mem">Memory</string>
+    <string name="processes_pid">PID %1$d</string>
+    <string name="processes_empty">No process data</string>
+
+    <!-- History -->
+    <string name="history_1h">1H</string>
+    <string name="history_24h">24H</string>
+    <string name="history_cpu">CPU usage</string>
+    <string name="history_gpu">GPU usage</string>
+    <string name="history_temp">Temperature</string>
+    <string name="history_net">Network</string>
+    <string name="history_loading">Loading…</string>
+    <string name="history_empty">No history yet</string>
+    <string name="history_step">Step %1$d s</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_signed_out">Not signed in</string>
+    <string name="settings_relay">Relay URL</string>
+    <string name="settings_relay_hint">Server used for cloud connections</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="settings_temperature">Temperature unit</string>
+    <string name="unit_celsius">Celsius (°C)</string>
+    <string name="unit_fahrenheit">Fahrenheit (°F)</string>
+    <string name="settings_alerts">Alert thresholds</string>
+    <string name="settings_alerts_empty">No thresholds received</string>
+    <string name="settings_alert_row">Warn %1$s · Critical %2$s</string>
+    <string name="threshold_cpu_temp">CPU temperature</string>
+    <string name="threshold_gpu_temp">GPU temperature</string>
+    <string name="settings_devices">Devices</string>
+    <string name="settings_devices_count">%1$d added</string>
+    <string name="settings_about">About</string>
+    <string name="about_version">Version</string>
+    <string name="about_protocol">Protocol</string>
+    <string name="about_protocol_value">Excαlibur Protocol v1</string>
+    <string name="about_credit">Excαlibur · in homage to Mili’s “Excαlibur”</string>
+    <string name="about_tagline">Quiet, precise hardware observation.</string>
+    <string name="settings_connection">Connection</string>
+
+    <!-- Alerts -->
+    <string name="alert_warn">Warning</string>
+    <string name="alert_crit">Critical</string>
+    <string name="alert_info">Notice</string>
+
+    <!-- Relative time -->
+    <string name="time_just_now">just now</string>
+    <string name="time_min_ago">%1$d min ago</string>
+    <string name="time_hour_ago">%1$d h ago</string>
+    <string name="time_day_ago">%1$d d ago</string>
+    <string name="uptime_dh">%1$dd %2$dh</string>
+    <string name="uptime_hm">%1$dh %2$dm</string>
+    <string name="uptime_m">%1$dm</string>
+    <string name="uptime_s">%1$ds</string>
+
+    <string name="external_waiting">Opened the %1$s sign-in page in your browser. It continues automatically once you approve.</string>
+    <string name="action_reopen">Reopen sign-in page</string>
+    <string name="field_pair_code">Pairing code</string>
+    <string name="action_pair_sign_in">Pair and sign in</string>
+    <string name="pair_code_hint">Generate a 6-digit code on the PC (Data sources → Cloud relay). No registration needed.</string>
+    <string name="field_local_account">Local account</string>
+    <string name="field_passphrase">Passphrase</string>
+    <string name="action_local_login">Sign in with local account</string>
+    <string name="cloud_or_third_party">Or use a third-party account</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_body">Only hardware readings (temperature/load/fan/power), memory and disk usage, network rates and process names are collected. No file contents, clipboard, camera, location or account data.
+
+Data stays on this machine by default; it only travels through a relay you deploy yourself. This project runs no public servers and bundles no ads or analytics SDK.</string>
+    <string name="about_alpha_label">The α in the name</string>
+    <string name="about_alpha_value">Greek letter Alpha (U+03B1), not the letter a</string>
+    <string name="disk_activity_title">Disk activity</string>
+    <string name="disk_space_title">Storage</string>
+    <string name="disk_free">free</string>
+    <string name="disk_peak">peak</string>
+    <string name="disk_used">used</string>
+</resources>

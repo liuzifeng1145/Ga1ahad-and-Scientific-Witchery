@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 繁體中文（香港），由 tools/gen-zh-hant.py 生成 -->
+<resources>
+
+    <string name="app_name">Excαlibur</string>
+
+    <!-- Root tabs -->
+    <string name="tab_devices">裝置</string>
+    <string name="tab_settings">設定</string>
+
+    <!-- Actions -->
+    <string name="action_add">添加裝置</string>
+    <string name="action_connect">連線</string>
+    <string name="action_connecting">正在連線…</string>
+    <string name="action_refresh">重新整理</string>
+    <string name="action_retry">重試</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_delete">刪除</string>
+    <string name="action_remove">移除</string>
+    <string name="action_save">儲存</string>
+    <string name="action_edit">編輯</string>
+    <string name="action_close">關闭</string>
+    <string name="action_reconnect">重新連線</string>
+    <string name="action_back">返回</string>
+    <string name="action_open_browser">打開浏覽器</string>
+    <string name="action_sign_in">使用微軟帳戶登入</string>
+    <string name="action_sign_out">退出登入</string>
+    <string name="action_demo">使用示範帳戶</string>
+    <string name="action_dismiss">關闭提示</string>
+    <string name="action_clear_search">清空</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_add_device">添加裝置</string>
+    <string name="cd_open_settings">打開設定</string>
+    <string name="cd_back">返回</string>
+    <string name="cd_more">更多</string>
+    <string name="cd_search">搜索</string>
+    <string name="cd_refresh">重新整理</string>
+    <string name="cd_online">線上</string>
+    <string name="cd_offline">离線</string>
+    <string name="cd_ring">%1$s 占用 %2$s%%</string>
+
+    <!-- Connection states -->
+    <string name="status_online">線上</string>
+    <string name="status_offline">离線</string>
+    <string name="status_sleeping">休眠</string>
+    <string name="status_paused">已暂停</string>
+    <string name="status_connecting">連線中</string>
+    <string name="status_reconnecting">正在重連…</string>
+    <string name="status_connected">已連線</string>
+    <string name="status_disconnected">已中斷</string>
+
+    <!-- Devices list -->
+    <string name="devices_subtitle">硬件監视器</string>
+    <string name="devices_empty_title">还没有裝置</string>
+    <string name="devices_empty_body">添加一台運行 Excαlibur Agent 的電脑，即可查看即時硬件數據。</string>
+    <string name="devices_last_seen">上次線上 %1$s</string>
+    <string name="devices_never_seen">尚未連線</string>
+    <string name="devices_count_online">%1$d / %2$d 台線上</string>
+    <string name="devices_remove_title">移除裝置？</string>
+    <string name="devices_remove_body">将從本機移除「%1$s」，電脑上的 Agent 不受影响。</string>
+    <string name="devices_cached">离線缓存</string>
+    <string name="kind_lan">區域網絡</string>
+    <string name="kind_cloud">云端</string>
+
+    <!-- Add device / onboarding -->
+    <string name="add_title">添加裝置</string>
+    <string name="add_lan_title">區域網絡直連</string>
+    <string name="add_lan_body">与電脑連線到同一 Wi-Fi，輸入 Agent 托盤裡顯示的 4 位 PIN。</string>
+    <string name="add_cloud_title">遠端存取（無需同一 Wi-Fi）</string>
+    <string name="add_cloud_body">通过中繼服務器遠端訪問，無需处于同一區域網絡。</string>
+    <string name="field_host">主機或 IP</string>
+    <string name="field_port">連接埠</string>
+    <string name="field_pin">4 位 PIN</string>
+    <string name="field_relay">中繼地址</string>
+    <string name="field_name">裝置名稱</string>
+    <string name="cloud_sign_in_title">在浏覽器中完成授權</string>
+    <string name="cloud_code_label">裝置代码</string>
+    <string name="cloud_waiting">等待授權…</string>
+    <string name="cloud_expired">代码已过期，请重新获取</string>
+    <string name="cloud_devices_title">選择一台裝置</string>
+    <string name="cloud_no_devices">该帳戶尚未綁定裝置</string>
+    <string name="cloud_signed_in_as">已登入為 %1$s</string>
+    <string name="add_demo_title">示範模式</string>
+    <string name="add_demo_body">僅當中繼以 AUTH=demo 啟動時可用，PIN 1337。</string>
+    <string name="add_connected">已連線到 %1$s</string>
+    <string name="error_host_required">请輸入主機地址或 IP</string>
+    <string name="error_pin_required">PIN 需為 4 位數字</string>
+    <string name="error_relay_required">请輸入中繼地址</string>
+    <string name="error_unauthorized">PIN 已失效，请在電脑上查看新的 PIN</string>
+    <string name="error_network">網絡不可用</string>
+    <string name="error_connection">連線失敗：%1$s</string>
+    <string name="error_timeout">連線超時，请檢查網絡与 PIN</string>
+    <string name="pin_expired_title">PIN 已失效</string>
+    <string name="pin_expired_body">请在電脑托盤菜單中查看新的 4 位 PIN，然後重新連線。</string>
+
+    <!-- Device detail -->
+    <string name="section_overview">概覽</string>
+    <string name="section_sensors">感測器</string>
+    <string name="section_processes">處理程序</string>
+    <string name="section_history">歷史</string>
+    <string name="detail_uptime">已執行 %1$s</string>
+    <string name="detail_offline_hint">离線 · 顯示最後一次同步的數據</string>
+    <string name="ring_cpu">CPU</string>
+    <string name="ring_gpu">GPU</string>
+    <string name="ring_memory">記憶體</string>
+    <string name="ring_storage">儲存</string>
+    <string name="card_cpu">处理器</string>
+    <string name="card_gpu">顯卡</string>
+    <string name="card_network">網絡</string>
+    <string name="label_temp">溫度</string>
+    <string name="label_hotspot">熱點</string>
+    <string name="label_clock">頻率</string>
+    <string name="label_power">功耗</string>
+    <string name="label_voltage">電壓</string>
+    <string name="label_fan_speed">轉速</string>
+    <string name="label_load">占用</string>
+    <string name="label_used">已用</string>
+    <string name="label_total">总计</string>
+    <string name="label_cached">缓存</string>
+    <string name="net_down">下行</string>
+    <string name="net_up">上行</string>
+    <string name="net_total">累计 ↓%1$s ↑%2$s</string>
+    <string name="net_interface">%1$s · %2$s</string>
+    <string name="fans_title">風扇</string>
+    <string name="fans_empty">没有風扇感測器</string>
+    <string name="sources_title">資料來源</string>
+    <string name="sources_live">即時</string>
+    <string name="sources_absent">未執行</string>
+    <string name="sources_degraded">受限</string>
+    <string name="sources_primary">目前數據來自 %1$s</string>
+    <string name="sources_none">尚未檢測到資料來源</string>
+    <string name="gpu_absent">未檢測到独立顯卡</string>
+    <string name="no_data">暂無數據</string>
+    <string name="storage_used">已用 %1$s</string>
+    <string name="storage_total">共 %1$s</string>
+    <string name="cpu_cores">%1$d 核 · %2$d 線程</string>
+
+    <!-- Sensors -->
+    <string name="sensors_search">搜索感測器</string>
+    <string name="sensors_empty">没有匹配的感測器</string>
+    <string name="sensors_none">尚未收到感測器列表</string>
+    <string name="sensors_group_temperature">溫度</string>
+    <string name="sensors_group_fan">風扇</string>
+    <string name="sensors_group_voltage">電壓</string>
+    <string name="sensors_group_power">功耗</string>
+    <string name="sensors_group_clock">頻率</string>
+    <string name="sensors_group_usage">占用</string>
+    <string name="sensors_group_other">其他</string>
+    <string name="sensors_count">%1$d 個感測器</string>
+    <string name="sensor_sheet_now">目前</string>
+    <string name="sensor_sheet_min">最小</string>
+    <string name="sensor_sheet_avg">平均</string>
+    <string name="sensor_sheet_max">最大</string>
+    <string name="sensor_sheet_samples">%1$d 個采样</string>
+    <string name="sensor_sheet_empty">正在收集數據…</string>
+
+    <!-- Processes -->
+    <string name="processes_header">共 %1$d 個處理程序 · 合计 %2$s%%</string>
+    <string name="processes_cpu">CPU</string>
+    <string name="processes_mem">記憶體</string>
+    <string name="processes_pid">PID %1$d</string>
+    <string name="processes_empty">暂無處理程序數據</string>
+
+    <!-- History -->
+    <string name="history_1h">1 小時</string>
+    <string name="history_24h">24 小時</string>
+    <string name="history_cpu">CPU 占用</string>
+    <string name="history_gpu">GPU 占用</string>
+    <string name="history_temp">溫度</string>
+    <string name="history_net">網絡</string>
+    <string name="history_loading">正在载入…</string>
+    <string name="history_empty">暂無歷史數據</string>
+    <string name="history_step">步長 %1$d 秒</string>
+
+    <!-- Settings -->
+    <string name="settings_title">設定</string>
+    <string name="settings_account">帳戶</string>
+    <string name="settings_signed_out">未登入</string>
+    <string name="settings_relay">中繼地址</string>
+    <string name="settings_relay_hint">云端連線使用的服務器</string>
+    <string name="settings_appearance">外觀</string>
+    <string name="theme_system">跟隨系統</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_light">淺色</string>
+    <string name="settings_temperature">溫度單位</string>
+    <string name="unit_celsius">攝氏度（°C）</string>
+    <string name="unit_fahrenheit">華氏度（°F）</string>
+    <string name="settings_alerts">警示閾值</string>
+    <string name="settings_alerts_empty">尚未收到閾值</string>
+    <string name="settings_alert_row">警告 %1$s · 嚴重 %2$s</string>
+    <string name="threshold_cpu_temp">CPU 溫度</string>
+    <string name="threshold_gpu_temp">GPU 溫度</string>
+    <string name="settings_devices">裝置</string>
+    <string name="settings_devices_count">已新增 %1$d 台</string>
+    <string name="settings_about">關於</string>
+    <string name="about_version">版本</string>
+    <string name="about_protocol">協定</string>
+    <string name="about_protocol_value">Excαlibur Protocol v1</string>
+    <string name="about_credit">Excαlibur · 致敬 Mili《Excαlibur》</string>
+    <string name="about_tagline">安靜、精確的硬件監看。</string>
+    <string name="settings_connection">連線</string>
+
+    <!-- Alerts -->
+    <string name="alert_warn">警告</string>
+    <string name="alert_crit">嚴重</string>
+    <string name="alert_info">提示</string>
+
+    <!-- Relative time -->
+    <string name="time_just_now">刚刚</string>
+    <string name="time_min_ago">%1$d 分鐘前</string>
+    <string name="time_hour_ago">%1$d 小時前</string>
+    <string name="time_day_ago">%1$d 天前</string>
+    <string name="uptime_dh">%1$d 天 %2$d 小時</string>
+    <string name="uptime_hm">%1$d 小時 %2$d 分鐘</string>
+    <string name="uptime_m">%1$d 分鐘</string>
+    <string name="uptime_s">%1$d 秒</string>
+
+    <string name="external_waiting">已在浏覽器打開「%1$s」登入页，授權完成後會自動繼续。</string>
+    <string name="action_reopen">重新打開登入页</string>
+    <string name="field_pair_code">配對碼</string>
+    <string name="action_pair_sign_in">配对登入</string>
+    <string name="pair_code_hint">在電脑端「資料來源 → 云端中繼」生成 6 位配對碼，輸入即可，無需註冊。</string>
+    <string name="field_local_account">本地帳戶</string>
+    <string name="field_passphrase">密碼</string>
+    <string name="action_local_login">本地帳戶登入</string>
+    <string name="cloud_or_third_party">或使用第三方賬号</string>
+    <string name="privacy_title">私隱說明</string>
+    <string name="privacy_body">只收集硬件讀數（溫度／負載／風扇／功耗）、記憶體與磁碟用量、網絡速率、處理程序名稱。不收集檔案內容、剪貼簿、相機、位置或任何帳號資料。
+
+資料預設只留在本機；只有你主動設定中繼時，才會經由你自己部署的中繼轉送到手機。本專案不營運任何公共伺服器，也沒有接入廣告或統計 SDK。</string>
+    <string name="about_alpha_label">名字裡的 α</string>
+    <string name="about_alpha_value">希臘字母 Alpha（U+03B1），不是字母 a</string>
+    <string name="disk_activity_title">磁碟活動時間</string>
+    <string name="disk_space_title">儲存空間</string>
+    <string name="disk_free">可用</string>
+    <string name="disk_peak">峰值</string>
+    <string name="disk_used">已用</string>
+</resources>

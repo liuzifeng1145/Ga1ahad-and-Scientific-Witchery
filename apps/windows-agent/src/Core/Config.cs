@@ -1,0 +1,199 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace Excalibur.Core
+{
+    public sealed class ThresholdSetting
+    {
+        public string Key = "cpu.temp";
+        public double Warn = 85;
+        public double Crit = 95;
+
+        public Dictionary<string, object> ToJson() => Json.O("key", Key, "warn", Warn, "crit", Crit);
+
+        public static ThresholdSetting FromJson(Dictionary<string, object> o) => new ThresholdSetting
+        {
+            Key = Json.Str(o, "key", "cpu.temp"),
+            Warn = Json.Num(o, "warn", 85),
+            Crit = Json.Num(o, "crit", 95),
+        };
+    }
+
+    public sealed class Config
+    {
+        public string DeviceName = "";
+        public int HttpPort = 8900;
+        public string RelayUrl = "";
+        public string RelayDeviceId = "";
+        public string RelayDeviceToken = "";
+        public string RelayAccountName = "";
+        public string RelayAccountEmail = "";
+        public string RelayAccountToken = "";
+        public string RemoteDeviceCode = "";
+        public string RemoteAccessPin = "";
+        public bool AutoStart = true;
+        public bool Notifications = true;
+        public int SampleMs = 1000;
+        /// <summary>auto | aida64 | hwinfo | native — 传感器数据源优先级</summary>
+        public string SourcePreference = "auto";
+        public string Language = "zh";
+        public string BackgroundImage = "";  // 自定义背景图（相对 runtime 目录）
+        public string FanCurve = "30:30,35:40,40:45,45:55,50:65,55:75,60:90,65:100";
+        public int WindowWidth = 1320;
+        public int WindowHeight = 860;
+        public List<ThresholdSetting> Thresholds = new List<ThresholdSetting>();
+
+        static string _dataDir;
+
+        /// <summary>
+        /// Writable data directory: EXCALIBUR_DATA_DIR → %LOCALAPPDATA%\Excalibur → portable
+        /// &lt;exe&gt;\data → %TEMP%\Excalibur. The fallbacks keep the agent usable in sandboxes,
+        /// locked-down profiles and portable (USB) installs instead of crashing at startup.
+        /// </summary>
+        public static string DataDir
+        {
+            get
+            {
+                if (_dataDir != null) return _dataDir;
+                string custom = Environment.GetEnvironmentVariable("EXCALIBUR_DATA_DIR");
+                var candidates = new List<string>();
+                if (!string.IsNullOrWhiteSpace(custom)) candidates.Add(custom);
+                candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Excalibur"));
+                candidates.Add(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data"));
+                candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Excalibur"));
+                candidates.Add(Path.Combine(Path.GetTempPath(), "Excalibur"));
+
+                foreach (string candidate in candidates)
+                {
+                    try
+                    {
+                        Directory.CreateDirectory(candidate);
+                        string probe = Path.Combine(candidate, ".write-test");
+                        File.WriteAllText(probe, "ok");
+                        File.Delete(probe);
+                        _dataDir = candidate;
+                        return candidate;
+                    }
+                    catch { }
+                }
+                throw new IOException("no writable data directory (set EXCALIBUR_DATA_DIR)");
+            }
+        }
+
+        public static string ConfigPath => Path.Combine(DataDir, "config.json");
+
+        /// <summary>只保留 scheme://host:port：去掉路径、查询、结尾斜杠，缺 scheme 自动补。</summary>
+        public static string NormalizeRelayUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return "";
+            string s = url.Trim();
+            if (!s.StartsWith("http", StringComparison.OrdinalIgnoreCase)) s = "http://" + s;
+            Uri uri;
+            if (!Uri.TryCreate(s, UriKind.Absolute, out uri)) return s.TrimEnd('/');
+            string host = uri.Host;
+            bool local = host == "localhost" || host == "127.0.0.1" || System.Net.IPAddress.TryParse(host, out _);
+            string scheme = local ? "http" : uri.Scheme;
+            return uri.IsDefaultPort ? scheme + "://" + host : scheme + "://" + host + ":" + uri.Port;
+        }
+
+        public static Config Load()
+        {
+            var cfg = new Config();
+            try
+            {
+                string text = Util.ReadOrNull(ConfigPath);
+                if (!string.IsNullOrEmpty(text))
+                {
+                    var root = Json.ParseObject(text);
+                    if (root != null)
+                    {
+                        cfg.DeviceName = Json.Str(root, "deviceName", cfg.DeviceName);
+                        cfg.SourcePreference = Json.Str(root, "sourcePreference", cfg.SourcePreference);
+                        cfg.HttpPort = (int)Json.Num(root, "httpPort", cfg.HttpPort);
+                        cfg.RelayUrl = NormalizeRelayUrl(Json.Str(root, "relayUrl", cfg.RelayUrl));
+                        cfg.RelayDeviceId = Json.Str(root, "relayDeviceId", cfg.RelayDeviceId);
+                        cfg.RelayDeviceToken = Json.Str(root, "relayDeviceToken", cfg.RelayDeviceToken);
+                        cfg.RelayAccountName = Json.Str(root, "relayAccountName", cfg.RelayAccountName);
+                        cfg.RelayAccountEmail = Json.Str(root, "relayAccountEmail", cfg.RelayAccountEmail);
+                        cfg.RelayAccountToken = Json.Str(root, "relayAccountToken", cfg.RelayAccountToken);
+                        cfg.RemoteDeviceCode = Json.Str(root, "remoteDeviceCode", cfg.RemoteDeviceCode);
+                        cfg.RemoteAccessPin = Json.Str(root, "remoteAccessPin", cfg.RemoteAccessPin);
+                        cfg.AutoStart = Json.Bool(root, "autoStart", cfg.AutoStart);
+                        cfg.Notifications = Json.Bool(root, "notifications", cfg.Notifications);
+                        cfg.SampleMs = (int)Json.Num(root, "sampleMs", cfg.SampleMs);
+                        cfg.Language = Json.Str(root, "language", cfg.Language);
+                        cfg.FanCurve = Json.Str(root, "fanCurve", cfg.FanCurve);
+            cfg.BackgroundImage = Json.Str(root, "backgroundImage", cfg.BackgroundImage);
+                        cfg.WindowWidth = (int)Json.Num(root, "windowWidth", cfg.WindowWidth);
+                        cfg.WindowHeight = (int)Json.Num(root, "windowHeight", cfg.WindowHeight);
+                        var th = Json.Arr(root, "thresholds");
+                        if (th != null)
+                        {
+                            cfg.Thresholds.Clear();
+                            foreach (var item in th)
+                            {
+                                var dict = item as Dictionary<string, object>;
+                                if (dict != null) cfg.Thresholds.Add(ThresholdSetting.FromJson(dict));
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("config load failed, using defaults: " + ex.Message);
+            }
+
+            if (cfg.Thresholds.Count == 0)
+            {
+                cfg.Thresholds.Add(new ThresholdSetting { Key = "cpu.temp", Warn = 85, Crit = 95 });
+                cfg.Thresholds.Add(new ThresholdSetting { Key = "gpu.temp", Warn = 83, Crit = 90 });
+            }
+            if (cfg.SampleMs < 200) cfg.SampleMs = 200;
+            if (cfg.SampleMs > 10000) cfg.SampleMs = 10000;
+            if (cfg.HttpPort < 1024 || cfg.HttpPort > 65535) cfg.HttpPort = 8900;
+            return cfg;
+        }
+
+        public void Save()
+        {
+            var o = Json.O(
+                "deviceName", DeviceName,
+                "sourcePreference", SourcePreference,
+                "httpPort", HttpPort,
+                "relayUrl", RelayUrl,
+                "relayDeviceId", RelayDeviceId,
+                "relayDeviceToken", RelayDeviceToken,
+                "relayAccountName", RelayAccountName,
+                "relayAccountEmail", RelayAccountEmail,
+                "relayAccountToken", RelayAccountToken,
+                "remoteDeviceCode", RemoteDeviceCode,
+                "remoteAccessPin", RemoteAccessPin,
+                "autoStart", AutoStart,
+                "notifications", Notifications,
+                "sampleMs", SampleMs,
+                "language", Language,
+                "fanCurve", FanCurve,
+                "windowWidth", WindowWidth,
+                "windowHeight", WindowHeight);
+            var list = new List<object>();
+            foreach (var t in Thresholds) list.Add(t.ToJson());
+            o["thresholds"] = list;
+            try { Util.AtomicWrite(ConfigPath, Json.Write(o)); }
+            catch (Exception ex) { Log.Error("config save failed", ex); }
+        }
+
+        public double ThresholdWarn(string key)
+        {
+            foreach (var t in Thresholds) if (t.Key == key) return t.Warn;
+            return 100;
+        }
+
+        public double ThresholdCrit(string key)
+        {
+            foreach (var t in Thresholds) if (t.Key == key) return t.Crit;
+            return 110;
+        }
+    }
+}

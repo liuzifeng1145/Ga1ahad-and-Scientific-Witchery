@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome layer for Android 13+ themed icons: same geometry, single ink. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M54,26a28,28 0,1 0,0 56a28,28 0,1 0,0 -56"
+        android:strokeWidth="2.8"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M57.4,44.6 C55.4,42.4 51.2,41.8 47.6,43 C41.2,45.2 38.4,53 40.6,58.8 C42.6,64.2 48.4,66.6 52.6,64.6 C54.8,63.6 56.4,61.6 57.4,58.8"
+        android:strokeWidth="3.4"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M57.4,44.4 C57.2,52 57.6,58.4 60.2,62.6 C61.8,65.2 64.4,64.8 65.2,61.6"
+        android:strokeWidth="3.4"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

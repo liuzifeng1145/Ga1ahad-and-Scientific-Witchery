@@ -1,0 +1,15 @@
+{
+  "name": "@excalibur/relay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Excαlibur relay server - zero-dependency Node WebSocket relay for the Excαlibur hardware monitor",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/"
+  },
+  "license": "MIT"
+}

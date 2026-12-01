@@ -1,0 +1,30 @@
+{
+  "extras": [
+    {
+      "id": "aida64",
+      "name": "AIDA64 Extreme 8.40",
+      "size": "约 60 MB",
+      "url": "https://download.aida64.com/aida64extreme840.exe",
+      "silent": [
+        "/SILENT",
+        "/NORESTART"
+      ],
+      "fallback": true,
+      "why": "提供温度、风扇、电压、功耗的详细读数"
+    },
+    {
+      "id": "hwinfo",
+      "name": "HWiNFO64 8.54",
+      "size": "约 20 MB",
+      "url": "https://www.hwinfo.com/files/hwi_854.exe",
+      "silent": [
+        "/VERYSILENT",
+        "/SUPPRESSMSGBOXES",
+        "/NORESTART"
+      ],
+      "fallback": true,
+      "why": "免费替代方案，同样支持共享内存"
+    }
+  ],
+  "note": "官方直链；安装包只下载不打包，避免再分发授权问题"
+}

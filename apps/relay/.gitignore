@@ -1,0 +1,13 @@
+# node
+node_modules/
+
+# runtime state (accounts, devices, history rings)
+data/
+
+# local secrets
+.env
+
+# editor / OS noise
+.DS_Store
+Thumbs.db
+*.log

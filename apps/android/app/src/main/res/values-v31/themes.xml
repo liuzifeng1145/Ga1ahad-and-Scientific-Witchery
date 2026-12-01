@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Android 12+ system splash: keep it identical to the dark launch background. -->
+    <style name="Theme.Excalibur.Launch" parent="Theme.Excalibur">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowSplashScreenBackground">@color/exc_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/exc_bg</item>
+        <item name="android:windowSplashScreenAnimationDuration">280</item>
+    </style>
+
+</resources>

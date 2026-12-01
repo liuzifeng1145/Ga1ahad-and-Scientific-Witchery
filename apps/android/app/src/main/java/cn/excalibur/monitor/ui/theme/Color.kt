@@ -1,0 +1,93 @@
+package cn.excalibur.monitor.ui.theme
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+/**
+ * Design tokens from DESIGN.md §1. Dark is the primary theme; light is a real theme,
+ * not a filter. Series colours stay semantically stable across themes.
+ */
+@Immutable
+data class ExcColors(
+    val dark: Boolean,
+    val bg: Color,
+    val bg2: Color,
+    val card: Color,
+    val card2: Color,
+    val stroke: Color,
+    val text: Color,
+    val text2: Color,
+    val text3: Color,
+    val sep: Color,
+    val fill: Color,
+    val accentA: Color,
+    val accentB: Color,
+    val ok: Color,
+    val warn: Color,
+    val crit: Color,
+    val cpu: Color,
+    val gpu: Color,
+    val mem: Color,
+    val storage: Color,
+    val netDown: Color,
+    val netUp: Color,
+    val temp: Color,
+    val fan: Color,
+)
+
+val ExcDarkColors = ExcColors(
+    dark = true,
+    bg = Color(0xFF08090C),
+    bg2 = Color(0xFF0E1015),
+    card = Color(0xFF15171E),
+    card2 = Color(0xFF1C1F27),
+    stroke = Color(0x13FFFFFF),
+    text = Color(0xFFF4F5F7),
+    text2 = Color(0xFF9AA1AF),
+    text3 = Color(0xFF656C7A),
+    sep = Color(0x14FFFFFF),
+    fill = Color(0x0FFFFFFF),
+    accentA = Color(0xFF8B5CF6),
+    accentB = Color(0xFF22D3EE),
+    ok = Color(0xFF30D158),
+    warn = Color(0xFFFFD60A),
+    crit = Color(0xFFFF453A),
+    cpu = Color(0xFFA78BFA),
+    gpu = Color(0xFF38BDF8),
+    mem = Color(0xFF34D399),
+    storage = Color(0xFF60A5FA),
+    netDown = Color(0xFFFBBF24),
+    netUp = Color(0xFFF472B6),
+    temp = Color(0xFFFB7185),
+    fan = Color(0xFF94A3B8),
+)
+
+val ExcLightColors = ExcColors(
+    dark = false,
+    bg = Color(0xFFF2F2F7),
+    bg2 = Color(0xFFFFFFFF),
+    card = Color(0xFFFFFFFF),
+    card2 = Color(0xFFF7F7FA),
+    stroke = Color(0x11000000),
+    text = Color(0xFF0B0C10),
+    text2 = Color(0xFF6B7280),
+    text3 = Color(0xFF9CA3AF),
+    sep = Color(0x333C3C43),
+    fill = Color(0x1F787880),
+    accentA = Color(0xFF7C3AED),
+    accentB = Color(0xFF0891B2),
+    ok = Color(0xFF248A3D),
+    warn = Color(0xFFB25000),
+    crit = Color(0xFFD70015),
+    cpu = Color(0xFF7C3AED),
+    gpu = Color(0xFF0284C7),
+    mem = Color(0xFF059669),
+    storage = Color(0xFF2563EB),
+    netDown = Color(0xFFB45309),
+    netUp = Color(0xFFBE185D),
+    temp = Color(0xFFE11D48),
+    fan = Color(0xFF475569),
+)
+
+val LocalExcColors = staticCompositionLocalOf { ExcDarkColors }
