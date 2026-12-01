@@ -134,6 +134,7 @@ figure { margin: 0; }
 }
 .site-nav a { color: var(--muted); }
 .site-nav a:hover { color: var(--text); }
+.site-nav a.nav-home { color: var(--gold-soft); font-weight: 600; }
 .lang-switch {
   display: inline-flex;
   align-items: center;
@@ -667,6 +668,16 @@ html.page-leave { opacity: 0; transition: opacity .5s var(--ease); }
   font-size: clamp(1.15rem, 1.7vw, 1.45rem);
   line-height: 1.45;
   color: #f4ead9;
+}
+.lyrics-now .now-en { display: block; }
+.lyrics-now .now-tr {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: .72em;
+  letter-spacing: .02em;
+  color: var(--gold-soft);
 }
 .lyrics-credits { margin: 28px 0 0; display: grid; gap: 10px; }
 .lyrics-credits div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid rgba(255, 255, 255, .06); padding-bottom: 8px; }

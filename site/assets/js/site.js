@@ -116,11 +116,30 @@
       lyricIdx = i;
       if (i >= 0) lyricEls[i].classList.add('is-active');
       const textEl = i >= 0 ? lyricEls[i].querySelector('.lyric-text') : null;
+      const trEl = i >= 0 ? lyricEls[i].querySelector('.lyric-tr') : null;
       const text = i >= 0 ? ((textEl ? textEl.textContent : lyricEls[i].textContent).trim() || '♪') : '';
-      if (lyricNow) lyricNow.textContent = text || idleNow;
+      const tr = trEl ? trEl.textContent.trim() : '';
+      const isZh = lang.startsWith('zh');
+      if (lyricNow) {
+        if (i >= 0 && text) {
+          lyricNow.textContent = '';
+          const en = document.createElement('span');
+          en.className = 'now-en';
+          en.textContent = text;
+          lyricNow.appendChild(en);
+          if (isZh && tr) {
+            const cn = document.createElement('span');
+            cn.className = 'now-tr';
+            cn.textContent = tr;
+            lyricNow.appendChild(cn);
+          }
+        } else {
+          lyricNow.textContent = idleNow;
+        }
+      }
       if (sub) {
         if (playing && text) {
-          sub.textContent = text;
+          sub.textContent = isZh && tr ? tr : text;
           bgm.classList.add('has-lyric');
         } else if (!playing) {
           sub.textContent = copy.idle;
