@@ -773,7 +773,13 @@ namespace GASW.Net
             {
                 var msg = SafeParse(req.Body);
                 try { WriteJson(stream, 200, Relay.LocalLogin(Json.Str(msg, "name", ""), Json.Str(msg, "passphrase", ""))); }
-                catch (Exception ex) { WriteJson(stream, 400, Json.O("error", ex.Message)); }
+                catch (Exception ex)
+                {
+                    string detail = ex.Message ?? "登录失败";
+                    if (detail.Contains("401") || detail.Contains("bad_credentials") || detail.Contains("unauthorized"))
+                        detail = "账号名或口令不正确（中继：" + _cfg.RelayUrl + "）";
+                    WriteJson(stream, 400, Json.O("error", detail));
+                }
                 return;
             }
             if (path == "/api/relay/remote" && req.Method == "GET")
@@ -785,7 +791,13 @@ namespace GASW.Net
             {
                 var msg = SafeParse(req.Body);
                 try { WriteJson(stream, 200, Relay.RemoteCredentials(Json.Str(msg, "pin", ""))); }
-                catch (Exception ex) { WriteJson(stream, 400, Json.O("error", ex.Message)); }
+                catch (Exception ex)
+                {
+                    string detail = ex.Message ?? "保存失败";
+                    if (detail.Contains("401") || detail.Contains("unauthorized"))
+                        detail = "登录已失效，请重新登录本地账户";
+                    WriteJson(stream, 400, Json.O("error", detail));
+                }
                 return;
             }
             if (path == "/api/relay/pair-code" && req.Method == "POST")

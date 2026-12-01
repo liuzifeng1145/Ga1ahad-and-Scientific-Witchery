@@ -146,6 +146,48 @@ namespace GASW.Core
                 Log.Warn("config load failed, using defaults: " + ex.Message);
             }
 
+            // Old 0.1-alpha builds persisted the local dev relay (127.0.0.1:8787)
+            // and then reused it after the rebrand. That address only works on the
+            // dev machine and its tokens do not match the public relay, so migrate
+            // it once and force a clean sign-in.
+            bool relayMigrated = false;
+            try
+            {
+                if (string.IsNullOrEmpty(cfg.RelayUrl))
+                {
+                    cfg.RelayUrl = DefaultRelay;
+                    relayMigrated = true;
+                }
+                else
+                {
+                    Uri relayUri;
+                    if (Uri.TryCreate(cfg.RelayUrl, UriKind.Absolute, out relayUri))
+                    {
+                        bool loopback = relayUri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+                            || relayUri.Host == "127.0.0.1"
+                            || relayUri.Host == "::1";
+                        if (loopback && relayUri.Port == 8787)
+                        {
+                            cfg.RelayUrl = DefaultRelay;
+                            cfg.RelayDeviceId = "";
+                            cfg.RelayDeviceToken = "";
+                            cfg.RelayAccountName = "";
+                            cfg.RelayAccountEmail = "";
+                            cfg.RelayAccountToken = "";
+                            cfg.RemoteDeviceCode = "";
+                            cfg.RemoteAccessPin = "";
+                            relayMigrated = true;
+                            Log.Info("config: migrated legacy relay address to " + DefaultRelay);
+                        }
+                    }
+                }
+            }
+            catch { }
+            if (relayMigrated)
+            {
+                try { cfg.Save(); } catch { }
+            }
+
             if (cfg.Thresholds.Count == 0)
             {
                 cfg.Thresholds.Add(new ThresholdSetting { Key = "cpu.temp", Warn = 85, Crit = 95 });
