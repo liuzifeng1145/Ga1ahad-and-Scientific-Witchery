@@ -1,4 +1,4 @@
-﻿# GASW 0.1dev
+# GASW 0.1dev
 
 > **内部开发版，不是公开 beta。** 请勿分发；正式版完成前不对外发布。
 
@@ -46,6 +46,7 @@ GASW（Ga1ahad and Scientific Witchery，加拉哈德1号与科学性巫术）�
 
 ## 相关链接
 
+- 官网预览：https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/
 - 仓库：https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery
 - 能力文档：`docs/CAPABILITIES.md`
 - 路线图：`ROADMAP.md`

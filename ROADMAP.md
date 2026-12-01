@@ -33,7 +33,7 @@ GASW 原本是 **Excαlibur 的 2.0 设想**：从硬件观测转向「类智能
 - [x] 关闭自动更新通道（开发版不指向任何外部 release）
 - [x] 官网中英双语首页、BGM 同步歌词、NCM 转音频工具
 - [x] Android 单元测试全绿；安装器 payload 校验脚本
-- [~] 官网部署到 `www.liuzifeng.top/gasw/`
+- [x] 官网预览上线：`https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/`（中英双语，下载走 Gitee Release）
 - [ ] Windows 安装器代码签名（等证书）
 - [ ] Android release 签名（等长期密钥决策）
 
