@@ -27,7 +27,7 @@
     reveals.forEach((el) => el.classList.add('in'));
   }
 
-  /* Background music: click-to-play, fades, no autoplay. */
+  /* Background music: autoplay when allowed, first-gesture fallback. */
   const bgm = $('#bgm');
   const audio = $('#bgmAudio');
   if (bgm && audio) {
@@ -39,6 +39,8 @@
       : { idle: 'Mili · 点击播放', play: 'Mili · 正在播放', title: '背景音乐' };
 
     let playing = false;
+    let playPending = false;
+    let autoAttempted = false;
     let fadeTimer = null;
 
     const setIcon = (isPlaying) => {
@@ -66,6 +68,8 @@
     };
 
     const play = async () => {
+      if (playing || playPending) return;
+      playPending = true;
       audio.volume = 0;
       try {
         await audio.play();
@@ -75,6 +79,8 @@
       } catch {
         playing = false;
         paint();
+      } finally {
+        playPending = false;
       }
     };
 
@@ -109,7 +115,8 @@
       if (lyricIdx >= 0) lyricEls[lyricIdx].classList.remove('is-active');
       lyricIdx = i;
       if (i >= 0) lyricEls[i].classList.add('is-active');
-      const text = i >= 0 ? (lyricEls[i].textContent.trim() || '♪') : '';
+      const textEl = i >= 0 ? lyricEls[i].querySelector('.lyric-text') : null;
+      const text = i >= 0 ? ((textEl ? textEl.textContent : lyricEls[i].textContent).trim() || '♪') : '';
       if (lyricNow) lyricNow.textContent = text || idleNow;
       if (sub) {
         if (playing && text) {
@@ -150,6 +157,35 @@
     bgm.addEventListener('click', () => (playing ? pause() : play()));
     audio.addEventListener('ended', () => { playing = false; paint(); });
     paint();
+
+    /* Try to start on load. Browsers may reject audible autoplay; in that
+       case the first pointer/key gesture starts the track. */
+    const autoTry = () => {
+      if (autoAttempted) return;
+      autoAttempted = true;
+      if (!playing) play();
+    };
+    if (audio.readyState >= 2) autoTry();
+    else audio.addEventListener('canplay', autoTry, { once: true });
+    setTimeout(autoTry, 800);
+    const unlockAudio = () => { if (!playing) play(); };
+    document.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
+    document.addEventListener('keydown', unlockAudio, { once: true });
+  }
+
+  /* Page transition: View Transitions when available, opacity fallback otherwise.
+     This is the same navigation animation language as the main site. */
+  if (!('startViewTransition' in document)) {
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a');
+      if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (!href || href.charAt(0) === '#' || a.target === '_blank' || /^(https?:)?\/\//.test(href)) return;
+      e.preventDefault();
+      document.documentElement.classList.add('page-leave');
+      setTimeout(() => { location.href = href; }, 500);
+    });
+    window.addEventListener('pageshow', () => document.documentElement.classList.remove('page-leave'));
   }
 
   /* Footer year */

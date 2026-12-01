@@ -608,6 +608,42 @@ figure { margin: 0; }
   transform: translateX(2px);
 }
 .lyric-line.is-gap { height: 12px; padding: 0; margin: 0; cursor: default; pointer-events: none; }
+
+/* Bilingual lyrics: English on top, Chinese translation underneath.
+   The translation is only rendered on the Chinese pages; the English page
+   keeps the original lyric so it reads as an English song. */
+.lyric-text { display: block; }
+.lyric-tr {
+  display: none;
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  letter-spacing: .02em;
+  color: var(--dim);
+}
+html[lang^="zh"] .lyric-tr { display: block; }
+@keyframes lyricIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+.lyric-line.is-active .lyric-text,
+.lyric-line.is-active .lyric-tr {
+  animation: lyricIn .5s var(--ease) both;
+}
+.lyric-line.is-active .lyric-tr { color: var(--gold-soft); }
+
+/* Page transition, matching the main site's animation language. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: pageOut .55s cubic-bezier(.4, 0, .2, 1) both; }
+::view-transition-new(root) { animation: pageIn .55s cubic-bezier(.22, .61, .36, 1) both; }
+@keyframes pageOut { to { opacity: 0; transform: scale(.994); filter: blur(2px); } }
+@keyframes pageIn { from { opacity: 0; transform: scale(1.004); filter: blur(2px); } }
+html.page-leave { opacity: 0; transition: opacity .5s var(--ease); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+  html.page-leave { transition: none; }
+  .lyric-line.is-active .lyric-text, .lyric-line.is-active .lyric-tr { animation: none; }
+}
 .lyrics-side {
   display: flex;
   flex-direction: column;
