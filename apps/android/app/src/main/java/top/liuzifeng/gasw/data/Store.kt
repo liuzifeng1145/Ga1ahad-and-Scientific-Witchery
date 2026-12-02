@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-enum class ThemeMode { SYSTEM, DARK, LIGHT }
+enum class ThemeMode { SYSTEM, DARK, LIGHT, GASW, OLED }
 
 enum class TempUnit { C, F }
 
@@ -71,7 +71,7 @@ class Store(context: Context) {
 
     var themeMode: ThemeMode
         get() = runCatching { ThemeMode.valueOf(prefs.getString(KEY_THEME, null) ?: "") }
-            .getOrDefault(ThemeMode.SYSTEM)
+            .getOrDefault(ThemeMode.GASW)
         set(value) {
             prefs.edit().putString(KEY_THEME, value.name).apply()
         }

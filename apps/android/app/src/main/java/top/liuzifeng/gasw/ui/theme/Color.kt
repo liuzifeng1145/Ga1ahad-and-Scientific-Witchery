@@ -1,4 +1,4 @@
-﻿package top.liuzifeng.gasw.ui.theme
+package top.liuzifeng.gasw.ui.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -48,6 +48,35 @@ val GaswDarkColors = GaswColors(
     text3 = Color(0xFF66756D),
     sep = Color(0x14FFFFFF),
     fill = Color(0x0FFFFFFF),
+    accentA = Color(0xFF5EEAD4),
+    accentB = Color(0xFFE7C27A),
+    ok = Color(0xFF30D158),
+    warn = Color(0xFFFFD60A),
+    crit = Color(0xFFFF453A),
+    cpu = Color(0xFF5EEAD4),
+    gpu = Color(0xFF7DD3FC),
+    mem = Color(0xFFE7C27A),
+    storage = Color(0xFF93C5FD),
+    netDown = Color(0xFFFBBF24),
+    netUp = Color(0xFFF472B6),
+    temp = Color(0xFFFB7185),
+    fan = Color(0xFF94A3B8),
+)
+
+val GaswOledColors = GaswColors(
+    dark = true,
+    // True OLED: the page background is pure black; cards stay near-black so
+    // contrast and the GASW gold/emerald accents remain readable.
+    bg = Color(0xFF000000),
+    bg2 = Color(0xFF000000),
+    card = Color(0xFF080B09),
+    card2 = Color(0xFF0D1210),
+    stroke = Color(0x18FFFFFF),
+    text = Color(0xFFF4F5F2),
+    text2 = Color(0xFF9AA8A0),
+    text3 = Color(0xFF66756D),
+    sep = Color(0x1AFFFFFF),
+    fill = Color(0x14FFFFFF),
     accentA = Color(0xFF5EEAD4),
     accentB = Color(0xFFE7C27A),
     ok = Color(0xFF30D158),

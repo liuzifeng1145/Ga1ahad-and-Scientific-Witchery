@@ -182,6 +182,8 @@
     <string name="settings_relay">中继地址</string>
     <string name="settings_relay_hint">云端连接使用的服务器</string>
     <string name="settings_appearance">外观</string>
+    <string name="theme_gasw">GASW 主题</string>
+    <string name="theme_oled">OLED 纯黑</string>
     <string name="theme_system">跟随系统</string>
     <string name="theme_dark">深色</string>
     <string name="theme_light">浅色</string>

@@ -44,10 +44,10 @@ class MainActivity : ComponentActivity() {
             val theme by vm.theme.collectAsStateWithLifecycle()
             val dark = when (theme) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.DARK -> true
                 ThemeMode.LIGHT -> false
+                ThemeMode.GASW, ThemeMode.OLED, ThemeMode.DARK -> true
             }
-            GaswTheme(dark = dark) {
+            GaswTheme(theme = theme) {
                 BarIconAppearance(dark)
                 GaswApp(vm)
             }

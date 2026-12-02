@@ -1201,10 +1201,13 @@ function setView(view) {
 /* ------------------------------------------------------------------ theme */
 function applyTheme(mode) {
   const root = document.documentElement;
+  if (mode === 'dark') mode = 'gasw'; // backward compatibility
   const resolved = mode === 'system'
-    ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
-    : mode;
+    ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'gasw')
+    : mode === 'light' ? 'light' : mode === 'oled' ? 'oled' : 'gasw';
   root.dataset.theme = resolved;
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.setAttribute('content', resolved === 'oled' ? '#000000' : resolved === 'light' ? '#f2f2f7' : '#08110D');
   localStorage.setItem('gasw-theme', mode);
   $$('#themeSeg button').forEach(b => b.classList.toggle('is-active', b.dataset.themeValue === mode));
   const icon = resolved === 'light' ? '#i-sun' : '#i-moon';
@@ -1436,7 +1439,7 @@ function toggleTheme() {
 }
 
 async function boot() {
-  applyTheme(localStorage.getItem('gasw-theme') || 'dark');
+  applyTheme(localStorage.getItem('gasw-theme') || 'gasw');
   bindEvents();
   setView('overview');
 

@@ -202,14 +202,16 @@ private fun AccountSection(
 private fun AppearanceSection(theme: ThemeMode, onTheme: (ThemeMode) -> Unit) {
     val colors = GaswTheme.colors
     val options = listOf(
-        stringResource(R.string.theme_system),
-        stringResource(R.string.theme_dark),
+        stringResource(R.string.theme_gasw),
+        stringResource(R.string.theme_oled),
         stringResource(R.string.theme_light),
+        stringResource(R.string.theme_system),
     )
     val selected = when (theme) {
-        ThemeMode.SYSTEM -> 0
-        ThemeMode.DARK -> 1
+        ThemeMode.GASW, ThemeMode.DARK -> 0
+        ThemeMode.OLED -> 1
         ThemeMode.LIGHT -> 2
+        ThemeMode.SYSTEM -> 3
     }
     GaswCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -224,9 +226,10 @@ private fun AppearanceSection(theme: ThemeMode, onTheme: (ThemeMode) -> Unit) {
             onSelect = { index ->
                 onTheme(
                     when (index) {
-                        0 -> ThemeMode.SYSTEM
-                        1 -> ThemeMode.DARK
-                        else -> ThemeMode.LIGHT
+                        0 -> ThemeMode.GASW
+                        1 -> ThemeMode.OLED
+                        2 -> ThemeMode.LIGHT
+                        else -> ThemeMode.SYSTEM
                     },
                 )
             },

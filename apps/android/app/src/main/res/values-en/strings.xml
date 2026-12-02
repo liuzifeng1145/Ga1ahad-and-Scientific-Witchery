@@ -182,6 +182,8 @@
     <string name="settings_relay">Relay URL</string>
     <string name="settings_relay_hint">Server used for cloud connections</string>
     <string name="settings_appearance">Appearance</string>
+    <string name="theme_gasw">GASW theme</string>
+    <string name="theme_oled">OLED black</string>
     <string name="theme_system">System</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>

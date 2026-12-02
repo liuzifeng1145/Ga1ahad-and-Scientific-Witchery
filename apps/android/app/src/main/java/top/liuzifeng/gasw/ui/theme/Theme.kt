@@ -112,8 +112,17 @@ private fun materialTypeBase(t: GaswType) = Typography(
 )
 
 @Composable
-fun GaswTheme(dark: Boolean, content: @Composable () -> Unit) {
-    val colors = if (dark) GaswDarkColors else GaswLightColors
+fun GaswTheme(theme: top.liuzifeng.gasw.data.ThemeMode, content: @Composable () -> Unit) {
+    val colors = when (theme) {
+        top.liuzifeng.gasw.data.ThemeMode.OLED -> GaswOledColors
+        top.liuzifeng.gasw.data.ThemeMode.LIGHT -> GaswLightColors
+        top.liuzifeng.gasw.data.ThemeMode.SYSTEM ->
+            if (androidx.compose.foundation.isSystemInDarkTheme()) GaswDarkColors else GaswLightColors
+        // GASW is the special brand theme and the default; plain DARK is kept
+        // for users who selected it before the brand mode existed.
+        top.liuzifeng.gasw.data.ThemeMode.GASW,
+        top.liuzifeng.gasw.data.ThemeMode.DARK -> GaswDarkColors
+    }
     val type = GaswDefaultType
     CompositionLocalProvider(
         LocalGaswColors provides colors,
