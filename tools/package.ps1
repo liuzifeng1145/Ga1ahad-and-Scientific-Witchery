@@ -1,5 +1,5 @@
 ﻿param(
-  [string]$Version = '0.1dev',
+  [string]$Version = '0.2dev',
   [string]$OutDir = "$PSScriptRoot\..\dist",
   [switch]$SkipAgent,
   [switch]$SkipAndroid

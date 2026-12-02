@@ -14,12 +14,12 @@
 
 GASW 是一个**桌面侧调度器**：把 Windows 主机当成智能家居里的一个「房间」，把媒体、音量、屏幕、风扇、免打扰、进程这些动作抽象成**能力**，再用**场景**与**自动化**把它们串起来。主机仍然是电脑，手机只是遥控器，中继是总线。
 
-当前版本：**0.1dev**（内部开发版；把 Excαlibur 1.2 完整复制为功能基线后重写的第一块地基）。
+当前版本：**0.2dev**（0.1 正式版已发布，当前在 0.2 能力注册表阶段继续开发）。
 
 当前阶段：**0.2 能力注册表（进行中）**。2026-12-01 起 Excαlibur 1.3 取消，GASW 成为唯一主线；能力注册表、调用 API 与控制台「能力」页已落地，详见 [docs/CAPABILITIES.md](docs/CAPABILITIES.md)。
 
 > [!IMPORTANT]
-> **版本号策略**：0.1 是重新编号后的起点；**0.5 是第一个正式版**（不是 1.0）；**1.0 是真正的大版本**，主题是手机与电脑双向互通——电脑可以查询手机的数据。0.5 之前只做内部开发，不发布稳定版。
+> **版本号策略**：**0.1 是第一个正式版（基线版）**；0.2 起继续开发能力注册表；**0.5 是功能完整版**；**1.0 是真正的大版本**，主题是手机与电脑双向互通——电脑可以查询手机的数据。
 
 > [!NOTE]
 > ### 关于名字里的 Ga1ahad
@@ -39,18 +39,18 @@ GASW 最早并不是一个从零开始的新产品，而是 **Excαlibur 的 2.0
 
 - **先复制**：把 Excαlibur 1.2 整体作为功能基线，监控、中继、配对、Android 端都不丢。
 - **再重写**：在副本上重新组织为能力 → 场景 → 自动化；共用底层与思路，但产品身份、版本号、发布节奏完全独立。
-- **开发期不公开**：不发布 alpha/beta 给公众，只有完成到可以正式发布时，才一次性发布正式版。
+- **正式版起点**：0.1 已作为第一个正式版发布；之后以 0.2dev 继续开发，0.5 做功能完整版。
 
 所以 GASW 不是 Excαlibur 的 1.x 续作，也不是「换个名字的 2.0」；它是一个从 Excαlibur 生长出来、但已经独立成形的产品。
 
-## 0.1dev 包含什么
+## 0.1 正式版包含什么
 
 - **独立身份**：新品牌、独立包标识（`top.liuzifeng.gasw`）、独立安装目录与注册表项，不再与 Excαlibur 共用数据。
 - **可构建重改版**：Windows 安装器（Inno 风格自绘安装器，C# 编译）与 Android APK 均可从本仓库源码构建。
 - **继承 1.2 的观测与连接能力**：AIDA64 / HWiNFO / 原生三源传感器、Web 控制台、局域网 PIN、中继、扫码配对、SMTC 媒体控制、风扇曲线、桌面小组件。
 - **新手引导无音乐**：安装包与引导流程不包含任何音轨。
 - **独立的视觉与文案**：深绿 / 古金 / 象牙白，新图标、新控制台标题、新关于页。
-- **开发版策略**：在线更新检查走 **Gitee Release**，发现新版本后由用户确认下载/安装；APK 使用 debug 签名，Windows 安装器未做代码签名；0.5 之前不发布稳定版。
+- **发布策略**：0.1 是第一个正式版（基线版）；0.2 起继续以 `0.2dev` 开发。在线更新检查走 **Gitee Release**，APK 使用 debug 签名，Windows 安装器未做代码签名；0.5 发布功能完整版。
 
 ## 0.2 第一块：能力注册表
 
@@ -104,14 +104,14 @@ POST /api/capabilities/invoke  按 id 调用，参数再次校验
   </tr>
 </table>
 
-> 截图来自当前 0.1dev 构建与官网；Windows 控制台为真实本机数据，手机端 App 与桌面共用同一份能力注册表。
+> 截图来自当前 0.1 构建与官网；Windows 控制台为真实本机数据，手机端 App 与桌面共用同一份能力注册表。
 
 ## 它不是什么
 
 - **不是又一个监控面板**。监控是「感知层」，保留但不作为产品定义；GASW 的组织方式是能力 → 场景 → 自动化。
 - **不做 IoT 硬件**。不接灯带、插座、传感器；被调度的对象始终是这台电脑。
 - **不是 Excαlibur 的 2.0 续作**。它原本是 2.0 的设想，但因为功能不同已经独立成产品；不共享版本号，也不继承 Excαlibur 的发布节奏。
-- **不是公开 beta**。0.1dev 只用于内部测试；正式版完成前不对外发布。
+- **不是公开 beta**。0.1 只用于内部测试；正式版完成前不对外发布。
 
 ## 快速开始
 
@@ -119,7 +119,7 @@ POST /api/capabilities/invoke  按 id 调用，参数再次校验
 
 ```powershell
 # Windows 安装器
-dist\GASW-Setup-0.1dev.exe
+dist\GASW-Setup-0.1.exe
 
 # Android
 apps\android\build-output\GASW-debug.apk
@@ -134,7 +134,7 @@ apps\android\build-output\GASW-debug.apk
 powershell -NoProfile -ExecutionPolicy Bypass -File .\apps\windows-agent\build.ps1
 
 # 安装器（会先构建 agent）
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build-installer.ps1 -Version 0.1dev
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build-installer.ps1 -Version 0.1
 
 # Android（需要 JDK 21 + Android SDK 34）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\apps\android\build.ps1 -Test
@@ -180,7 +180,7 @@ node tools/serve-site.mjs 8910
 
 ## ❤️ 支持作者（完全可选）
 
-GASW 的代码以 **MIT** 开源，当前 0.1dev 开发版不收费、没有付费墙、没有功能限制。如果它帮你省了时间，可以通过下面的方式支持作者——**这只是对作者的支持，不影响软件本身，也不解锁任何功能**。
+GASW 的代码以 **MIT** 开源，当前 0.1 开发版不收费、没有付费墙、没有功能限制。如果它帮你省了时间，可以通过下面的方式支持作者——**这只是对作者的支持，不影响软件本身，也不解锁任何功能**。
 
 <table align="center">
   <tr>

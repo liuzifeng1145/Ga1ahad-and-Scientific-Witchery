@@ -1,4 +1,4 @@
-import java.util.Properties
+﻿import java.util.Properties
 
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
@@ -30,8 +30,8 @@ android {
         applicationId = "top.liuzifeng.gasw"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1dev"
+        versionCode = 3
+        versionName = "0.2dev"
         vectorDrawables.useSupportLibrary = false
         multiDexEnabled = true
     }
@@ -106,3 +106,4 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }
+

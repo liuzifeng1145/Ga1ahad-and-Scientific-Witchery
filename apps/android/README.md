@@ -1,6 +1,6 @@
 # GASW · Android viewer
 
-The phone companion for **GASW**, a desktop orchestrator. In 0.1dev it is still a
+The phone companion for **GASW**, a desktop orchestrator. In 0.1 it is still a
 telemetry viewer, but the product direction is capability → scene → automation. It speaks
 **GASW Protocol v1** (`packages/protocol/PROTOCOL.md`) to a Windows agent — either
 directly over the LAN with the agent's 4-digit PIN, or through the relay with a
@@ -9,7 +9,7 @@ language (`packages/design/DESIGN.md`).
 
 * package / applicationId: `top.liuzifeng.gasw`
 * label: `GASW`
-* version: `0.1dev` (versionCode 1)
+* version: `0.1` (versionCode 1)
 * minSdk 26 · target/compileSdk 34 · single activity · 100 % Compose · no navigation library
 
 ---
@@ -244,7 +244,7 @@ returns first), matching the "background beyond 30 s" rule.
 6. **Sensor history** is in-memory only (last 300 samples/sensor, ~5 min of ticks), which
    is what the sensor sheet charts and the "min/avg/max" row use; longer ranges come from
    `request{what:"history"}`.
-7. The 0.1dev deliverable is the debug-signed APK above. A release keystore is
+7. The 0.1 deliverable is the debug-signed APK above. A release keystore is
    intentionally not provisioned yet; see `docs/DECISIONS.md` ADR-004.
 
 ---

@@ -1,5 +1,5 @@
 ﻿param(
-  [string]$Version = '0.1dev',
+  [string]$Version = '0.2dev',
   [switch]$SkipAgent
 )
 
@@ -74,7 +74,7 @@ if ($apk) {
   Copy-Item $apk (Join-Path $stage 'android\GASW-android.apk') -Force
 }
 
-# 0.1dev 起新手引导不含音乐：payload 中不得出现任何 onboarding 音轨。
+# 0.1 起新手引导不含音乐：payload 中不得出现任何 onboarding 音轨。
 $audio = Get-ChildItem $stage -Recurse -File -Filter 'onboarding.*' -ErrorAction SilentlyContinue
 if ($audio) { throw "payload must not contain onboarding audio: $($audio.FullName -join ', ')" }
 

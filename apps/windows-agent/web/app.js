@@ -1523,7 +1523,7 @@ async function initOnboarding() {
     if (pair && pair.pin) $('#onboardPin').textContent = String(pair.pin).split('').join(' ');
   } catch { }
 
-  // 新手引导不播放音乐：0.1dev 起移除引导音轨与相关开关。
+  // 新手引导不播放音乐：0.1 起移除引导音轨与相关开关。
 
   const goto = (step) => {
     state.onboardStep = Math.max(1, Math.min(ONBOARD_STEPS, step));
@@ -1643,7 +1643,7 @@ async function checkForUpdates() {
       hint.textContent = `发现 ${data.latest} · Gitee 源`;
       if (install) install.style.display = 'inline-flex';
     } else {
-      hint.textContent = `${data.current || '0.1dev'} · 已是最新（Gitee 源）`;
+      hint.textContent = `${data.current || '0.1'} · 已是最新（Gitee 源）`;
     }
   } catch (e) {
     hint.textContent = `检查失败：${e.message || '网络错误'}`;

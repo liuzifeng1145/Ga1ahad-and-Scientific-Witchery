@@ -38,7 +38,7 @@ Conventional commits, Chinese or English body is fine:
 ```
 feat(agent): add capability registry endpoint
 fix(site): keep lyrics panel from covering the BGM pill
-docs: record the 0.1dev signing decision
+docs: record the 0.1 signing decision
 chore(android): rename Exc* design tokens to Gasw*
 ```
 
