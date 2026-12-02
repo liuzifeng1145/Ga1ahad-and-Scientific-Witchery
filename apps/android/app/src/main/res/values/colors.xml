@@ -1,9 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="gasw_bg">#FF08110D</color>
+    <color name="gasw_bg">#FF0B1512</color>
     <color name="gasw_bg_2">#FF0D1713</color>
     <color name="gasw_card">#FF141D18</color>
     <color name="gasw_accent_a">#FF5EEAD4</color>
     <color name="gasw_accent_b">#FFE7C27A</color>
-    <color name="ic_launcher_background">#FF08110D</color>
+    <color name="ic_launcher_background">#FF0B1512</color>
 </resources>
+
