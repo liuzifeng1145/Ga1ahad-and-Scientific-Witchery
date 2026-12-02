@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using GASW.Core;
 using GASW.Sensors;
@@ -27,11 +28,15 @@ namespace GASW.Capabilities
         readonly List<Dictionary<string, object>> _defs = new List<Dictionary<string, object>>();
         readonly List<Invocation> _log = new List<Invocation>();
         readonly object _logLock = new object();
+        readonly string _auditPath;
+        const int AuditPersistLimit = 200;
 
         public CapabilityRegistry(SensorHub hub)
         {
             _hub = hub;
+            _auditPath = Path.Combine(Config.DataDir, "capability-audit.json");
             Build();
+            LoadAudit();
         }
 
         static Dictionary<string, object> Param(string name, string type, bool required, string desc,
@@ -127,9 +132,16 @@ namespace GASW.Capabilities
 
         public List<object> Audit()
         {
+            return Audit(20);
+        }
+
+        public List<object> Audit(int limit)
+        {
+            if (limit < 1) limit = 1;
+            if (limit > AuditPersistLimit) limit = AuditPersistLimit;
             lock (_logLock)
             {
-                return _log.Take(20).Select(x => (object)Json.O(
+                return _log.Take(limit).Select(x => (object)Json.O(
                     "at", Math.Round(x.At, 3),
                     "id", x.Id,
                     "ok", x.Ok,
@@ -138,13 +150,18 @@ namespace GASW.Capabilities
             }
         }
 
+        public int AuditTotal()
+        {
+            lock (_logLock) return _log.Count;
+        }
+
         public Dictionary<string, object> Invoke(string id, Dictionary<string, object> p)
         {
-            if (string.IsNullOrWhiteSpace(id)) return Fail("missing_id", "缺少能力 id");
+            if (string.IsNullOrWhiteSpace(id)) return FailAudited("", "missing_id", "缺少能力 id", p);
             var def = _defs.FirstOrDefault(d => Convert.ToString(d["id"]) == id);
-            if (def == null) return Fail("unknown_capability", "未知能力：" + id);
+            if (def == null) return FailAudited(id, "unknown_capability", "未知能力：" + id, p);
             if (Convert.ToString(def["state"]) != "ready")
-                return Fail("not_available", "该能力仍在路线图中，当前版本不可调用");
+                return FailAudited(id, "not_available", "该能力仍在路线图中，当前版本不可调用", p);
 
             bool ok;
             string error = null;
@@ -207,9 +224,24 @@ namespace GASW.Capabilities
                     break;
                 }
                 default:
-                    return Fail("not_implemented", "能力未实现");
+                    return FailAudited(id, "not_implemented", "能力未实现", p);
             }
 
+            Record(id, ok, error, p);
+
+            return ok
+                ? Json.O("ok", true, "id", id, "result", result)
+                : Json.O("ok", false, "id", id, "error", error ?? "调用失败");
+        }
+
+        Dictionary<string, object> FailAudited(string id, string code, string message, Dictionary<string, object> p)
+        {
+            Record(id, false, message, p);
+            return Fail(code, message);
+        }
+
+        void Record(string id, bool ok, string error, Dictionary<string, object> p)
+        {
             lock (_logLock)
             {
                 _log.Insert(0, new Invocation
@@ -220,12 +252,59 @@ namespace GASW.Capabilities
                     Error = error,
                     Params = p ?? new Dictionary<string, object>()
                 });
-                if (_log.Count > 50) _log.RemoveRange(50, _log.Count - 50);
+                if (_log.Count > AuditPersistLimit) _log.RemoveRange(AuditPersistLimit, _log.Count - AuditPersistLimit);
+                SaveAuditLocked();
             }
+        }
 
-            return ok
-                ? Json.O("ok", true, "id", id, "result", result)
-                : Json.O("ok", false, "id", id, "error", error ?? "调用失败");
+        void LoadAudit()
+        {
+            try
+            {
+                if (!File.Exists(_auditPath)) return;
+                var root = Json.ParseObject(File.ReadAllText(_auditPath));
+                var entries = root != null && root.ContainsKey("entries") ? root["entries"] as List<object> : null;
+                if (entries == null) return;
+                foreach (var item in entries)
+                {
+                    var d = item as Dictionary<string, object>;
+                    if (d == null) continue;
+                    double at = Json.Num(d, "at", 0);
+                    if (at <= 0) continue;
+                    _log.Add(new Invocation
+                    {
+                        At = at,
+                        Id = Json.Str(d, "id", ""),
+                        Ok = Json.Bool(d, "ok", false),
+                        Error = Json.Str(d, "error", null),
+                        Params = d.ContainsKey("params") ? d["params"] as Dictionary<string, object> : null
+                    });
+                }
+                if (_log.Count > AuditPersistLimit) _log.RemoveRange(AuditPersistLimit, _log.Count - AuditPersistLimit);
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("capability audit load failed: " + ex.Message);
+            }
+        }
+
+        void SaveAuditLocked()
+        {
+            try
+            {
+                var entries = _log.Select(x => (object)Json.O(
+                    "at", Math.Round(x.At, 3),
+                    "id", x.Id,
+                    "ok", x.Ok,
+                    "error", x.Error,
+                    "params", x.Params ?? new Dictionary<string, object>())).ToList();
+                Directory.CreateDirectory(Path.GetDirectoryName(_auditPath));
+                File.WriteAllText(_auditPath, Json.Write(Json.O("version", 1, "entries", entries)));
+            }
+            catch (Exception ex)
+            {
+                Log.Debug("capability audit save failed: " + ex.Message);
+            }
         }
 
         static Dictionary<string, object> Fail(string code, string message)

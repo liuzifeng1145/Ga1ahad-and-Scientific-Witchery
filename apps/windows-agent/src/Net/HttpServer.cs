@@ -701,6 +701,15 @@ namespace GASW.Net
                 return;
             }
 
+            if (path == "/api/capabilities/audit" && req.Method == "GET")
+            {
+                WriteJson(stream, 200, Json.O(
+                    "ok", true,
+                    "audit", _capabilities.Audit(50),
+                    "total", _capabilities.AuditTotal()));
+                return;
+            }
+
             if (path == "/api/capabilities" && req.Method == "GET")
             {
                 WriteJson(stream, 200, Json.O(

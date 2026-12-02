@@ -7,6 +7,27 @@
 能力（Capability）是 GASW 里**可被场景 / 自动化 / 手机端调用的最小动作**。
 每个能力都有固定 id、参数 schema、状态和风险级别；调用统一进审计。
 
+## 审计持久化（0.2）
+
+每次调用（包括参数校验失败、未知能力）都会写入：
+
+```text
+%LOCALAPPDATA%\GASW\capability-audit.json
+```
+
+- 内存与磁盘各保留最近 **200** 条
+- 发现接口默认返回最近 **20** 条
+- `GET /api/capabilities/audit` 返回最近 **50** 条与总数
+- 重启后审计记录继续保留，供场景 / 自动化追溯
+
+```http
+GET /api/capabilities/audit
+```
+
+```json
+{ "ok": true, "total": 42, "audit": [ { "at": 1764600000.123, "id": "fan.manual", "ok": true } ] }
+```
+
 ## 当前能力
 
 | id | 状态 | 目标 | 说明 |
