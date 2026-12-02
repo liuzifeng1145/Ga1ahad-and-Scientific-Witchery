@@ -79,7 +79,7 @@ POST /api/capabilities/invoke  按 id 调用，参数再次校验
 
 外观新增两种主题：**GASW 品牌色（默认）** 与 **OLED 纯黑**，Windows 控制台与 Android 接收端同步支持。
 
-品牌标识统一使用 `site/assets/img/mark.svg`（GASW 六边形 α 标记），官网、安装器 / 托盘、Android 自适应图标与 Gitee 宣传图共用；官网字体统一为鸿蒙黑体（HarmonyOS Sans SC）。
+品牌标识统一使用 `site/assets/img/mark.svg`（GASW 六边形 α 标记），官网、安装器 / 托盘、Android 自适应图标与 Gitee 宣传图共用；LOGO 中的 G 使用鸿蒙黑体轮廓，官网原有排版字体保持不变。
 
 ## 🖼 界面
 

@@ -1,16 +1,3 @@
-@font-face {
-  font-family: "HarmonyOS Sans SC";
-  src: url("../fonts/HarmonySansSC-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "HarmonyOS Sans SC";
-  src: url("../fonts/HarmonySansSC-Bold.ttf") format("truetype");
-  font-weight: 600 800;
-  font-display: swap;
-}
-
 /* ==========================================================================
    GASW · Ga1ahad and Scientific Witchery — official site
    Palette: ink / parchment / antique gold / muted violet, with the record
@@ -36,7 +23,7 @@
   --radius-l: 28px;
   --max: 1180px;
   --sans: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
-  --serif: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --serif: Georgia, "Times New Roman", "Songti SC", "Noto Serif SC", serif;
   --mono: "SF Mono", ui-monospace, "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
   --ease: cubic-bezier(.22, .61, .36, 1);
   color-scheme: dark;
