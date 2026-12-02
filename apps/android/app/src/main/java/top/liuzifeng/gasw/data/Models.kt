@@ -204,6 +204,8 @@ data class NetworkMetrics(
     val ifaceName: String? = null,
     val ifaceType: String? = null,
     val ifaceIp: String? = null,
+    val ifaceReason: String? = null,
+    val ifaceHotplug: Boolean = false,
     val ifaces: List<IfaceMetrics> = emptyList(),
 )
 

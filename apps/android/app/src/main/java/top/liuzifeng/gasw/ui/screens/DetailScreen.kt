@@ -571,7 +571,11 @@ private fun NetworkCard(live: Live) {
         if (!live.netIfaceName.isNullOrBlank()) {
             Spacer(Modifier.height(4.dp))
             Text(
-                text = stringResource(R.string.net_auto_interface, live.netIfaceName),
+                text = if (live.netIfaceHotplug) {
+                    stringResource(R.string.net_hotplug_interface, live.netIfaceName)
+                } else {
+                    stringResource(R.string.net_auto_interface, live.netIfaceName)
+                },
                 style = GaswTheme.type.caption,
                 color = colors.text3,
                 maxLines = 1,

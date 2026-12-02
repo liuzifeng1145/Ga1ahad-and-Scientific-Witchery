@@ -17,6 +17,7 @@ GASW（Ga1ahad and Scientific Witchery，加拉哈德1号与科学性巫术）�
 - HTTP：`GET /api/capabilities`、`POST /api/capabilities/invoke`
 - CLI：`GASW.Agent.exe --capabilities`
 - Android 详情页新增「能力」tab：通过 WebSocket `capabilities` / `invoke` 帧读取同一份注册表，不在手机里硬编码列表
+- 网络吞吐硬件检测：枚举网口 MAC / 速率 / 虚拟标记；新网口插入并联网后自动成为优先网口
 
 ### 继承自 Excαlibur 1.2
 
@@ -34,8 +35,8 @@ GASW（Ga1ahad and Scientific Witchery，加拉哈德1号与科学性巫术）�
 
 | 文件 | 大小 | SHA-256 |
 | --- | --- | --- |
-| `GASW-Setup-0.1dev.exe` | 82.9 MB | `891D07C1D23974F957987F161FD82DB0F4A85B78FA109386B05DA6A6745A102F` |
-| `GASW-android-0.1dev.apk` | 29.6 MB | `AAB41FF3FEE8C4FA180B82A6B45D134354AC60FFABEFC4053699F9F4F2B5793F` |
+| `GASW-Setup-0.1dev.exe` | 82.9 MB | `D950059D0FDAD4E01628A5E28B156F262D52A85030D08B5FBD8A936063864F2D` |
+| `GASW-android-0.1dev.apk` | 29.6 MB | `ECC81779F99DD6BDCFB9606D70402DD369986C86593A80C559C6667C00779E0F` |
 
 安装前请先核对 SHA-256。
 

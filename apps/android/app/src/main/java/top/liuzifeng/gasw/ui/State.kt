@@ -116,6 +116,7 @@ data class Live(
     val netIfaceName: String? = null,
     val netIfaceType: String? = null,
     val netIfaceIp: String? = null,
+    val netIfaceHotplug: Boolean = false,
     val batteryPercent: Float? = null,
     val plugged: Boolean? = null,
     val watts: Float? = null,

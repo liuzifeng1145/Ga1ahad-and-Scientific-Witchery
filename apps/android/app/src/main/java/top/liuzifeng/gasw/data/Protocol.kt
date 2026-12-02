@@ -247,6 +247,8 @@ object Protocol {
         ifaceName = o.str("ifaceName"),
         ifaceType = o.str("ifaceType"),
         ifaceIp = o.str("ifaceIp"),
+        ifaceReason = o.str("ifaceReason"),
+        ifaceHotplug = o.bool("ifaceHotplug") ?: false,
         ifaces = o.array("ifaces")?.objects()?.mapNotNull { i ->
             IfaceMetrics(
                 name = i.str("name") ?: return@mapNotNull null,

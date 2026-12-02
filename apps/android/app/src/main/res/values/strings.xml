@@ -123,6 +123,7 @@
     <string name="net_total">累计 ↓%1$s ↑%2$s</string>
     <string name="net_interface">%1$s · %2$s</string>
     <string name="net_auto_interface">自动 · %1$s</string>
+    <string name="net_hotplug_interface">新接入优先 · %1$s</string>
     <string name="fans_title">风扇</string>
     <string name="fans_empty">没有风扇传感器</string>
     <string name="sources_title">数据源</string>
@@ -239,4 +240,5 @@
     <string name="disk_used">已用</string>
     <string name="widget_desc">主屏查看 CPU / GPU / 内存</string>
 </resources>
+
 

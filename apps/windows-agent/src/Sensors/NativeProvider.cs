@@ -58,7 +58,10 @@ namespace GASW.Sensors
         readonly Dictionary<string, long> _netTxPrev = new Dictionary<string, long>();
         DateTime _netPrevAt = DateTime.UtcNow;
         double _netDown, _netUp;
-        string _netIfaceName = "", _netIfaceType = "", _netIfaceIp = "";
+        string _netIfaceName = "", _netIfaceType = "", _netIfaceIp = "", _netIfaceReason = "";
+        bool _networkPrimed;
+        string _preferredNetId = "";
+        readonly HashSet<string> _networkUpIds = new HashSet<string>(StringComparer.Ordinal);
         readonly List<Dictionary<string, object>> _ifaces = new List<Dictionary<string, object>>();
 
         // battery / fans / processes
@@ -94,6 +97,8 @@ namespace GASW.Sensors
         public string NetIfaceName { get { return _netIfaceName; } }
         public string NetIfaceType { get { return _netIfaceType; } }
         public string NetIfaceIp { get { return _netIfaceIp; } }
+        public string NetIfaceReason { get { return _netIfaceReason; } }
+        public bool NetIfaceHotplug { get { return _netIfaceReason == "hotplug"; } }
         public double BatteryPercent { get { return _batteryPercent; } }
         public bool Plugged { get { return _plugged; } }
         public double BatteryWatts { get { return _batteryWatts; } }
@@ -103,9 +108,17 @@ namespace GASW.Sensors
         public List<Dictionary<string, object>> Fans { get { lock (_gate) return new List<Dictionary<string, object>>(_fans); } }
         public List<Dictionary<string, object>> Processes { get { lock (_gate) return new List<Dictionary<string, object>>(_processes); } }
 
-        public sealed class GpuSnapshot
+        sealed class NetPick
         {
-            public string Name = "";
+            public string Id, Name, Type, Ip, Description, Mac;
+            public bool Gateway, Virtual;
+            public long Speed;
+            public double Down, Up;
+            public Dictionary<string, object> Entry;
+        }
+
+        public sealed class GpuSnapshot
+        {            public string Name = "";
             public double Load = double.NaN;
             public double Temp = double.NaN;
             public double Hotspot = double.NaN;
@@ -484,10 +497,7 @@ namespace GASW.Sensors
 
         void RefreshNetwork()
         {
-            var ifaces = new List<Dictionary<string, object>>();
-            double bestRate = -1;
-            string bestName = "", bestType = "", bestIp = "";
-            double bestDown = 0, bestUp = 0;
+            var picks = new List<NetPick>();
             try
             {
                 foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
@@ -507,7 +517,7 @@ namespace GASW.Sensors
                     _netRxPrev[ni.Id] = curRx;
                     _netTxPrev[ni.Id] = curTx;
 
-                    string ip = "";
+                    string ip = "", mac = "";
                     bool hasGateway = false;
                     try
                     {
@@ -527,54 +537,122 @@ namespace GASW.Sensors
                                 break;
                             }
                         }
+                        mac = ni.GetPhysicalAddress() != null ? ni.GetPhysicalAddress().ToString() : "";
                     }
                     catch { }
 
+                    string description = ni.Description ?? "";
+                    string probe = description.ToLowerInvariant();
+                    bool virtualAdapter = ni.NetworkInterfaceType == NetworkInterfaceType.Tunnel
+                        || probe.Contains("virtual") || probe.Contains("hyper-v") || probe.Contains("vmware")
+                        || probe.Contains("vpn") || probe.Contains("tap-") || probe.Contains("tap ");
+
                     var entry = Json.O(
                         "name", ni.Name,
+                        "description", description,
                         "type", ni.NetworkInterfaceType.ToString(),
                         "ip", ip,
+                        "mac", mac,
+                        "virtual", virtualAdapter,
                         "linkMbps", ni.Speed > 0 ? (double)(ni.Speed / 1_000_000) : 0,
                         "downBps", Math.Round(down, 0),
                         "upBps", Math.Round(up, 0),
                         "active", false,
+                        "hotplug", false,
                         "gateway", hasGateway,
                         "totalDown", curRx,
                         "totalUp", curTx);
-                    ifaces.Add(entry);
 
-                    // Auto-pick the interface that is actually carrying traffic.
-                    // Idle multi-NIC machines fall back to the default-gateway
-                    // interface, then to the fastest link.
-                    double score = down + up;
-                    if (score > bestRate + 0.5
-                        || (score <= 0.5 && bestRate <= 0.5 && hasGateway)
-                        || (score <= 0.5 && bestRate <= 0.5 && !hasGateway && ni.Speed > 0))
+                    picks.Add(new NetPick
                     {
-                        bestRate = score;
-                        bestName = ni.Name;
-                        bestType = ni.NetworkInterfaceType.ToString();
-                        bestIp = ip;
-                        bestDown = down;
-                        bestUp = up;
-                    }
+                        Id = ni.Id,
+                        Name = ni.Name,
+                        Type = ni.NetworkInterfaceType.ToString(),
+                        Ip = ip,
+                        Description = description,
+                        Mac = mac,
+                        Gateway = hasGateway,
+                        Virtual = virtualAdapter,
+                        Speed = ni.Speed,
+                        Down = down,
+                        Up = up,
+                        Entry = entry,
+                    });
                 }
             }
             catch { }
 
-            foreach (var entry in ifaces)
+            // Hardware detection: if a physical adapter is inserted and gets an
+            // IPv4 connection, promote it over the interface selected at startup.
+            if (_networkPrimed)
             {
-                if (string.Equals(Convert.ToString(entry["name"]), bestName, StringComparison.Ordinal))
-                    entry["active"] = true;
+                foreach (var p in picks)
+                {
+                    if (p.Virtual || string.IsNullOrEmpty(p.Ip)) continue;
+                    if (_networkUpIds.Contains(p.Id)) continue;
+                    _preferredNetId = p.Id;
+                    break;
+                }
+            }
+            _networkUpIds.Clear();
+            foreach (var p in picks)
+            {
+                // Treat “connected” as having an IPv4 address. An adapter can be
+                // Up for a moment before DHCP/APIPA finishes; it should promote
+                // only once the network is actually connected.
+                if (!string.IsNullOrEmpty(p.Ip)) _networkUpIds.Add(p.Id);
+            }
+            _networkPrimed = true;
+
+            NetPick chosen = null;
+            string reason = "";
+            if (!string.IsNullOrEmpty(_preferredNetId))
+            {
+                foreach (var p in picks)
+                {
+                    if (p.Id == _preferredNetId) { chosen = p; reason = "hotplug"; break; }
+                }
+                if (chosen == null) _preferredNetId = "";
+            }
+
+            if (chosen == null)
+            {
+                double bestScore = -1;
+                long bestSpeed = 0;
+                bool bestGateway = false;
+                foreach (var p in picks)
+                {
+                    double score = p.Down + p.Up;
+                    bool better = score > bestScore + 0.5;
+                    if (!better && score <= 0.5 && bestScore <= 0.5)
+                    {
+                        if (p.Gateway && !bestGateway) better = true;
+                        else if (p.Gateway == bestGateway && p.Speed > bestSpeed) better = true;
+                    }
+                    if (!better) continue;
+                    chosen = p;
+                    bestScore = score;
+                    bestSpeed = p.Speed;
+                    bestGateway = p.Gateway;
+                    reason = score > 0.5 ? "traffic" : p.Gateway ? "gateway" : "link";
+                }
+            }
+
+            foreach (var p in picks)
+            {
+                bool active = chosen != null && p.Id == chosen.Id;
+                p.Entry["active"] = active;
+                p.Entry["hotplug"] = active && reason == "hotplug";
             }
 
             _netPrevAt = DateTime.UtcNow;
-            _netDown = bestDown;
-            _netUp = bestUp;
-            _netIfaceName = bestName;
-            _netIfaceType = bestType;
-            _netIfaceIp = bestIp;
-            lock (_gate) { _ifaces.Clear(); _ifaces.AddRange(ifaces); }
+            _netDown = chosen != null ? chosen.Down : 0;
+            _netUp = chosen != null ? chosen.Up : 0;
+            _netIfaceName = chosen != null ? chosen.Name : "";
+            _netIfaceType = chosen != null ? chosen.Type : "";
+            _netIfaceIp = chosen != null ? chosen.Ip : "";
+            _netIfaceReason = reason;
+            lock (_gate) { _ifaces.Clear(); _ifaces.AddRange(picks.ConvertAll(p => p.Entry)); }
         }
 
         void RefreshBattery()

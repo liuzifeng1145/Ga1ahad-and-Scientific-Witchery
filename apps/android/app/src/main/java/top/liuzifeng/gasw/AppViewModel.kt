@@ -847,6 +847,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             netIfaceName = network?.ifaceName,
             netIfaceType = network?.ifaceType,
             netIfaceIp = network?.ifaceIp,
+            netIfaceHotplug = network?.ifaceHotplug ?: false,
             batteryPercent = power?.batteryPercent,
             plugged = power?.plugged,
             watts = power?.watts,

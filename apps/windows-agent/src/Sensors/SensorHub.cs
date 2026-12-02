@@ -714,6 +714,8 @@ namespace GASW.Sensors
                              "ifaceName", _native.NetIfaceName,
                              "ifaceType", _native.NetIfaceType,
                              "ifaceIp", _native.NetIfaceIp,
+                             "ifaceReason", _native.NetIfaceReason,
+                             "ifaceHotplug", _native.NetIfaceHotplug,
                              "ifaces", _native.Interfaces.Cast<object>().ToList());
             double totalDown = Val(values, "net.total.down");
             double totalUp = Val(values, "net.total.up");
