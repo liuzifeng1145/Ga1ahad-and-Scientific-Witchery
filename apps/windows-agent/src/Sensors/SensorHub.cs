@@ -702,6 +702,7 @@ namespace GASW.Sensors
                 }
             }
             metrics["storage"] = storage;
+            metrics["storageEvents"] = _native.StorageEvents.Cast<object>().ToList();
 
             // Network throughput must be per-interface: on multi-NIC machines the
             // aggregate picks up the wrong adapter (or an idle one). NativeProvider

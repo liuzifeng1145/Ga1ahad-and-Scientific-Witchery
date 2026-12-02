@@ -49,6 +49,10 @@ namespace GASW.Sensors
 
         // disk
         readonly List<Dictionary<string, object>> _disks = new List<Dictionary<string, object>>();
+        readonly List<Dictionary<string, object>> _storageEvents = new List<Dictionary<string, object>>();
+        readonly Dictionary<string, string> _diskLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        readonly HashSet<string> _diskIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        bool _diskPrimed;
         readonly Dictionary<string, long> _diskReadPrev = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         readonly Dictionary<string, long> _diskWritePrev = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         DateTime _diskPrevAt = DateTime.UtcNow;
@@ -104,6 +108,7 @@ namespace GASW.Sensors
         public double BatteryWatts { get { return _batteryWatts; } }
 
         public List<Dictionary<string, object>> Disks { get { lock (_gate) return new List<Dictionary<string, object>>(_disks); } }
+        public List<Dictionary<string, object>> StorageEvents { get { lock (_gate) return new List<Dictionary<string, object>>(_storageEvents); } }
         public List<Dictionary<string, object>> Interfaces { get { lock (_gate) return new List<Dictionary<string, object>>(_ifaces); } }
         public List<Dictionary<string, object>> Fans { get { lock (_gate) return new List<Dictionary<string, object>>(_fans); } }
         public List<Dictionary<string, object>> Processes { get { lock (_gate) return new List<Dictionary<string, object>>(_processes); } }
@@ -443,24 +448,35 @@ namespace GASW.Sensors
         void RefreshDisks()
         {
             var list = new List<Dictionary<string, object>>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             try
             {
                 double now = Util.Now();
                 foreach (var drive in DriveInfo.GetDrives())
                 {
-                    if (drive.DriveType != DriveType.Fixed) continue;
+                    if (drive.DriveType != DriveType.Fixed && drive.DriveType != DriveType.Removable) continue;
                     try
                     {
                         if (!drive.IsReady) continue;
                         long total = drive.TotalSize;
                         long used = total - drive.TotalFreeSpace;
                         string name = drive.Name.TrimEnd('\\');
+                        bool removable = drive.DriveType == DriveType.Removable;
+                        string label = string.IsNullOrWhiteSpace(drive.VolumeLabel)
+                            ? (removable ? "可移动磁盘" : name)
+                            : drive.VolumeLabel;
                         list.Add(Json.O(
                             "id", name,
-                            "label", string.IsNullOrWhiteSpace(drive.VolumeLabel) ? name : drive.VolumeLabel,
+                            "label", label,
                             "used", used,
+                            "free", drive.TotalFreeSpace,
                             "total", total,
-                            "fs", drive.DriveFormat));
+                            "fs", drive.DriveFormat,
+                            "type", drive.DriveType.ToString(),
+                            "removable", removable));
+                        seen.Add(name);
+                        labels[name] = label;
                     }
                     catch { }
                 }
@@ -486,13 +502,55 @@ namespace GASW.Sensors
                     {
                         d["readBps"] = double.IsNaN(vals.Item1) ? 0 : vals.Item1;
                         d["writeBps"] = double.IsNaN(vals.Item2) ? 0 : vals.Item2;
-                                d["busy"] = double.IsNaN(vals.Item3) ? 0 : Math.Round(Math.Min(100, vals.Item3), 0);
+                        d["busy"] = double.IsNaN(vals.Item3) ? 0 : Math.Round(Math.Min(100, vals.Item3), 0);
                     }
                 }
             }
             catch { }
 
-            lock (_gate) { _disks.Clear(); _disks.AddRange(list); }
+            lock (_gate)
+            {
+                // Storage hotplug: first poll primes the set; later polls emit
+                // added/removed events for fixed or removable volumes.
+                if (_diskPrimed)
+                {
+                    double now = Util.Now();
+                    foreach (var id in seen)
+                    {
+                        if (_diskIds.Contains(id)) continue;
+                        bool removable = false;
+                        foreach (var d in list)
+                        {
+                            if (string.Equals(Convert.ToString(d["id"]), id, StringComparison.OrdinalIgnoreCase))
+                            {
+                                removable = Convert.ToBoolean(d["removable"]);
+                                break;
+                            }
+                        }
+                        _storageEvents.Insert(0, Json.O(
+                            "at", now, "action", "added", "id", id,
+                            "label", labels.ContainsKey(id) ? labels[id] : id,
+                            "type", "volume", "removable", removable));
+                    }
+                    foreach (var id in _diskIds)
+                    {
+                        if (seen.Contains(id)) continue;
+                        string oldLabel;
+                        _diskLabels.TryGetValue(id, out oldLabel);
+                        _storageEvents.Insert(0, Json.O(
+                            "at", now, "action", "removed", "id", id,
+                            "label", oldLabel ?? id, "type", "volume"));
+                    }
+                    if (_storageEvents.Count > 20) _storageEvents.RemoveRange(20, _storageEvents.Count - 20);
+                }
+                _diskPrimed = true;
+                _diskIds.Clear();
+                foreach (var id in seen) _diskIds.Add(id);
+                _diskLabels.Clear();
+                foreach (var kv in labels) _diskLabels[kv.Key] = kv.Value;
+                _disks.Clear();
+                _disks.AddRange(list);
+            }
         }
 
         void RefreshNetwork()

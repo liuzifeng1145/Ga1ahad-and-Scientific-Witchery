@@ -2,6 +2,7 @@ package top.liuzifeng.gasw.ui.screens
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import top.liuzifeng.gasw.data.StorageEvent
 import top.liuzifeng.gasw.data.StorageMetrics
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -25,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Slider
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.TextButton
@@ -350,6 +352,13 @@ private fun LazyListScope.overviewItems(
     item(key = "disk-space") {
         Box(Modifier.padding(horizontal = 16.dp).padding(top = 20.dp)) {
             StorageSpaceCard(live.disks)
+        }
+    }
+    item(key = "storage-hotplug") {
+        if (live.storageEvents.isNotEmpty()) {
+            Box(Modifier.padding(horizontal = 16.dp).padding(top = 20.dp)) {
+                StorageHotplugCard(live.storageEvents)
+            }
         }
     }
     item(key = "fans") {
@@ -1326,6 +1335,38 @@ private fun StorageSpaceCard(disks: List<StorageMetrics>) {
 
 private fun fmtSpeed(v: Long?): String =
     if (v == null || v <= 0L) "0 B/s" else Units.formatBytes(v) + "/s"
+
+@Composable
+private fun StorageHotplugCard(events: List<StorageEvent>) {
+    val colors = GaswTheme.colors
+    GaswCard {
+        CardHeader("设备热插拔", GaswIcons.Storage, colors.warn)
+        Spacer(Modifier.height(10.dp))
+        events.take(3).forEachIndexed { index, e ->
+            if (index > 0) {
+                Spacer(Modifier.height(8.dp))
+                HorizontalDivider(color = colors.stroke.copy(alpha = 0.5f))
+                Spacer(Modifier.height(8.dp))
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (e.action == "added") "已接入" else "已移除",
+                    style = GaswTheme.type.caption,
+                    color = if (e.action == "added") colors.ok else colors.warn,
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    e.label,
+                    style = GaswTheme.type.body,
+                    color = colors.text,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(e.id, style = GaswTheme.type.caption, color = colors.text3)
+            }
+        }
+    }
+}
 
 @Composable
 internal fun MediaCard(media: top.liuzifeng.gasw.data.MediaMetrics, onCommand: (String) -> Unit) {

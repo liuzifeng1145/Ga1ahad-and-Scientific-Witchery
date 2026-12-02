@@ -179,11 +179,24 @@ data class StorageMetrics(
     val id: String,
     val label: String = "",
     val used: Long? = null,
+    val free: Long? = null,
     val total: Long? = null,
+    val fs: String? = null,
+    val type: String? = null,
+    val removable: Boolean = false,
     val temp: Float? = null,
     val readBps: Long? = null,
     val writeBps: Long? = null,
     val busy: Float? = null,
+)
+
+data class StorageEvent(
+    val at: Double = 0.0,
+    val action: String = "",
+    val id: String = "",
+    val label: String = "",
+    val type: String = "volume",
+    val removable: Boolean = false,
 )
 
 data class IfaceMetrics(
@@ -230,6 +243,7 @@ data class Metrics(
     val gpu: GpuMetrics? = null,
     val memory: MemoryMetrics? = null,
     val storage: List<StorageMetrics> = emptyList(),
+    val storageEvents: List<StorageEvent> = emptyList(),
     val network: NetworkMetrics? = null,
     val power: PowerMetrics? = null,
     val media: MediaMetrics? = null,

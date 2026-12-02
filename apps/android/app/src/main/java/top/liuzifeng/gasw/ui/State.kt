@@ -1,6 +1,7 @@
 package top.liuzifeng.gasw.ui
 
 import top.liuzifeng.gasw.data.MediaMetrics
+import top.liuzifeng.gasw.data.StorageEvent
 import top.liuzifeng.gasw.data.StorageMetrics
 
 import androidx.compose.runtime.Immutable
@@ -108,6 +109,7 @@ data class Live(
     val storageTotal: Long? = null,
     val storageTemp: Float? = null,
     val disks: List<StorageMetrics> = emptyList(),
+    val storageEvents: List<StorageEvent> = emptyList(),
     val media: MediaMetrics? = null,
     val downBps: Long? = null,
     val upBps: Long? = null,

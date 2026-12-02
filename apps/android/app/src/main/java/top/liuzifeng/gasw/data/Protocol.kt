@@ -162,6 +162,7 @@ object Protocol {
                 memory = metrics?.obj("memory")?.let(::memory),
             media = metrics?.obj("media")?.let(::media),
                 storage = metrics?.array("storage")?.objects()?.mapNotNull(::storage).orEmpty(),
+                storageEvents = metrics?.array("storageEvents")?.objects()?.mapNotNull(::storageEvent).orEmpty(),
                 network = metrics?.obj("network")?.let(::network),
                 power = metrics?.obj("power")?.let(::power),
             ),
@@ -231,11 +232,27 @@ object Protocol {
             id = id,
             label = o.str("label") ?: id,
             used = o.lng("used"),
+            free = o.lng("free"),
             total = o.lng("total"),
+            fs = o.str("fs"),
+            type = o.str("type"),
+            removable = o.bool("removable") ?: false,
             temp = o.flt("temp"),
             readBps = o.lng("readBps"),
             writeBps = o.lng("writeBps"),
             busy = o.flt("busy"),
+        )
+    }
+
+    private fun storageEvent(o: JSONObject): StorageEvent? {
+        val id = o.str("id") ?: return null
+        return StorageEvent(
+            at = o.dbl("at") ?: 0.0,
+            action = o.str("action").orEmpty(),
+            id = id,
+            label = o.str("label") ?: id,
+            type = o.str("type") ?: "volume",
+            removable = o.bool("removable") ?: false,
         )
     }
 
