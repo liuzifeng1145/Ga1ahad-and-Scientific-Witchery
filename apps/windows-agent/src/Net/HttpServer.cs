@@ -487,6 +487,18 @@ namespace GASW.Net
                 ServeFile(stream, Path.Combine(_webRoot, "index.html"), "text/html; charset=utf-8");
                 return;
             }
+            if (path == "/api/update" && req.Method == "GET")
+            {
+                WriteJson(stream, 200, UpdateService.Check());
+                return;
+            }
+
+            if (path == "/api/update/install" && req.Method == "POST")
+            {
+                WriteJson(stream, 200, UpdateService.Install());
+                return;
+            }
+
             if (path == "/api/settings" && req.Method == "GET")
             {
                 WriteJson(stream, 200, Json.O(

@@ -1626,23 +1626,50 @@ function renderStorageSpace(disks) {
   if (total) total.textContent = all ? `${fmt.bytes(used)} / ${fmt.bytes(all)}` : '';
 }
 
-/* 更新检查：0.1dev 开发版仅回显版本，不访问外部更新源。 */
+/* 更新检查：Gitee Release 源。 */
+let updateInfo = null;
+
 async function checkForUpdates() {
   const hint = $('#updateHint');
   const btn = $('#checkUpdate');
+  const install = $('#installUpdate');
   if (btn) { btn.disabled = true; btn.textContent = '检查中…'; }
+  if (install) install.style.display = 'none';
   try {
-    const ping = await fetch('/api/ping').then(r => r.json()).catch(() => ({}));
-    const cur = ping.agentVersion || '0.1dev';
-    hint.textContent = `${cur} · 开发版，暂无更新通道`;
-  } catch {
-    hint.textContent = '开发版，暂无更新通道';
+    const data = await fetch('/api/update').then(r => r.json());
+    if (!data.ok) throw new Error(data.error || 'Gitee 不可用');
+    updateInfo = data;
+    if (data.available) {
+      hint.textContent = `发现 ${data.latest} · Gitee 源`;
+      if (install) install.style.display = 'inline-flex';
+    } else {
+      hint.textContent = `${data.current || '0.1dev'} · 已是最新（Gitee 源）`;
+    }
+  } catch (e) {
+    hint.textContent = `检查失败：${e.message || '网络错误'}`;
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '检查更新'; }
   }
 }
+
+async function installUpdate() {
+  const hint = $('#updateHint');
+  const btn = $('#installUpdate');
+  if (btn) btn.disabled = true;
+  try {
+    const data = await fetch('/api/update/install', { method: 'POST' }).then(r => r.json());
+    if (!data.ok) throw new Error(data.error || '下载失败');
+    hint.textContent = `已下载 ${data.version || ''}，正在启动安装器…`;
+  } catch (e) {
+    hint.textContent = `安装失败：${e.message || '网络错误'}`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 document.addEventListener('click', (e) => {
   if (e.target && e.target.id === 'checkUpdate') checkForUpdates();
+  if (e.target && e.target.id === 'installUpdate') installUpdate();
 });
 
 /* 风扇：手动滑板 / 曲线 / 自动 */

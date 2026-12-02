@@ -422,8 +422,10 @@ private fun ChangelogRow() {
 private fun UpdateCheckRow() {
     val colors = GaswTheme.colors
     val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<String?>(null) }
+    var downloadUrl by remember { mutableStateOf<String?>(null) }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -431,7 +433,7 @@ private fun UpdateCheckRow() {
         Column(Modifier.weight(1f)) {
             Text("检查更新", style = GaswTheme.type.body, color = colors.text)
             Text(
-                result ?: "开发版 · 暂无更新通道",
+                result ?: "Gitee 更新源 · 点击检查",
                 style = GaswTheme.type.caption,
                 color = if (result?.startsWith("发现") == true) colors.ok else colors.text3,
             )
@@ -442,25 +444,89 @@ private fun UpdateCheckRow() {
             TextButton(onClick = {
                 busy = true
                 result = null
+                downloadUrl = null
                 scope.launch {
-                    result = try {
+                    val checked = try {
                         UpdateChecker.check()
                     } catch (e: Exception) {
-                        "检查失败：${e.message ?: "网络错误"}"
-                    } finally {
-                        busy = false
+                        UpdateChecker.Result("检查失败：${e.message ?: "网络错误"}", null)
                     }
+                    result = checked.message
+                    downloadUrl = checked.downloadUrl
+                    busy = false
                 }
             }) { Text("检查") }
+        }
+        if (!downloadUrl.isNullOrBlank()) {
+            TextButton(onClick = {
+                runCatching {
+                    context.startActivity(
+                        android.content.Intent(
+                            android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse(downloadUrl),
+                        )
+                    )
+                }
+            }) { Text("下载") }
         }
     }
 }
 
-/** 0.1dev 为开发版：不访问外部更新源，只回显当前版本。 */
+/** Gitee Release 更新源；当前版本与最新 Release 的 tag 比较。 */
 object UpdateChecker {
-    suspend fun check(): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    data class Result(val message: String, val downloadUrl: String?)
+
+    private const val API =
+        "https://gitee.com/api/v5/repos/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases?per_page=20"
+
+    suspend fun check(): Result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val current = top.liuzifeng.gasw.BuildConfig.VERSION_NAME
-        "$current · 开发版，暂无更新通道"
+        val conn = (java.net.URL(API).openConnection() as java.net.HttpURLConnection).apply {
+            connectTimeout = 12_000
+            readTimeout = 15_000
+            setRequestProperty("User-Agent", "GASW-Android/$current")
+            setRequestProperty("Accept", "application/json")
+        }
+        try {
+            val code = conn.responseCode
+            if (code !in 200..299) return@withContext Result("检查失败：Gitee HTTP $code", null)
+            val text = conn.inputStream.bufferedReader().use { it.readText() }
+            val releases = org.json.JSONArray(text)
+            for (i in 0 until releases.length()) {
+                val rel = releases.optJSONObject(i) ?: continue
+                val assets = rel.optJSONArray("assets") ?: continue
+                for (j in 0 until assets.length()) {
+                    val asset = assets.optJSONObject(j) ?: continue
+                    val name = asset.optString("name")
+                    if (!name.startsWith("GASW-android-") || !name.endsWith(".apk")) continue
+                    val latest = rel.optString("tag_name").trim().removePrefix("v").removePrefix("V")
+                    val url = asset.optString("browser_download_url")
+                    if (latest.isBlank() || url.isBlank()) continue
+                    return@withContext if (isNewer(latest, current)) {
+                        Result("发现 $latest · 前往 Gitee 下载", url)
+                    } else {
+                        Result("$current · 已是最新（Gitee 源）", null)
+                    }
+                }
+            }
+            Result("$current · Gitee 上暂无可用 APK", null)
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun isNewer(latest: String, current: String): Boolean {
+        val a = Regex("\\d+").findAll(latest).map { it.value.toInt() }.toList()
+        val b = Regex("\\d+").findAll(current).map { it.value.toInt() }.toList()
+        for (i in 0 until maxOf(a.size, b.size)) {
+            val av = a.getOrElse(i) { 0 }
+            val bv = b.getOrElse(i) { 0 }
+            if (av != bv) return av > bv
+        }
+        val aDev = latest.contains("dev", ignoreCase = true)
+        val bDev = current.contains("dev", ignoreCase = true)
+        if (aDev != bDev) return !aDev
+        return latest.compareTo(current, ignoreCase = true) > 0
     }
 }
 

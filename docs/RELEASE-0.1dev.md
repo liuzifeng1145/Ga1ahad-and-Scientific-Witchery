@@ -35,8 +35,8 @@ GASW（Ga1ahad and Scientific Witchery，加拉哈德1号与科学性巫术）�
 
 | 文件 | 大小 | SHA-256 |
 | --- | --- | --- |
-| `GASW-Setup-0.1dev.exe` | 82.9 MB | `D950059D0FDAD4E01628A5E28B156F262D52A85030D08B5FBD8A936063864F2D` |
-| `GASW-android-0.1dev.apk` | 29.6 MB | `ECC81779F99DD6BDCFB9606D70402DD369986C86593A80C559C6667C00779E0F` |
+| `GASW-Setup-0.1dev.exe` | 82.9 MB | `B1670B4A5DDA879B3C83B902F664897A9C003CF17FD36075F34CEE5F1FC82BE3` |
+| `GASW-android-0.1dev.apk` | 29.6 MB | `B65378382A6A925AA84BAE3D8267592E1A70B6B6DE94474D25C2DF30CE41C238` |
 
 安装前请先核对 SHA-256。
 
@@ -44,7 +44,7 @@ GASW（Ga1ahad and Scientific Witchery，加拉哈德1号与科学性巫术）�
 
 - Windows 安装器未做代码签名，SmartScreen 可能提示「未知发布者」
 - Android 为 debug 签名，不能覆盖安装其他签名的 GASW
-- 开发版不带自动更新通道
+- 在线更新检查走 Gitee Release；下载与安装由用户确认
 - 能力调用审计目前只在进程内保留最近 20 条，持久化在后续批次
 - 体积/屏幕亮度等能力尚未接入，注册表会明确显示 `planned`，不会静默执行
 
