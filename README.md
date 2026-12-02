@@ -75,7 +75,7 @@ POST /api/capabilities/invoke  按 id 调用，参数再次校验
 
 0.2 起能力调用审计写入 `%LOCALAPPDATA%\GASW\capability-audit.json`（最近 200 条），重启保留；`GET /api/capabilities/audit` 可导出最近 50 条与总数。
 
-存储设备热插拔也会进入设备事件流：固定盘 / 可移动卷接入或移除时记录事件，手机端显示最近事件；网络侧则优先使用新接入的物理网口。
+存储设备、网络网口和 USB PnP 设备的接入 / 移除都会进入设备事件流，手机端显示最近事件；网络侧优先使用新接入的物理网口。
 
 外观新增两种主题：**GASW 品牌色（默认）** 与 **OLED 纯黑**，Windows 控制台与 Android 接收端同步支持。
 

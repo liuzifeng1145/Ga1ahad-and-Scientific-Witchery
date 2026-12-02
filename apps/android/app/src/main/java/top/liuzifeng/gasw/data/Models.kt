@@ -199,6 +199,15 @@ data class StorageEvent(
     val removable: Boolean = false,
 )
 
+data class DeviceEvent(
+    val at: Double = 0.0,
+    val kind: String = "",
+    val action: String = "",
+    val id: String = "",
+    val label: String = "",
+    val removable: Boolean = false,
+)
+
 data class IfaceMetrics(
     val name: String,
     val ip: String? = null,
@@ -244,6 +253,7 @@ data class Metrics(
     val memory: MemoryMetrics? = null,
     val storage: List<StorageMetrics> = emptyList(),
     val storageEvents: List<StorageEvent> = emptyList(),
+    val deviceEvents: List<DeviceEvent> = emptyList(),
     val network: NetworkMetrics? = null,
     val power: PowerMetrics? = null,
     val media: MediaMetrics? = null,

@@ -163,6 +163,7 @@ object Protocol {
             media = metrics?.obj("media")?.let(::media),
                 storage = metrics?.array("storage")?.objects()?.mapNotNull(::storage).orEmpty(),
                 storageEvents = metrics?.array("storageEvents")?.objects()?.mapNotNull(::storageEvent).orEmpty(),
+                deviceEvents = metrics?.array("deviceEvents")?.objects()?.mapNotNull(::deviceEvent).orEmpty(),
                 network = metrics?.obj("network")?.let(::network),
                 power = metrics?.obj("power")?.let(::power),
             ),
@@ -252,6 +253,18 @@ object Protocol {
             id = id,
             label = o.str("label") ?: id,
             type = o.str("type") ?: "volume",
+            removable = o.bool("removable") ?: false,
+        )
+    }
+
+    private fun deviceEvent(o: JSONObject): DeviceEvent? {
+        val id = o.str("id") ?: return null
+        return DeviceEvent(
+            at = o.dbl("at") ?: 0.0,
+            kind = o.str("kind").orEmpty(),
+            action = o.str("action").orEmpty(),
+            id = id,
+            label = o.str("label") ?: id,
             removable = o.bool("removable") ?: false,
         )
     }

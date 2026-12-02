@@ -840,6 +840,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             storageTemp = storage?.temp,
             disks = tick.metrics.storage,
             storageEvents = tick.metrics.storageEvents,
+            deviceEvents = tick.metrics.deviceEvents,
             media = tick.metrics.media,
             downBps = network?.downBps,
             upBps = network?.upBps,

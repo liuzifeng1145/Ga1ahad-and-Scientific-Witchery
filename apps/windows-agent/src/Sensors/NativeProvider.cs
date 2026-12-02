@@ -50,6 +50,11 @@ namespace GASW.Sensors
         // disk
         readonly List<Dictionary<string, object>> _disks = new List<Dictionary<string, object>>();
         readonly List<Dictionary<string, object>> _storageEvents = new List<Dictionary<string, object>>();
+        readonly List<Dictionary<string, object>> _deviceEvents = new List<Dictionary<string, object>>();
+        readonly HashSet<string> _usbIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        readonly Dictionary<string, string> _usbNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        bool _usbPrimed;
+        DateTime _usbAt = DateTime.MinValue;
         readonly Dictionary<string, string> _diskLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         readonly HashSet<string> _diskIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         bool _diskPrimed;
@@ -66,6 +71,7 @@ namespace GASW.Sensors
         bool _networkPrimed;
         string _preferredNetId = "";
         readonly HashSet<string> _networkUpIds = new HashSet<string>(StringComparer.Ordinal);
+        readonly Dictionary<string, string> _networkNames = new Dictionary<string, string>(StringComparer.Ordinal);
         readonly List<Dictionary<string, object>> _ifaces = new List<Dictionary<string, object>>();
 
         // battery / fans / processes
@@ -109,6 +115,7 @@ namespace GASW.Sensors
 
         public List<Dictionary<string, object>> Disks { get { lock (_gate) return new List<Dictionary<string, object>>(_disks); } }
         public List<Dictionary<string, object>> StorageEvents { get { lock (_gate) return new List<Dictionary<string, object>>(_storageEvents); } }
+        public List<Dictionary<string, object>> DeviceEvents { get { lock (_gate) return new List<Dictionary<string, object>>(_deviceEvents); } }
         public List<Dictionary<string, object>> Interfaces { get { lock (_gate) return new List<Dictionary<string, object>>(_ifaces); } }
         public List<Dictionary<string, object>> Fans { get { lock (_gate) return new List<Dictionary<string, object>>(_fans); } }
         public List<Dictionary<string, object>> Processes { get { lock (_gate) return new List<Dictionary<string, object>>(_processes); } }
@@ -317,6 +324,7 @@ namespace GASW.Sensors
             Section("battery", RefreshBattery);
             Section("fans", RefreshFans);
             if (DateTime.UtcNow - _procAt > TimeSpan.FromSeconds(2)) Section("processes", RefreshProcesses);
+            if (DateTime.UtcNow - _usbAt > TimeSpan.FromSeconds(2)) Section("usb", RefreshUsbDevices);
             Section("catalogue", RebuildSensors);
         }
 
@@ -531,6 +539,7 @@ namespace GASW.Sensors
                             "at", now, "action", "added", "id", id,
                             "label", labels.ContainsKey(id) ? labels[id] : id,
                             "type", "volume", "removable", removable));
+                        PushDeviceEvent("storage", "added", id, labels.ContainsKey(id) ? labels[id] : id, removable);
                     }
                     foreach (var id in _diskIds)
                     {
@@ -540,6 +549,7 @@ namespace GASW.Sensors
                         _storageEvents.Insert(0, Json.O(
                             "at", now, "action", "removed", "id", id,
                             "label", oldLabel ?? id, "type", "volume"));
+                        PushDeviceEvent("storage", "removed", id, oldLabel ?? id, false);
                     }
                     if (_storageEvents.Count > 20) _storageEvents.RemoveRange(20, _storageEvents.Count - 20);
                 }
@@ -550,6 +560,71 @@ namespace GASW.Sensors
                 foreach (var kv in labels) _diskLabels[kv.Key] = kv.Value;
                 _disks.Clear();
                 _disks.AddRange(list);
+            }
+        }
+
+        void RefreshUsbDevices()
+        {
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                using (var searcher = new ManagementObjectSearcher(
+                    "SELECT DeviceID,Name,Status FROM Win32_PnPEntity WHERE PNPDeviceID LIKE 'USB%'"))
+                {
+                    foreach (ManagementObject mo in searcher.Get())
+                    {
+                        try
+                        {
+                            string id = Convert.ToString(mo["DeviceID"], CultureInfo.InvariantCulture);
+                            if (string.IsNullOrWhiteSpace(id)) continue;
+                            string name = Convert.ToString(mo["Name"], CultureInfo.InvariantCulture);
+                            seen.Add(id);
+                            names[id] = string.IsNullOrWhiteSpace(name) ? id : name;
+                        }
+                        finally { mo.Dispose(); }
+                    }
+                }
+            }
+            catch { }
+
+            lock (_gate)
+            {
+                if (_usbPrimed)
+                {
+                    foreach (var id in seen)
+                    {
+                        if (_usbIds.Contains(id)) continue;
+                        PushDeviceEvent("usb", "added", names.ContainsKey(id) ? names[id] : id, "USB", true);
+                    }
+                    foreach (var id in _usbIds)
+                    {
+                        if (seen.Contains(id)) continue;
+                        string oldName;
+                        _usbNames.TryGetValue(id, out oldName);
+                        PushDeviceEvent("usb", "removed", oldName ?? id, "USB", true);
+                    }
+                }
+                _usbPrimed = true;
+                _usbIds.Clear();
+                foreach (var id in seen) _usbIds.Add(id);
+                _usbNames.Clear();
+                foreach (var kv in names) _usbNames[kv.Key] = kv.Value;
+                _usbAt = DateTime.UtcNow;
+            }
+        }
+
+        void PushDeviceEvent(string kind, string action, string id, string label, bool removable)        {
+            lock (_gate)
+            {
+                _deviceEvents.Insert(0, Json.O(
+                    "at", Util.Now(),
+                    "kind", kind,
+                    "action", action,
+                    "id", id,
+                    "label", label,
+                    "removable", removable));
+                if (_deviceEvents.Count > 30) _deviceEvents.RemoveRange(30, _deviceEvents.Count - 30);
             }
         }
 
@@ -651,7 +726,26 @@ namespace GASW.Sensors
                     _preferredNetId = p.Id;
                     break;
                 }
+                foreach (var p in picks)
+                {
+                    if (string.IsNullOrEmpty(p.Ip) || _networkUpIds.Contains(p.Id)) continue;
+                    PushDeviceEvent("network", "added", p.Name, p.Description, false);
+                }
+                foreach (var oldId in _networkUpIds)
+                {
+                    bool present = false;
+                    foreach (var p in picks)
+                    {
+                        if (p.Id == oldId && !string.IsNullOrEmpty(p.Ip)) { present = true; break; }
+                    }
+                    if (present) continue;
+                    string oldName;
+                    _networkNames.TryGetValue(oldId, out oldName);
+                    PushDeviceEvent("network", "removed", oldName ?? oldId, "network", false);
+                }
             }
+            _networkNames.Clear();
+            foreach (var p in picks) _networkNames[p.Id] = p.Name;
             _networkUpIds.Clear();
             foreach (var p in picks)
             {

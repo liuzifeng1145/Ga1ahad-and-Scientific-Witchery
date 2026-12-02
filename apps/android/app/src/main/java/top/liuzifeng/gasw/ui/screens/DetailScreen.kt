@@ -2,6 +2,7 @@ package top.liuzifeng.gasw.ui.screens
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import top.liuzifeng.gasw.data.DeviceEvent
 import top.liuzifeng.gasw.data.StorageEvent
 import top.liuzifeng.gasw.data.StorageMetrics
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -355,9 +356,17 @@ private fun LazyListScope.overviewItems(
         }
     }
     item(key = "storage-hotplug") {
-        if (live.storageEvents.isNotEmpty()) {
+        val events = live.deviceEvents.ifEmpty {
+            live.storageEvents.map {
+                DeviceEvent(
+                    at = it.at, kind = "storage", action = it.action,
+                    id = it.id, label = it.label, removable = it.removable,
+                )
+            }
+        }
+        if (events.isNotEmpty()) {
             Box(Modifier.padding(horizontal = 16.dp).padding(top = 20.dp)) {
-                StorageHotplugCard(live.storageEvents)
+                DeviceHotplugCard(events)
             }
         }
     }
@@ -1337,12 +1346,12 @@ private fun fmtSpeed(v: Long?): String =
     if (v == null || v <= 0L) "0 B/s" else Units.formatBytes(v) + "/s"
 
 @Composable
-private fun StorageHotplugCard(events: List<StorageEvent>) {
+private fun DeviceHotplugCard(events: List<DeviceEvent>) {
     val colors = GaswTheme.colors
     GaswCard {
-        CardHeader("设备热插拔", GaswIcons.Storage, colors.warn)
+        CardHeader("设备热插拔", GaswIcons.Devices, colors.warn)
         Spacer(Modifier.height(10.dp))
-        events.take(3).forEachIndexed { index, e ->
+        events.take(4).forEachIndexed { index, e ->
             if (index > 0) {
                 Spacer(Modifier.height(8.dp))
                 HorizontalDivider(color = colors.stroke.copy(alpha = 0.5f))
@@ -1362,7 +1371,15 @@ private fun StorageHotplugCard(events: List<StorageEvent>) {
                     maxLines = 1,
                     modifier = Modifier.weight(1f),
                 )
-                Text(e.id, style = GaswTheme.type.caption, color = colors.text3)
+                Text(
+                    when (e.kind) {
+                        "network" -> "网络"
+                        "usb" -> "USB"
+                        else -> "存储"
+                    },
+                    style = GaswTheme.type.caption,
+                    color = colors.text3,
+                )
             }
         }
     }

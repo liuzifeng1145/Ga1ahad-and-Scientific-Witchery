@@ -1,5 +1,6 @@
 package top.liuzifeng.gasw.ui
 
+import top.liuzifeng.gasw.data.DeviceEvent
 import top.liuzifeng.gasw.data.MediaMetrics
 import top.liuzifeng.gasw.data.StorageEvent
 import top.liuzifeng.gasw.data.StorageMetrics
@@ -110,6 +111,7 @@ data class Live(
     val storageTemp: Float? = null,
     val disks: List<StorageMetrics> = emptyList(),
     val storageEvents: List<StorageEvent> = emptyList(),
+    val deviceEvents: List<DeviceEvent> = emptyList(),
     val media: MediaMetrics? = null,
     val downBps: Long? = null,
     val upBps: Long? = null,
