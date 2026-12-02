@@ -96,11 +96,11 @@ namespace GASW.Capabilities
                 });
 
             Add("volume.set", "主音量", "媒体",
-                "设置 Windows 主音量。计划在 1.0 正式版接入 Core Audio。",
-                "planned", "low", new List<Dictionary<string, object>>
+                "设置 Windows 主音量（0–100），与任务栏音量滑杆同一套 Core Audio 接口。",
+                "ready", "low", new List<Dictionary<string, object>>
                 {
                     Param("percent", "number", true, "0–100", 0, 100)
-                }, "1.0");
+                }, "0.2");
 
             Add("display.brightness", "屏幕亮度", "显示",
                 "设置屏幕亮度。台式机通常不支持；计划先检测 WMI 亮度接口再暴露。",
@@ -205,6 +205,30 @@ namespace GASW.Capabilities
                     ok = _hub.HandleCommand(Json.O("action", "fan", "auto", true));
                     if (!ok) error = _hub.FanError ?? "恢复自动风扇失败";
                     result = Json.O("mode", "auto");
+                    break;
+                }
+                case "volume.set":
+                {
+                    double pct = p != null && p.ContainsKey("percent")
+                        ? Json.Num(p, "percent", double.NaN)
+                        : double.NaN;
+                    if (double.IsNaN(pct) || pct < 0 || pct > 100)
+                    {
+                        error = "percent 必须在 0–100 之间";
+                        ok = false;
+                        break;
+                    }
+                    try
+                    {
+                        VolumeControl.SetPercent((int)Math.Round(pct));
+                        ok = true;
+                        result = Json.O("percent", (int)Math.Round(pct));
+                    }
+                    catch (Exception ex)
+                    {
+                        ok = false;
+                        error = ex.Message;
+                    }
                     break;
                 }
                 case "device.rename":

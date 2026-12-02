@@ -237,4 +237,27 @@
     <string name="disk_free">可用</string>
     <string name="disk_peak">峰值</string>
     <string name="disk_used">已用</string>
+    <string name="net_auto_interface">自動 · %1$s</string>
+    <string name="net_hotplug_interface">新接入優先 · %1$s</string>
+    <string name="theme_gasw">GASW 主題</string>
+    <string name="theme_oled">OLED 純黑</string>
+    <string name="widget_desc">主畫面檢視 CPU / GPU / 記憶體</string>
+    <string name="cap_title">能力</string>
+    <string name="cap_intro">由 Agent 能力註冊表驅動。手機端不硬編碼能力清單，新增能力只需 PC 端註冊。</string>
+    <string name="cap_retry">重試</string>
+    <string name="cap_loading">載入中…</string>
+    <string name="cap_recent">最近呼叫</string>
+    <string name="cap_no_params">無參數</string>
+    <string name="cap_meta">參數：%1$s · 風險：%2$s · 目標：%3$s</string>
+    <string name="cap_fan_apply">套用風扇轉速</string>
+    <string name="cap_fan_auto">恢復自動</string>
+    <string name="cap_volume_apply">套用主音量</string>
+    <string name="cap_ok">成功</string>
+    <string name="cap_fail">失敗：%1$s</string>
+    <string name="cap_unknown_error">未知錯誤</string>
+    <string name="device_hotplug">裝置熱插拔</string>
+    <string name="device_added">已接入</string>
+    <string name="device_removed">已移除</string>
+    <string name="device_kind_network">網路</string>
+    <string name="device_kind_storage">儲存</string>
 </resources>

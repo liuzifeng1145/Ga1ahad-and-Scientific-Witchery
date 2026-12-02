@@ -1349,7 +1349,7 @@ private fun fmtSpeed(v: Long?): String =
 private fun DeviceHotplugCard(events: List<DeviceEvent>) {
     val colors = GaswTheme.colors
     GaswCard {
-        CardHeader("设备热插拔", GaswIcons.Devices, colors.warn)
+        CardHeader(stringResource(R.string.device_hotplug), GaswIcons.Devices, colors.warn)
         Spacer(Modifier.height(10.dp))
         events.take(4).forEachIndexed { index, e ->
             if (index > 0) {
@@ -1359,7 +1359,7 @@ private fun DeviceHotplugCard(events: List<DeviceEvent>) {
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (e.action == "added") "已接入" else "已移除",
+                    if (e.action == "added") stringResource(R.string.device_added) else stringResource(R.string.device_removed),
                     style = GaswTheme.type.caption,
                     color = if (e.action == "added") colors.ok else colors.warn,
                 )

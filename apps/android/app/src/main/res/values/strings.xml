@@ -241,6 +241,24 @@
     <string name="disk_peak">峰值</string>
     <string name="disk_used">已用</string>
     <string name="widget_desc">主屏查看 CPU / GPU / 内存</string>
+    <string name="cap_title">能力</string>
+    <string name="cap_intro">由 Agent 能力注册表驱动。手机端不硬编码能力列表，新增能力只需要 PC 端注册。</string>
+    <string name="cap_retry">重试</string>
+    <string name="cap_loading">加载中…</string>
+    <string name="cap_recent">最近调用</string>
+    <string name="cap_no_params">无参数</string>
+    <string name="cap_meta">参数：%1$s · 风险：%2$s · 目标：%3$s</string>
+    <string name="cap_fan_apply">应用风扇转速</string>
+    <string name="cap_fan_auto">恢复自动</string>
+    <string name="cap_volume_apply">应用主音量</string>
+    <string name="cap_ok">成功</string>
+    <string name="cap_fail">失败：%1$s</string>
+    <string name="cap_unknown_error">未知错误</string>
+    <string name="device_hotplug">设备热插拔</string>
+    <string name="device_added">已接入</string>
+    <string name="device_removed">已移除</string>
+    <string name="device_kind_network">网络</string>
+    <string name="device_kind_storage">存储</string>
 </resources>
 
 

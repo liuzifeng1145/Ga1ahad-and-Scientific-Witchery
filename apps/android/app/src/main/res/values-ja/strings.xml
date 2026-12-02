@@ -209,4 +209,27 @@
     <string name="disk_free">空き</string>
     <string name="disk_peak">ピーク</string>
     <string name="disk_used">使用</string>
+    <string name="net_auto_interface">自動 · %1$s</string>
+    <string name="net_hotplug_interface">新規接続優先 · %1$s</string>
+    <string name="theme_gasw">GASW テーマ</string>
+    <string name="theme_oled">OLED ブラック</string>
+    <string name="widget_desc">ホーム画面で CPU / GPU / メモリ</string>
+    <string name="cap_title">能力</string>
+    <string name="cap_intro">Agent の能力レジストリで駆動。スマホ側は能力一覧をハードコードせず、新しい能力は PC 側の登録だけで追加できます。</string>
+    <string name="cap_retry">再試行</string>
+    <string name="cap_loading">読み込み中…</string>
+    <string name="cap_recent">最近の呼び出し</string>
+    <string name="cap_no_params">パラメータなし</string>
+    <string name="cap_meta">パラメータ：%1$s · リスク：%2$s · 目標：%3$s</string>
+    <string name="cap_fan_apply">ファン速度を適用</string>
+    <string name="cap_fan_auto">自動に戻す</string>
+    <string name="cap_volume_apply">音量を適用</string>
+    <string name="cap_ok">成功</string>
+    <string name="cap_fail">失敗：%1$s</string>
+    <string name="cap_unknown_error">不明なエラー</string>
+    <string name="device_hotplug">デバイスのホットプラグ</string>
+    <string name="device_added">接続済み</string>
+    <string name="device_removed">取り外し済み</string>
+    <string name="device_kind_network">ネットワーク</string>
+    <string name="device_kind_storage">ストレージ</string>
 </resources>

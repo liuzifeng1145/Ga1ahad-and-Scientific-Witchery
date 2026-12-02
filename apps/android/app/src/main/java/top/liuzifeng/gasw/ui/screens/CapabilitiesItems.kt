@@ -18,10 +18,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import top.liuzifeng.gasw.R
 import top.liuzifeng.gasw.data.CapabilitiesInfo
 import top.liuzifeng.gasw.data.CapabilityAudit
 import top.liuzifeng.gasw.data.CapabilityInfo
@@ -53,10 +55,10 @@ fun LazyListScope.capabilitiesItems(
     item(key = "cap-intro") {
         val colors = GaswTheme.colors
         GaswCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text("能力", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+            Text(stringResource(R.string.cap_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
             Spacer(Modifier.height(4.dp))
             Text(
-                "由 Agent 能力注册表驱动。手机端不硬编码能力列表，新增能力只需要 PC 端注册。",
+                stringResource(R.string.cap_intro),
                 fontSize = 12.sp,
                 lineHeight = 18.sp,
                 color = colors.text2,
@@ -69,7 +71,7 @@ fun LazyListScope.capabilitiesItems(
             val colors = GaswTheme.colors
             GaswCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
                 Text(error, fontSize = 12.sp, color = colors.crit)
-                TextButton(onClick = onRefresh) { Text("重试") }
+                TextButton(onClick = onRefresh) { Text(stringResource(R.string.cap_retry)) }
             }
         }
     }
@@ -79,7 +81,7 @@ fun LazyListScope.capabilitiesItems(
         item(key = "cap-loading") {
             val colors = GaswTheme.colors
             GaswCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-                Text("加载中…", fontSize = 12.sp, color = colors.text3)
+                Text(stringResource(R.string.cap_loading), fontSize = 12.sp, color = colors.text3)
             }
         }
     }
@@ -93,7 +95,7 @@ fun LazyListScope.capabilitiesItems(
         item(key = "cap-audit-title") {
             val colors = GaswTheme.colors
             Text(
-                "最近调用",
+                stringResource(R.string.cap_recent),
                 modifier = Modifier.padding(start = 20.dp, top = 18.dp, bottom = 2.dp),
                 fontSize = 12.sp,
                 color = colors.text3,
@@ -128,9 +130,9 @@ private fun CapabilityCard(cap: CapabilityInfo, onInvoke: (String, Map<String, A
         Spacer(Modifier.height(6.dp))
         Text(cap.description, fontSize = 12.sp, lineHeight = 18.sp, color = colors.text2)
         Spacer(Modifier.height(4.dp))
-        val params = cap.params.joinToString(", ") { it.name + if (it.required) "*" else "" }.ifBlank { "无参数" }
+        val params = cap.params.joinToString(", ") { it.name + if (it.required) "*" else "" }.ifBlank { stringResource(R.string.cap_no_params) }
         Text(
-            "参数：$params · 风险：${cap.risk} · 目标：${cap.target}",
+            stringResource(R.string.cap_meta, params, cap.risk, cap.target),
             fontSize = 10.5.sp,
             color = colors.text3,
         )
@@ -150,10 +152,25 @@ private fun CapabilityCard(cap: CapabilityInfo, onInvoke: (String, Map<String, A
                     Text(" $pct%", fontSize = 12.sp, color = colors.text2)
                 }
                 TextButton(onClick = { onInvoke(cap.id, mapOf("percent" to pct)) }) {
-                    Text("应用风扇转速")
+                    Text(stringResource(R.string.cap_fan_apply))
                 }
             }
-            "fan.auto" -> TextButton(onClick = { onInvoke(cap.id, emptyMap()) }) { Text("恢复自动") }
+            "fan.auto" -> TextButton(onClick = { onInvoke(cap.id, emptyMap()) }) { Text(stringResource(R.string.cap_fan_auto)) }
+            "volume.set" -> {
+                var pct by remember(cap.id) { mutableIntStateOf(50) }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Slider(
+                        value = pct.toFloat(),
+                        onValueChange = { pct = it.roundToInt() },
+                        valueRange = 0f..100f,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(" $pct%", fontSize = 12.sp, color = colors.text2)
+                }
+                TextButton(onClick = { onInvoke(cap.id, mapOf("percent" to pct)) }) {
+                    Text(stringResource(R.string.cap_volume_apply))
+                }
+            }
         }
     }
 }
@@ -165,7 +182,7 @@ private fun AuditRow(entry: CapabilityAudit) {
         Column(Modifier.weight(1f)) {
             Text(entry.id, fontSize = 11.5.sp, color = colors.text2)
             Text(
-                if (entry.ok) "成功" else ("失败：" + (entry.error ?: "未知错误")),
+                if (entry.ok) stringResource(R.string.cap_ok) else stringResource(R.string.cap_fail, entry.error ?: stringResource(R.string.cap_unknown_error)),
                 fontSize = 10.5.sp,
                 color = if (entry.ok) colors.text3 else colors.crit,
             )

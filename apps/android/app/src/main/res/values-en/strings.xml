@@ -240,6 +240,25 @@ Data stays on this machine by default; it only travels through a relay you deplo
     <string name="disk_free">free</string>
     <string name="disk_peak">peak</string>
     <string name="disk_used">used</string>
+    <string name="widget_desc">Home-screen CPU / GPU / memory</string>
+    <string name="cap_title">Capabilities</string>
+    <string name="cap_intro">Driven by the Agent capability registry. The phone never hardcodes the list; new capabilities only need a PC-side registration.</string>
+    <string name="cap_retry">Retry</string>
+    <string name="cap_loading">Loading…</string>
+    <string name="cap_recent">Recent calls</string>
+    <string name="cap_no_params">No parameters</string>
+    <string name="cap_meta">Params: %1$s · Risk: %2$s · Target: %3$s</string>
+    <string name="cap_fan_apply">Apply fan speed</string>
+    <string name="cap_fan_auto">Restore auto</string>
+    <string name="cap_volume_apply">Apply volume</string>
+    <string name="cap_ok">OK</string>
+    <string name="cap_fail">Failed: %1$s</string>
+    <string name="cap_unknown_error">Unknown error</string>
+    <string name="device_hotplug">Device hotplug</string>
+    <string name="device_added">Added</string>
+    <string name="device_removed">Removed</string>
+    <string name="device_kind_network">Network</string>
+    <string name="device_kind_storage">Storage</string>
 </resources>
 
 

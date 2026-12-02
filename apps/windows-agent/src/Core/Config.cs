@@ -191,7 +191,17 @@ namespace GASW.Core
             if (cfg.Thresholds.Count == 0)
             {
                 cfg.Thresholds.Add(new ThresholdSetting { Key = "cpu.temp", Warn = 85, Crit = 95 });
-                cfg.Thresholds.Add(new ThresholdSetting { Key = "gpu.temp", Warn = 83, Crit = 90 });
+                cfg.Thresholds.Add(new ThresholdSetting { Key = "gpu.temp", Warn = 90, Crit = 100 });
+            }
+            // GPU warnings use the core temperature (not hotspot) and only fire
+            // above 90 °C. Migrate the old 83/90 defaults once.
+            foreach (var t in cfg.Thresholds)
+            {
+                if (t.Key == "gpu.temp" && t.Warn <= 83 && t.Crit <= 90)
+                {
+                    t.Warn = 90;
+                    t.Crit = 100;
+                }
             }
             if (cfg.SampleMs < 200) cfg.SampleMs = 200;
             if (cfg.SampleMs > 10000) cfg.SampleMs = 10000;

@@ -73,6 +73,8 @@ POST /api/capabilities/invoke  按 id 调用，参数再次校验
 
 网络吞吐已做硬件级接口检测：枚举物理 / 虚拟网口与速率，**新网口插入并联网后自动成为优先网口**；没有新网口时按实时流量、默认网关、链路速度自动回落，手机端显示当前自动选择的网口。
 
+主音量已作为 `volume.set` 能力接入 Core Audio，可在 Windows 控制台或手机能力页设置；GPU 温度告警使用核心温度而非热点，只有超过 90 °C 才提醒。
+
 0.2 起能力调用审计写入 `%LOCALAPPDATA%\GASW\capability-audit.json`（最近 200 条），重启保留；`GET /api/capabilities/audit` 可导出最近 50 条与总数。
 
 存储设备、网络网口和 USB PnP 设备的接入 / 移除都会进入设备事件流，手机端显示最近事件；网络侧优先使用新接入的物理网口。

@@ -35,14 +35,14 @@ GET /api/capabilities/audit
 | `media.transport` | 可用 | 0.2 | 当前媒体会话的播放 / 暂停、上一首、下一首 |
 | `fan.manual` | 可用 | 0.2 | GPU 风扇百分比，30–100，低于 30 拒绝 |
 | `fan.auto` | 可用 | 0.2 | 结束手动/曲线控制，交还驱动或厂商工具 |
+| `volume.set` | 可用 | 0.2 | Windows 主音量，Core Audio 接口，0–100 |
 | `device.rename` | 可用 | 0.2 | 修改设备在手机 / 中继上的显示名 |
-| `volume.set` | 规划中 | **1.0** | Windows 主音量，待接 Core Audio |
 | `display.brightness` | 规划中 | 后续 | 屏幕亮度，待接 WMI 亮度接口 |
 | `focus.dnd` | 规划中 | **1.0** | 通知免打扰，待接专注助手状态 |
 | `process.launch` | 规划中 | **1.0** | 启动进程，需先做白名单与参数校验 |
 
 `planned` 的能力会出现在发现列表里，但调用返回 `not_available`，不会静默执行。
-1.0 的能力主清单：主音量、免打扰、启动进程；屏幕亮度按设备能力决定是否暴露。
+主音量已接入 Core Audio，0.2 可用；免打扰、启动进程仍按 1.0 规划。
 
 ## API
 

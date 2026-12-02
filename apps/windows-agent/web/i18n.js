@@ -143,6 +143,44 @@
     ja: [[/^(\d+)\s*小时\s*(\d+)\s*分钟$/, (m) => `稼働 ${m[1]} 時間 ${m[2]} 分`]],
   };
 
+  // 0.2 additions: themes, capability controls, device events.
+  Object.assign(DICT.en, {
+    能力: 'Capabilities',
+    '由 Agent 能力注册表驱动。手机端不硬编码能力列表，新增能力只需要 PC 端注册。': 'Driven by the Agent capability registry. The phone never hardcodes the list; new capabilities only need a PC-side registration.',
+    'GASW 品牌色为默认，OLED 纯黑可选': 'GASW brand by default; OLED black optional',
+    最近调用: 'Recent calls', 无参数: 'No parameters', 加载中: 'Loading',
+    重试: 'Retry', 应用主音量: 'Apply volume', 应用风扇转速: 'Apply fan speed',
+    恢复自动: 'Restore auto', 已接入: 'Added', 已移除: 'Removed',
+    设备热插拔: 'Device hotplug', 主音量: 'Master volume', 成功: 'OK', 失败: 'Failed',
+  });
+  Object.assign(DICT['zh-TW'], {
+    能力: '能力',
+    '由 Agent 能力注册表驱动。手机端不硬编码能力列表，新增能力只需要 PC 端注册。': '由 Agent 能力註冊表驅動。手機端不硬編碼能力清單，新增能力只需 PC 端註冊。',
+    'GASW 品牌色为默认，OLED 纯黑可选': 'GASW 品牌色為預設，OLED 純黑可選',
+    最近调用: '最近呼叫', 无参数: '無參數', 加载中: '載入中', 重试: '重試',
+    应用主音量: '套用主音量', 应用风扇转速: '套用風扇轉速', 恢复自动: '恢復自動',
+    已接入: '已接入', 已移除: '已移除', 设备热插拔: '裝置熱插拔', 主音量: '主音量',
+    成功: '成功', 失败: '失敗',
+  });
+  Object.assign(DICT['zh-HK'], {
+    能力: '能力',
+    '由 Agent 能力注册表驱动。手机端不硬编码能力列表，新增能力只需要 PC 端注册。': '由 Agent 能力註冊表驅動。手機端不硬編碼能力清單，新增能力只需 PC 端註冊。',
+    'GASW 品牌色为默认，OLED 纯黑可选': 'GASW 品牌色為預設，OLED 純黑可選',
+    最近调用: '最近呼叫', 无参数: '無參數', 加载中: '載入中', 重试: '重試',
+    应用主音量: '套用主音量', 应用风扇转速: '套用風扇轉速', 恢复自动: '恢復自動',
+    已接入: '已接入', 已移除: '已移除', 设备热插拔: '裝置熱插拔', 主音量: '主音量',
+    成功: '成功', 失败: '失敗',
+  });
+  Object.assign(DICT.ja, {
+    能力: '能力',
+    '由 Agent 能力注册表驱动。手机端不硬编码能力列表，新增能力只需要 PC 端注册。': 'Agent の能力レジストリで駆動。スマホ側は能力一覧をハードコードせず、新しい能力は PC 側の登録だけで追加できます。',
+    'GASW 品牌色为默认，OLED 纯黑可选': 'GASW ブランドを既定、OLED ブラックも選択可能',
+    最近调用: '最近の呼び出し', 无参数: 'パラメータなし', 加载中: '読み込み中', 重试: '再試行',
+    应用主音量: '音量を適用', 应用风扇转速: 'ファン速度を適用', 恢复自动: '自動に戻す',
+    已接入: '接続済み', 已移除: '取り外し済み', 设备热插拔: 'デバイスのホットプラグ',
+    主音量: '主音量', 成功: '成功', 失败: '失敗',
+  });
+
   let lang = localStorage.getItem('gasw-lang') || null;
   let serverLang = null;
   const supported = ['zh-CN', 'zh-TW', 'zh-HK', 'en', 'ja'];

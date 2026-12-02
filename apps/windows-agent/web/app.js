@@ -1138,6 +1138,22 @@ function renderCapabilities(data) {
       actions.appendChild(range);
       actions.appendChild(pct);
       actions.appendChild(apply);
+    } else if (cap.id === 'volume.set') {
+      const range = document.createElement('input');
+      range.type = 'range';
+      range.min = '0';
+      range.max = '100';
+      range.value = '50';
+      const pct = document.createElement('span');
+      pct.className = 'cap-pct';
+      pct.textContent = '50%';
+      range.addEventListener('input', () => { pct.textContent = range.value + '%'; });
+      const apply = document.createElement('button');
+      apply.textContent = '应用主音量';
+      apply.addEventListener('click', () => invokeCapability('volume.set', { percent: Number(range.value) }));
+      actions.appendChild(range);
+      actions.appendChild(pct);
+      actions.appendChild(apply);
     } else if (cap.id === 'fan.auto') {
       addBtn('恢复自动', () => invokeCapability('fan.auto', {}));
     }

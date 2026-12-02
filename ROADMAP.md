@@ -57,8 +57,9 @@ GASW 原本是 **Excαlibur 的 2.0 设想**：从硬件观测转向「类智能
 - [x] 能力描述模型：`id`、名称、参数 schema、权限、可回滚性、状态
 - [~] 统一调用接口：本地 HTTP `GET /api/capabilities` + `POST /api/capabilities/invoke` 已通；
       WebSocket / 中继转发共用语义待接
-- [~] 首批能力：媒体（SMTC）、风扇手动/自动、设备重命名已可用；
-      音量、屏幕亮度登记为 `planned`，待接入 Core Audio / WMI
+- [x] 首批能力：媒体（SMTC）、主音量（Core Audio）、风扇手动/自动、设备重命名已可用；
+      免打扰、屏幕亮度、启动进程仍在后续规划
+- [x] GPU 温度告警：使用核心温度而非热点，只有超过 90 °C 才提醒
 - [~] 能力发现：Agent 启动时提供注册表，控制台「能力」页动态渲染；Android 已接 WebSocket 动态渲染
 - [x] 能力调用审计：进程内最近 20 条（id / 时间 / 成功 / 参数 / 错误），磁盘持久化最近 200 条，重启保留
 - [x] 审计导出接口：`GET /api/capabilities/audit`（最近 50 条 + 总数）
