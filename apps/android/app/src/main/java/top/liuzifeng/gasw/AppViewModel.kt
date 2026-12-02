@@ -286,6 +286,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun back() {
         when (val screen = _screen.value) {
+            is Screen.Capabilities -> _screen.value = Screen.Detail(screen.serverId)
             is Screen.Detail -> _screen.value = Screen.Root
             is Screen.AddDevice -> {
                 cancelCloud()
@@ -296,6 +297,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             else -> Unit
         }
+    }
+
+    fun openCapabilities() {
+        val id = _activeId.value ?: return
+        _screen.value = Screen.Capabilities(id)
+        loadCapabilities()
     }
 
     // --------------------------------------------------------------- server mutations

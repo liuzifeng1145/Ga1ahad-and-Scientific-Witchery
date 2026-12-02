@@ -117,8 +117,6 @@ fun DeviceDetailScreen(vm: AppViewModel, serverId: String) {
     val sensors by vm.sensors.collectAsStateWithLifecycle()
     val processes by vm.processes.collectAsStateWithLifecycle()
     val history by vm.history.collectAsStateWithLifecycle()
-    val capabilities by vm.capabilities.collectAsStateWithLifecycle()
-    val capabilityError by vm.capabilityError.collectAsStateWithLifecycle()
     val tempUnit by vm.tempUnit.collectAsStateWithLifecycle()
     val pinExpired by vm.pinExpired.collectAsStateWithLifecycle()
     val server by vm.activeServer.collectAsStateWithLifecycle()
@@ -157,15 +155,11 @@ fun DeviceDetailScreen(vm: AppViewModel, serverId: String) {
         stringResource(R.string.section_sensors),
         stringResource(R.string.section_processes),
         stringResource(R.string.section_history),
-        stringResource(R.string.section_capabilities),
     )
 
     LaunchedEffect(tabIndex, historyRange) {
         if (DetailTab.values()[tabIndex] == DetailTab.HISTORY) {
             vm.requestHistory(if (historyRange == 0) 3600 else 86400)
-        }
-        if (DetailTab.values()[tabIndex] == DetailTab.CAPABILITIES) {
-            vm.loadCapabilities()
         }
     }
 
@@ -176,6 +170,7 @@ fun DeviceDetailScreen(vm: AppViewModel, serverId: String) {
             onBack = vm::back,
             backDescription = stringResource(R.string.action_back),
             actions = {
+                BarAction(GaswIcons.Layers, stringResource(R.string.section_capabilities)) { vm.openCapabilities() }
                 BarAction(GaswIcons.Refresh, stringResource(R.string.cd_refresh)) { vm.reconnect() }
             },
         )
@@ -221,14 +216,6 @@ fun DeviceDetailScreen(vm: AppViewModel, serverId: String) {
                     tempUnit = tempUnit,
                     onRange = { historyRange = it },
                     onRetry = vm::retryHistory,
-                )
-                DetailTab.CAPABILITIES -> capabilitiesItems(
-                    info = capabilities,
-                    error = capabilityError,
-                    media = live.media,
-                    onMedia = { op -> vm.mediaCommand(op) },
-                    onRefresh = vm::loadCapabilities,
-                    onInvoke = { id, params -> vm.invokeCapability(id, params) },
                 )
             }
         }

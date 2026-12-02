@@ -1,6 +1,6 @@
 # Verify the built installer payload and APK identity.
 # usage: pwsh tools/verify-build.ps1 [-Version 0.1]
-param([string]$Version = '0.2dev')
+param([string]$Version = '0.2')
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot

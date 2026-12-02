@@ -17,11 +17,12 @@ sealed interface Screen {
     data object Root : Screen
     data object AddDevice : Screen
     data class Detail(val serverId: String) : Screen
+    data class Capabilities(val serverId: String) : Screen
 }
 
 enum class RootTab { DEVICES, SETTINGS }
 
-enum class DetailTab { OVERVIEW, SENSORS, PROCESSES, HISTORY, CAPABILITIES }
+enum class DetailTab { OVERVIEW, SENSORS, PROCESSES, HISTORY }
 
 enum class RingKind { CPU, GPU, MEMORY, STORAGE }
 

@@ -32,7 +32,7 @@ namespace GASW.Sensors
     /// <summary>Owns the provider chain, resolves canonical metric values, keeps history and threshold alerts.</summary>
     public sealed class SensorHub
     {
-        public const string AgentVersion = "0.2dev";
+        public const string AgentVersion = "0.2";
 
         readonly Config _cfg;
         int _fanProfile;

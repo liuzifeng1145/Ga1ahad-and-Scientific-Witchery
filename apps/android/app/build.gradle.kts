@@ -30,8 +30,8 @@ android {
         applicationId = "top.liuzifeng.gasw"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "0.2dev"
+        versionCode = 4
+        versionName = "0.2"
         vectorDrawables.useSupportLibrary = false
         multiDexEnabled = true
     }
@@ -106,4 +106,5 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }
+
 

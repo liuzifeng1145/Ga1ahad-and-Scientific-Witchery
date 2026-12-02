@@ -19,6 +19,7 @@ import top.liuzifeng.gasw.AppViewModel
 import top.liuzifeng.gasw.BandNotify
 import top.liuzifeng.gasw.ui.components.BannersColumn
 import top.liuzifeng.gasw.ui.screens.AddDeviceScreen
+import top.liuzifeng.gasw.ui.screens.CapabilityScreen
 import top.liuzifeng.gasw.ui.screens.DeviceDetailScreen
 import top.liuzifeng.gasw.ui.screens.RootScreen
 import top.liuzifeng.gasw.ui.theme.GaswTheme
@@ -61,6 +62,7 @@ fun GaswApp(vm: AppViewModel) {
             is Screen.Root -> RootScreen(vm)
             is Screen.AddDevice -> AddDeviceScreen(vm)
             is Screen.Detail -> DeviceDetailScreen(vm, current.serverId)
+            is Screen.Capabilities -> CapabilityScreen(vm)
         }
 
         Column(
