@@ -568,6 +568,15 @@ private fun NetworkCard(live: Live) {
     val colors = GaswTheme.colors
     GaswCard {
         CardHeader(stringResource(R.string.card_network), GaswIcons.Network, colors.netDown)
+        if (!live.netIfaceName.isNullOrBlank()) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.net_auto_interface, live.netIfaceName),
+                style = GaswTheme.type.caption,
+                color = colors.text3,
+                maxLines = 1,
+            )
+        }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {

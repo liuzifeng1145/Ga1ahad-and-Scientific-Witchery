@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <script>document.documentElement.classList.add('js')</script>
@@ -385,7 +385,7 @@
       <div class="section-head reveal">
         <p class="section-label">06 / 路线图</p>
         <h2>从重改版<br><em>走到调度器</em></h2>
-        <p class="section-lede">0.1 已立住身份、构建与可维护性；0.2 能力注册表进行中，之后每一步都围绕“能力 → 场景 → 自动化”推进，不追功能数量。</p>
+        <p class="section-lede">0.1 已立住身份、构建与可维护性；0.2 能力注册表进行中。版本号策略已定稿：<b>0.5 是第一个正式版，1.0 是手机 ↔ 电脑双向互通的大版本</b>，不再沿用 Excαlibur 的 1.x 节奏。</p>
       </div>
       <div class="roadmap">
         <div class="road-step reveal">
@@ -404,9 +404,19 @@
           <span class="road-state">计划</span>
         </div>
         <div class="road-step reveal">
-          <span class="ver">0.4+</span>
-          <div><h3>自动化触发器与多机总线</h3><p>时间、进程、负载、外设、手机进网；多台电脑作为多个房间统一编排。</p></div>
-          <span class="road-state">远期</span>
+          <span class="ver">0.4</span>
+          <div><h3>自动化触发器</h3><p>时间、进程、负载、外设、手机进网；规则防抖、冷却与失败原因回显。</p></div>
+          <span class="road-state">计划</span>
+        </div>
+        <div class="road-step reveal">
+          <span class="ver">0.5</span>
+          <div><h3>第一个正式版</h3><p>能力 / 场景 / 自动化闭环；手机端默认自动接入能力注册表；多机切换与幂等调用；正式发布，不做长期 beta。</p></div>
+          <span class="road-state">正式版</span>
+        </div>
+        <div class="road-step reveal">
+          <span class="ver">1.0</span>
+          <div><h3>手机 ↔ 电脑双向互通</h3><p>电脑可以查询手机的数据（电量、通知、媒体等），手机也能查询电脑；双向能力与事件总线，权限可撤销。</p></div>
+          <span class="road-state">大版本</span>
         </div>
       </div>
     </div>
@@ -424,18 +434,18 @@
           <div class="dl-head"><svg><use href="#i-windows"/></svg><h3>Windows 安装器</h3></div>
           <p class="dl-file">GASW-Setup-0.1dev.exe</p>
           <div class="dl-meta"><span>82.9 MB</span><span>Windows 10 / 11 x64</span><span>未签名</span></div>
-          <p class="dl-hash">SHA-256<br>C23B8448 34E99FA4 9BD9AA51 53DFE8CA C686147B 8566B8BF 1E0B7175 04A8AB5F</p>
+          <p class="dl-hash">SHA-256<br>891D07C1 D23974F9 57987F16 1FD82DB0 F4A85B78 FA109386 B05DA6A6 745A102F</p>
           <a class="btn btn-primary" href="https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.1dev/GASW-Setup-0.1dev.exe"><svg><use href="#i-download"/></svg>下载 EXE</a>
         </article>
         <article class="dl-card reveal">
           <div class="dl-head"><svg><use href="#i-android"/></svg><h3>Android APK</h3></div>
           <p class="dl-file">GASW-android-0.1dev.apk</p>
           <div class="dl-meta"><span>29.6 MB</span><span>Android 8.0+</span><span>Debug 签名</span></div>
-          <p class="dl-hash">SHA-256<br>70EC8ECA 37930F70 BC320E0D EEB09636 38916667 D6A92566 D2C70A78 AE0D64EA</p>
+          <p class="dl-hash">SHA-256<br>AAB41FF3 FEE8C4FA 180B82A6 B45D1343 54AC60FF ABEFC405 3699F9F4 F2B5793F</p>
           <a class="btn btn-primary" href="https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.1dev/GASW-android-0.1dev.apk"><svg><use href="#i-download"/></svg>下载 APK</a>
         </article>
       </div>
-      <p class="dl-note reveal"><b>当前仍处于 dev 阶段，之后会发布正式版。</b> 0.1dev 只用于测试，正式版发布前功能与协议都可能变化，请勿用于生产环境。Windows 安装器未做代码签名，SmartScreen 可能提示“未知发布者”；Android 为 debug 签名，与任何旧版 GASW 不能覆盖安装。开发版不包含自动更新通道。</p>
+      <p class="dl-note reveal"><b>当前仍处于 dev 阶段：0.5 才是第一个正式版，1.0 是手机 ↔ 电脑双向互通的大版本。</b> 0.1dev 只用于测试，正式版发布前功能与协议都可能变化，请勿用于生产环境。Windows 安装器未做代码签名，SmartScreen 可能提示“未知发布者”；Android 为 debug 签名，与任何旧版 GASW 不能覆盖安装。开发版不包含自动更新通道。</p>
     </div>
   </section>
 </main>

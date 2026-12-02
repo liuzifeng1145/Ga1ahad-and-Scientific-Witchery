@@ -244,6 +244,9 @@ object Protocol {
         upBps = o.lng("upBps"),
         totalDown = o.lng("totalDown"),
         totalUp = o.lng("totalUp"),
+        ifaceName = o.str("ifaceName"),
+        ifaceType = o.str("ifaceType"),
+        ifaceIp = o.str("ifaceIp"),
         ifaces = o.array("ifaces")?.objects()?.mapNotNull { i ->
             IfaceMetrics(
                 name = i.str("name") ?: return@mapNotNull null,

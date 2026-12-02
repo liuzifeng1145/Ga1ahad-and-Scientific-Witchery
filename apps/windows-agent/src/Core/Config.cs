@@ -166,7 +166,7 @@ namespace GASW.Core
                         bool loopback = relayUri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
                             || relayUri.Host == "127.0.0.1"
                             || relayUri.Host == "::1";
-                        if (loopback && relayUri.Port == 8787)
+                        if (loopback)
                         {
                             cfg.RelayUrl = DefaultRelay;
                             cfg.RelayDeviceId = "";

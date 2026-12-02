@@ -703,11 +703,17 @@ namespace GASW.Sensors
             }
             metrics["storage"] = storage;
 
-            double down = Val(values, "net.down");
-            double up = Val(values, "net.up");
-            if (double.IsNaN(down)) down = _native.NetDown;
-            if (double.IsNaN(up)) up = _native.NetUp;
+            // Network throughput must be per-interface: on multi-NIC machines the
+            // aggregate picks up the wrong adapter (or an idle one). NativeProvider
+            // auto-selects the interface carrying traffic and exposes its name.
+            double down = _native.NetDown;
+            double up = _native.NetUp;
+            if (double.IsNaN(down)) down = 0;
+            if (double.IsNaN(up)) up = 0;
             var net = Json.O("downBps", Math.Round(down, 0), "upBps", Math.Round(up, 0),
+                             "ifaceName", _native.NetIfaceName,
+                             "ifaceType", _native.NetIfaceType,
+                             "ifaceIp", _native.NetIfaceIp,
                              "ifaces", _native.Interfaces.Cast<object>().ToList());
             double totalDown = Val(values, "net.total.down");
             double totalUp = Val(values, "net.total.up");

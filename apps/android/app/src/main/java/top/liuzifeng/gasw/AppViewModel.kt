@@ -130,6 +130,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val capabilities: StateFlow<CapabilitiesInfo?> = _capabilities
     private val _capabilityError = MutableStateFlow<String?>(null)
     val capabilityError: StateFlow<String?> = _capabilityError
+    private var capabilityTimeoutJob: Job? = null
 
     private val _snapshot = MutableStateFlow<SnapshotInfo?>(null)
     val snapshot: StateFlow<SnapshotInfo?> = _snapshot
@@ -635,6 +636,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         store.touch(server.id)
         _servers.value = store.servers
         client.subscribe()
+        // Warm the registry as soon as the socket is ready; the capability tab
+        // must never be the first thing that discovers a dead request.
+        loadCapabilities()
         requestedHistory?.let { requestHistory(it, force = true) }
     }
 
@@ -710,10 +714,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             is Protocol.Frame.Alert -> addAlert(frame.info)
             is Protocol.Frame.Capabilities -> {
+                capabilityTimeoutJob?.cancel()
                 _capabilities.value = frame.info
                 _capabilityError.value = null
             }
             is Protocol.Frame.Invoke -> {
+                capabilityTimeoutJob?.cancel()
                 if (frame.info.ok) {
                     _capabilityError.value = null
                     client.capabilities()
@@ -721,7 +727,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     _capabilityError.value = frame.info.error ?: "调用失败"
                 }
             }
-            is Protocol.Frame.ProtocolError -> Unit
+            is Protocol.Frame.ProtocolError -> {
+                capabilityTimeoutJob?.cancel()
+                _capabilityError.value = frame.message.ifBlank { frame.code }
+            }
             else -> Unit
         }
     }
@@ -835,6 +844,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             upBps = network?.upBps,
             totalDown = network?.totalDown,
             totalUp = network?.totalUp,
+            netIfaceName = network?.ifaceName,
+            netIfaceType = network?.ifaceType,
+            netIfaceIp = network?.ifaceIp,
             batteryPercent = power?.batteryPercent,
             plugged = power?.plugged,
             watts = power?.watts,
@@ -934,12 +946,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** 能力发现：由 Agent 的注册表驱动，手机端不硬编码列表。 */
     fun loadCapabilities() {
+        capabilityTimeoutJob?.cancel()
         if (!client.connected) {
             _capabilityError.value = "未连接"
             return
         }
         _capabilityError.value = null
+        _capabilities.value = null
         client.capabilities()
+        capabilityTimeoutJob = viewModelScope.launch {
+            delay(4000)
+            if (_capabilities.value == null && _capabilityError.value == null) {
+                _capabilityError.value = "能力注册表无响应，请重试"
+            }
+        }
     }
 
     fun invokeCapability(id: String, params: Map<String, Any> = emptyMap()) {

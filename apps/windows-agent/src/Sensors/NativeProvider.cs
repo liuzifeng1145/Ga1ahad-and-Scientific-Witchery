@@ -58,6 +58,7 @@ namespace GASW.Sensors
         readonly Dictionary<string, long> _netTxPrev = new Dictionary<string, long>();
         DateTime _netPrevAt = DateTime.UtcNow;
         double _netDown, _netUp;
+        string _netIfaceName = "", _netIfaceType = "", _netIfaceIp = "";
         readonly List<Dictionary<string, object>> _ifaces = new List<Dictionary<string, object>>();
 
         // battery / fans / processes
@@ -90,6 +91,9 @@ namespace GASW.Sensors
         public double MemSpeed { get { return _memSpeed; } }
         public double NetDown { get { return _netDown; } }
         public double NetUp { get { return _netUp; } }
+        public string NetIfaceName { get { return _netIfaceName; } }
+        public string NetIfaceType { get { return _netIfaceType; } }
+        public string NetIfaceIp { get { return _netIfaceIp; } }
         public double BatteryPercent { get { return _batteryPercent; } }
         public bool Plugged { get { return _plugged; } }
         public double BatteryWatts { get { return _batteryWatts; } }
@@ -480,9 +484,10 @@ namespace GASW.Sensors
 
         void RefreshNetwork()
         {
-            double now = Util.Now();
-            double rx = 0, tx = 0;
             var ifaces = new List<Dictionary<string, object>>();
+            double bestRate = -1;
+            string bestName = "", bestType = "", bestIp = "";
+            double bestDown = 0, bestUp = 0;
             try
             {
                 foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
@@ -493,15 +498,17 @@ namespace GASW.Sensors
                     long curRx = stats.BytesReceived, curTx = stats.BytesSent;
                     long prevRx, prevTx;
                     double dt = Math.Max(0.2, (DateTime.UtcNow - _netPrevAt).TotalSeconds);
+                    double down = 0, up = 0;
                     if (_netRxPrev.TryGetValue(ni.Id, out prevRx) && _netTxPrev.TryGetValue(ni.Id, out prevTx))
                     {
-                        rx += Math.Max(0, curRx - prevRx) / dt;
-                        tx += Math.Max(0, curTx - prevTx) / dt;
+                        down = Math.Max(0, curRx - prevRx) / dt;
+                        up = Math.Max(0, curTx - prevTx) / dt;
                     }
                     _netRxPrev[ni.Id] = curRx;
                     _netTxPrev[ni.Id] = curTx;
 
                     string ip = "";
+                    bool hasGateway = false;
                     try
                     {
                         foreach (var addr in ni.GetIPProperties().UnicastAddresses)
@@ -512,23 +519,61 @@ namespace GASW.Sensors
                                 break;
                             }
                         }
+                        foreach (var gw in ni.GetIPProperties().GatewayAddresses)
+                        {
+                            if (gw != null && gw.Address != null && !gw.Address.Equals(System.Net.IPAddress.Any))
+                            {
+                                hasGateway = true;
+                                break;
+                            }
+                        }
                     }
                     catch { }
 
-                    ifaces.Add(Json.O(
+                    var entry = Json.O(
                         "name", ni.Name,
                         "type", ni.NetworkInterfaceType.ToString(),
                         "ip", ip,
                         "linkMbps", ni.Speed > 0 ? (double)(ni.Speed / 1_000_000) : 0,
+                        "downBps", Math.Round(down, 0),
+                        "upBps", Math.Round(up, 0),
+                        "active", false,
+                        "gateway", hasGateway,
                         "totalDown", curRx,
-                        "totalUp", curTx));
+                        "totalUp", curTx);
+                    ifaces.Add(entry);
+
+                    // Auto-pick the interface that is actually carrying traffic.
+                    // Idle multi-NIC machines fall back to the default-gateway
+                    // interface, then to the fastest link.
+                    double score = down + up;
+                    if (score > bestRate + 0.5
+                        || (score <= 0.5 && bestRate <= 0.5 && hasGateway)
+                        || (score <= 0.5 && bestRate <= 0.5 && !hasGateway && ni.Speed > 0))
+                    {
+                        bestRate = score;
+                        bestName = ni.Name;
+                        bestType = ni.NetworkInterfaceType.ToString();
+                        bestIp = ip;
+                        bestDown = down;
+                        bestUp = up;
+                    }
                 }
             }
             catch { }
 
+            foreach (var entry in ifaces)
+            {
+                if (string.Equals(Convert.ToString(entry["name"]), bestName, StringComparison.Ordinal))
+                    entry["active"] = true;
+            }
+
             _netPrevAt = DateTime.UtcNow;
-            _netDown = rx;
-            _netUp = tx;
+            _netDown = bestDown;
+            _netUp = bestUp;
+            _netIfaceName = bestName;
+            _netIfaceType = bestType;
+            _netIfaceIp = bestIp;
             lock (_gate) { _ifaces.Clear(); _ifaces.AddRange(ifaces); }
         }
 

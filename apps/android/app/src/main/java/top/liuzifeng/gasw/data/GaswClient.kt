@@ -138,8 +138,12 @@ class GaswClient(
     /** Capability discovery uses a dedicated frame, not a device command. */
     fun capabilities(): Boolean = send(JSONObject().put("type", "capabilities"))
 
-    fun invokeCapability(id: String, params: JSONObject): Boolean = send(
-        JSONObject().put("type", "invoke").put("id", id).put("params", params),
+    fun invokeCapability(capabilityId: String, params: JSONObject): Boolean = send(
+        JSONObject()
+            .put("type", "invoke")
+            .put("id", "cap-" + System.nanoTime())
+            .put("capability", capabilityId)
+            .put("params", params),
     )
 
     // -------------------------------------------------------------------- engine

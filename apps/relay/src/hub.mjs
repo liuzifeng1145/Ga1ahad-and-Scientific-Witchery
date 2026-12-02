@@ -524,6 +524,15 @@ export class Hub {
         return this._onRequest(peer, msg);
       case 'command':
         return this._onCommand(peer, msg);
+      case 'capabilities':
+      case 'invoke': {
+        if (peer.role !== 'viewer') {
+          return this._sendError(peer, 'unsupported', `${msg.type} is viewer-only`);
+        }
+        const id = this._messageId(peer, msg);
+        this._forwardToAgent(peer, msg, id, msg.type);
+        return;
+      }
       case 'auth':
         return this._sendError(peer, 'bad_request', 'already_authenticated');
       case 'tick':
@@ -537,6 +546,8 @@ export class Hub {
         return this._onAgentAlert(peer, msg);
       case 'ack':
       case 'history':
+      case 'capabilities':
+      case 'invoke':
       case 'error':
         if (peer.role !== 'agent') {
           return this._sendError(peer, 'unsupported', `${msg.type} is agent-only`);

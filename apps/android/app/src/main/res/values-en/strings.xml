@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
 
     <string name="app_name">GASW</string>
@@ -122,6 +122,7 @@
     <string name="net_up">Up</string>
     <string name="net_total">Total ↓%1$s ↑%2$s</string>
     <string name="net_interface">%1$s · %2$s</string>
+    <string name="net_auto_interface">Auto · %1$s</string>
     <string name="fans_title">Fans</string>
     <string name="fans_empty">No fan sensors</string>
     <string name="sources_title">Data source</string>
@@ -237,3 +238,4 @@ Data stays on this machine by default; it only travels through a relay you deplo
     <string name="disk_peak">peak</string>
     <string name="disk_used">used</string>
 </resources>
+

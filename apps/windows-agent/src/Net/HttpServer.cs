@@ -432,8 +432,10 @@ namespace GASW.Net
                 case "invoke":
                     Dictionary<string, object> capParams = null;
                     if (msg.ContainsKey("params")) capParams = msg["params"] as Dictionary<string, object>;
-                    var invokeResult = _capabilities.Invoke(Json.Str(msg, "id", ""), capParams);
+                    string capabilityId = Json.Str(msg, "capability", Json.Str(msg, "id", ""));
+                    var invokeResult = _capabilities.Invoke(capabilityId, capParams);
                     invokeResult["type"] = "invoke";
+                    invokeResult["id"] = capabilityId;
                     invokeResult["reply"] = id;
                     viewer.Conn.Send(Json.Write(invokeResult));
                     break;

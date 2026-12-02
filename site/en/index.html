@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <script>document.documentElement.classList.add('js')</script>
@@ -385,7 +385,7 @@
       <div class="section-head reveal">
         <p class="section-label">06 / ROADMAP</p>
         <h2>From a rework<br><em>to an orchestrator</em></h2>
-        <p class="section-lede">0.1 established identity, builds and maintainability. 0.2, the capability registry, is in progress; every later step follows “capability → scene → automation”, not a feature count.</p>
+        <p class="section-lede">0.1 established identity, builds and maintainability; 0.2, the capability registry, is in progress. The version strategy is fixed: <b>0.5 is the first official release, and 1.0 is the phone ↔ PC two-way data major version</b> — no Excαlibur 1.x cadence.</p>
       </div>
       <div class="roadmap">
         <div class="road-step reveal">
@@ -404,9 +404,19 @@
           <span class="road-state">PLANNED</span>
         </div>
         <div class="road-step reveal">
-          <span class="ver">0.4+</span>
-          <div><h3>Automation triggers and a multi-PC bus</h3><p>Time, processes, load, peripherals, phone rejoin; many PCs as many rooms, orchestrated together.</p></div>
-          <span class="road-state">LATER</span>
+          <span class="ver">0.4</span>
+          <div><h3>Automation triggers</h3><p>Time, processes, load, peripherals and phone rejoin; debounce, cooldown and visible failure reasons.</p></div>
+          <span class="road-state">PLANNED</span>
+        </div>
+        <div class="road-step reveal">
+          <span class="ver">0.5</span>
+          <div><h3>First official release</h3><p>Capability / scene / automation loop closed; the phone auto-joins the capability registry; multi-PC switching and idempotent invokes; a real release, not a long beta.</p></div>
+          <span class="road-state">OFFICIAL</span>
+        </div>
+        <div class="road-step reveal">
+          <span class="ver">1.0</span>
+          <div><h3>Phone ↔ PC two-way data</h3><p>The PC can query phone data (battery, notifications, media) and the phone can query the PC; a two-way capability/event bus with revocable permissions.</p></div>
+          <span class="road-state">MAJOR</span>
         </div>
       </div>
     </div>
@@ -424,18 +434,18 @@
           <div class="dl-head"><svg><use href="#i-windows"/></svg><h3>Windows installer</h3></div>
           <p class="dl-file">GASW-Setup-0.1dev.exe</p>
           <div class="dl-meta"><span>82.9 MB</span><span>Windows 10 / 11 x64</span><span>Unsigned</span></div>
-          <p class="dl-hash">SHA-256<br>C23B8448 34E99FA4 9BD9AA51 53DFE8CA C686147B 8566B8BF 1E0B7175 04A8AB5F</p>
+          <p class="dl-hash">SHA-256<br>891D07C1 D23974F9 57987F16 1FD82DB0 F4A85B78 FA109386 B05DA6A6 745A102F</p>
           <a class="btn btn-primary" href="https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.1dev/GASW-Setup-0.1dev.exe"><svg><use href="#i-download"/></svg>Download EXE</a>
         </article>
         <article class="dl-card reveal">
           <div class="dl-head"><svg><use href="#i-android"/></svg><h3>Android APK</h3></div>
           <p class="dl-file">GASW-android-0.1dev.apk</p>
           <div class="dl-meta"><span>29.6 MB</span><span>Android 8.0+</span><span>Debug signed</span></div>
-          <p class="dl-hash">SHA-256<br>70EC8ECA 37930F70 BC320E0D EEB09636 38916667 D6A92566 D2C70A78 AE0D64EA</p>
+          <p class="dl-hash">SHA-256<br>AAB41FF3 FEE8C4FA 180B82A6 B45D1343 54AC60FF ABEFC405 3699F9F4 F2B5793F</p>
           <a class="btn btn-primary" href="https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.1dev/GASW-android-0.1dev.apk"><svg><use href="#i-download"/></svg>Download APK</a>
         </article>
       </div>
-      <p class="dl-note reveal"><b>This is still a dev-stage build; a stable release will follow.</b> 0.1dev is for testing only, and features or protocols may change before the stable release. Do not use it in production. The Windows installer is not code-signed, so SmartScreen may warn about an unknown publisher. The Android build uses a debug signature and cannot upgrade over any older GASW install. It has no update channel.</p>
+      <p class="dl-note reveal"><b>Still in dev: 0.5 is the first official release and 1.0 is the phone ↔ PC two-way data major version.</b> 0.1dev is for testing only, and features or protocols may change before the stable release. Do not use it in production. The Windows installer is not code-signed, so SmartScreen may warn about an unknown publisher. The Android build uses a debug signature and cannot upgrade over any older GASW install. It has no update channel.</p>
     </div>
   </section>
 </main>

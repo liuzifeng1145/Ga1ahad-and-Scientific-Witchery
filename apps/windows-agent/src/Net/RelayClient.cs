@@ -238,8 +238,26 @@ namespace GASW.Net
         {
             if (string.IsNullOrWhiteSpace(url)) return;
             url = Config.NormalizeRelayUrl(url);
+            if (string.Equals(url, _cfg.RelayUrl, StringComparison.OrdinalIgnoreCase)) return;
+
             _cfg.RelayUrl = url;
+            // A device token and account session belong to one relay; never carry
+            // them across an address change.
+            _userToken = "";
+            _cfg.RelayAccountToken = "";
+            _cfg.RelayAccountName = "";
+            _cfg.RelayAccountEmail = "";
+            _cfg.RelayDeviceToken = "";
+            _cfg.RelayDeviceId = "";
+            _cfg.RemoteDeviceCode = "";
+            _cfg.RemoteAccessPin = "";
             _cfg.Save();
+
+            var old = _conn;
+            _conn = null;
+            if (old != null) { try { old.Close(1000, "relay changed"); } catch { } }
+            _state = RelayState.AwaitingLogin;
+            _detail = "中继地址已更新，请重新登录";
         }
 
         public void Start()
@@ -365,7 +383,7 @@ namespace GASW.Net
             {
                 if (string.IsNullOrEmpty(_cfg.RelayDeviceToken))
                 {
-                    _state = RelayState.Offline;
+                    if (_state != RelayState.AwaitingLogin) _state = RelayState.Offline;
                     Thread.Sleep(2000);
                     continue;
                 }
@@ -478,8 +496,27 @@ namespace GASW.Net
                     }
                     break;
                 case "error":
-                    Log.Warn("relay error: " + Json.Str(msg, "code", "?") + " " + Json.Str(msg, "message", ""));
-                    break;
+                    {
+                        string code = Json.Str(msg, "code", "?");
+                        Log.Warn("relay error: " + code + " " + Json.Str(msg, "message", ""));
+                        if (code == "unauthorized")
+                        {
+                            // The relay rejected the device token (expired, rotated,
+                            // or this URL points at a different relay). Stop the
+                            // reconnect storm and ask for a clean sign-in.
+                            _cfg.RelayDeviceToken = "";
+                            _cfg.RelayDeviceId = "";
+                            _cfg.RemoteDeviceCode = "";
+                            _cfg.RemoteAccessPin = "";
+                            _cfg.Save();
+                            _state = RelayState.AwaitingLogin;
+                            _detail = "设备令牌已失效，请重新登录";
+                            var c = _conn;
+                            _conn = null;
+                            if (c != null) { try { c.Close(1008, "unauthorized"); } catch { } }
+                        }
+                        break;
+                    }
                 case "command":
                     bool ok = _hub.HandleCommand(msg);
                     Send(ok

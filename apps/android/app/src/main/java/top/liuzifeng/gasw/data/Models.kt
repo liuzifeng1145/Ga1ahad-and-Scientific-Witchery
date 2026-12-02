@@ -201,6 +201,9 @@ data class NetworkMetrics(
     val upBps: Long? = null,
     val totalDown: Long? = null,
     val totalUp: Long? = null,
+    val ifaceName: String? = null,
+    val ifaceType: String? = null,
+    val ifaceIp: String? = null,
     val ifaces: List<IfaceMetrics> = emptyList(),
 )
 
