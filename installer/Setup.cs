@@ -710,6 +710,7 @@ namespace GASW.Setup
         readonly Button _install;
         readonly Button _cancel;
         readonly Panel _header;
+        readonly Image _mark = LoadMark();
         bool _busy;
         bool _done;
 
@@ -723,12 +724,12 @@ namespace GASW.Setup
             FormBorderStyle = FormBorderStyle.None;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            BackColor = Color.FromArgb(11, 12, 16);
-            ForeColor = Color.FromArgb(244, 245, 247);
+            BackColor = Color.FromArgb(8, 17, 13);
+            ForeColor = Color.FromArgb(244, 245, 242);
             Font = new Font("Segoe UI", 9.5f);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
-            _header = new Panel { Dock = DockStyle.Top, Height = 144, BackColor = Color.FromArgb(14, 16, 21) };
+            _header = new Panel { Dock = DockStyle.Top, Height = 144, BackColor = Color.FromArgb(10, 20, 15) };
             _header.Paint += PaintHeader;
             _header.MouseDown += HeaderMouseDown;
             _header.MouseMove += HeaderMouseMove;
@@ -740,7 +741,7 @@ namespace GASW.Setup
             _title = new Label
             {
                 Text = "GASW",
-                Font = new Font("Georgia", 24f, FontStyle.Regular),
+                Font = new Font("Segoe UI Semibold", 23f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(244, 245, 247),
                 AutoSize = true,
                 Location = new Point(96, 60),
@@ -748,8 +749,8 @@ namespace GASW.Setup
             };
             _subtitle = new Label
             {
-                Text = "跨平台硬件监控 · Windows 主端 " + Program.Version,
-                ForeColor = Color.FromArgb(154, 161, 175),
+                Text = "能力 · 场景 · 自动化 · Windows 主端 " + Program.Version,
+                ForeColor = Color.FromArgb(154, 168, 160),
                 AutoSize = true,
                 Location = new Point(99, 100),
                 BackColor = Color.Transparent,
@@ -757,10 +758,10 @@ namespace GASW.Setup
             _header.Controls.Add(_title);
             _header.Controls.Add(_subtitle);
 
-            var pathLabel = new Label { Text = "安装位置", AutoSize = true, Location = new Point(28, 160), ForeColor = Color.FromArgb(154, 161, 175) };
-            _path = new TextBox { Text = Program.DefaultDir, Location = new Point(28, 182), Width = 480, BackColor = Color.FromArgb(28, 31, 39), ForeColor = Color.FromArgb(244, 245, 247), BorderStyle = BorderStyle.FixedSingle };
-            _browse = new Button { Text = "浏览…", Location = new Point(516, 180), Width = 76, Height = 26, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(28, 31, 39), ForeColor = Color.FromArgb(244, 245, 247) };
-            _browse.FlatAppearance.BorderColor = Color.FromArgb(56, 60, 70);
+            var pathLabel = new Label { Text = "安装位置", AutoSize = true, Location = new Point(28, 160), ForeColor = Color.FromArgb(154, 168, 160) };
+            _path = new TextBox { Text = Program.DefaultDir, Location = new Point(28, 182), Width = 480, BackColor = Color.FromArgb(20, 29, 24), ForeColor = Color.FromArgb(244, 245, 247), BorderStyle = BorderStyle.FixedSingle };
+            _browse = new Button { Text = "浏览…", Location = new Point(516, 180), Width = 76, Height = 26, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(20, 29, 24), ForeColor = Color.FromArgb(244, 245, 247) };
+            _browse.FlatAppearance.BorderColor = Color.FromArgb(38, 58, 48);
             _browse.Click += (s, e) =>
             {
                 using (var dialog = new FolderBrowserDialog { SelectedPath = _path.Text })
@@ -769,16 +770,16 @@ namespace GASW.Setup
                 }
             };
 
-            _desktop = new CheckBox { Text = "创建桌面快捷方式", Location = new Point(28, 224), AutoSize = true, Checked = true, ForeColor = Color.FromArgb(220, 222, 228) };
-            _autoStart = new CheckBox { Text = "登录 Windows 时自动启动（最小化到托盘）", Location = new Point(28, 250), AutoSize = true, Checked = true, ForeColor = Color.FromArgb(220, 222, 228) };
-            _run = new CheckBox { Text = "安装完成后立即打开控制台", Location = new Point(28, 276), AutoSize = true, Checked = true, ForeColor = Color.FromArgb(220, 222, 228) };
+            _desktop = new CheckBox { Text = "创建桌面快捷方式", Location = new Point(28, 224), AutoSize = true, Checked = true, ForeColor = Color.FromArgb(220, 228, 222) };
+            _autoStart = new CheckBox { Text = "登录 Windows 时自动启动（最小化到托盘）", Location = new Point(28, 250), AutoSize = true, Checked = true, ForeColor = Color.FromArgb(220, 228, 222) };
+            _run = new CheckBox { Text = "安装完成后立即打开控制台", Location = new Point(28, 276), AutoSize = true, Checked = true, ForeColor = Color.FromArgb(220, 228, 222) };
 
             _service = new CheckBox
             {
                 Text = "作为 Windows 服务运行（随系统启动，需管理员）",
                 Location = new Point(28, 346),
                 AutoSize = true,
-                ForeColor = Color.FromArgb(220, 222, 228),
+                ForeColor = Color.FromArgb(220, 228, 222),
                 Checked = Installer.IsElevated(),
                 Enabled = Installer.IsElevated(),
             };
@@ -788,16 +789,16 @@ namespace GASW.Setup
                 Text = "数据源（温度/风扇/电压需要）：",
                 Location = new Point(28, 378),
                 AutoSize = true,
-                ForeColor = Color.FromArgb(154, 161, 175),
+                ForeColor = Color.FromArgb(154, 168, 160),
             };
             var aida = new LinkLabel
             {
                 Text = "下载 AIDA64",
                 Location = new Point(246, 376),
                 AutoSize = true,
-                LinkColor = Color.FromArgb(167, 139, 250),
-                ActiveLinkColor = Color.FromArgb(196, 181, 253),
-                VisitedLinkColor = Color.FromArgb(167, 139, 250),
+                LinkColor = Color.FromArgb(231, 194, 122),
+                ActiveLinkColor = Color.FromArgb(245, 214, 154),
+                VisitedLinkColor = Color.FromArgb(231, 194, 122),
             };
             aida.LinkClicked += (s2, e2) => OpenUrl("https://www.aida64.com/downloads/latesta64xe");
             var hwinfo = new LinkLabel
@@ -805,15 +806,15 @@ namespace GASW.Setup
                 Text = "下载 HWiNFO64",
                 Location = new Point(350, 376),
                 AutoSize = true,
-                LinkColor = Color.FromArgb(56, 189, 248),
-                ActiveLinkColor = Color.FromArgb(125, 211, 252),
-                VisitedLinkColor = Color.FromArgb(56, 189, 248),
+                LinkColor = Color.FromArgb(94, 234, 212),
+                ActiveLinkColor = Color.FromArgb(148, 242, 226),
+                VisitedLinkColor = Color.FromArgb(94, 234, 212),
             };
             hwinfo.LinkClicked += (s2, e2) => OpenUrl("https://www.hwinfo.com/download/");
 
             _bar = new ProgressBar { Location = new Point(-10, -10), Width = 1, Height = 1, Visible = false };
             _barPaint = new ProgressBarPaint { Location = new Point(28, 396), Width = 564, Height = 8 };
-            _status = new Label { Text = "准备安装", Location = new Point(28, 412), AutoSize = true, ForeColor = Color.FromArgb(154, 161, 175) };
+            _status = new Label { Text = "准备安装", Location = new Point(28, 412), AutoSize = true, ForeColor = Color.FromArgb(154, 168, 160) };
 
             _install = new Button
             {
@@ -822,7 +823,7 @@ namespace GASW.Setup
                 Width = 84,
                 Height = 34,
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(139, 92, 246),
+                BackColor = Color.FromArgb(231, 194, 122),
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 10f, FontStyle.Bold),
             };
@@ -836,11 +837,11 @@ namespace GASW.Setup
                 Width = 80,
                 Height = 34,
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(28, 31, 39),
-                ForeColor = Color.FromArgb(220, 222, 228),
+                BackColor = Color.FromArgb(20, 29, 24),
+                ForeColor = Color.FromArgb(220, 228, 222),
                 DialogResult = DialogResult.Cancel,
             };
-            _cancel.FlatAppearance.BorderColor = Color.FromArgb(56, 60, 70);
+            _cancel.FlatAppearance.BorderColor = Color.FromArgb(38, 58, 48);
             _cancel.Click += (s, e) => { if (!_busy) Close(); };
 
             Controls.Add(pathLabel);
@@ -882,9 +883,22 @@ namespace GASW.Setup
             Load += (s, e) => { ApplyDarkTitleBar(); ApplyRoundedCorners(); };
             Paint += (s, e) =>
             {
-                using (var pen = new Pen(Color.FromArgb(48, 52, 62), 1f))
+                using (var pen = new Pen(Color.FromArgb(32, 52, 42), 1f))
                     e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
             };
+        }
+        static Image LoadMark()
+        {
+            try
+            {
+                using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("mark.png"))
+                {
+                    if (stream == null) return null;
+                    using (var image = Image.FromStream(stream))
+                        return new Bitmap(image);
+                }
+            }
+            catch { return null; }
         }
 
         bool _dragging;
@@ -913,52 +927,55 @@ namespace GASW.Setup
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
 
             using (var brush = new LinearGradientBrush(new Rectangle(0, 0, _header.Width, _header.Height),
-                       Color.FromArgb(22, 18, 40), Color.FromArgb(12, 16, 24), 20f))
+                       Color.FromArgb(16, 35, 27), Color.FromArgb(8, 17, 13), 20f))
             {
                 g.FillRectangle(brush, 0, 0, _header.Width, _header.Height);
             }
-            using (var barBrush = new SolidBrush(Color.FromArgb(18, 20, 27)))
+            using (var barBrush = new SolidBrush(Color.FromArgb(6, 10, 8)))
             {
                 g.FillRectangle(barBrush, 0, 0, _header.Width, 38);
             }
-            using (var splitPen = new Pen(Color.FromArgb(26, 29, 37), 1f))
+            using (var splitPen = new Pen(Color.FromArgb(30, 48, 40), 1f))
             {
                 g.DrawLine(splitPen, 0, 37, _header.Width, 37);
             }
             using (var titleFont = new Font("Segoe UI", 9f))
-            using (var titleBrush = new SolidBrush(Color.FromArgb(154, 161, 175)))
+            using (var titleBrush = new SolidBrush(Color.FromArgb(164, 184, 172)))
             {
                 g.DrawString("GASW 安装程序 · " + Program.Version, titleFont, titleBrush, 16, 11);
             }
             var closeRect = new Rectangle(_header.Width - 46, 0, 46, 37);
-            using (var closePen = new Pen(Color.FromArgb(170, 178, 190), 1.4f))
+            using (var closePen = new Pen(Color.FromArgb(190, 204, 196), 1.4f))
             {
                 g.DrawLine(closePen, closeRect.X + 18, 14, closeRect.X + 28, 24);
                 g.DrawLine(closePen, closeRect.X + 28, 14, closeRect.X + 18, 24);
             }
-            using (var pen = new Pen(Color.FromArgb(70, 139, 92, 246), 1f))
+            using (var pen = new Pen(Color.FromArgb(90, 231, 194, 122), 1f))
             {
                 g.DrawLine(pen, 0, _header.Height - 1, _header.Width, _header.Height - 1);
             }
 
-            var rect = new RectangleF(28, 62, 52, 52);
-            using (var path = Rounded(rect, 14))
-            using (var fill = new LinearGradientBrush(new Rectangle(24, 20, 60, 60),
-                       Color.FromArgb(40, 30, 70), Color.FromArgb(14, 20, 30), 45f))
+            var rect = new Rectangle(28, 58, 56, 56);
+            if (_mark != null)
             {
-                g.FillPath(fill, path);
+                using (var path = Rounded(rect, 14))
+                using (var clip = new Region(path))
+                {
+                    var old = g.Clip;
+                    g.Clip = clip;
+                    g.DrawImage(_mark, rect);
+                    g.Clip = old;
+                }
             }
-            using (var pen = new Pen(Color.FromArgb(110, 139, 92, 246), 1.4f))
-            using (var path = Rounded(rect, 14))
+            else
             {
-                g.DrawPath(pen, path);
-            }
-            using (var font = new Font("Georgia", 26f, FontStyle.Italic, GraphicsUnit.Pixel))
-            using (var brush = new LinearGradientBrush(new Rectangle(24, 20, 60, 60),
-                       Color.FromArgb(196, 181, 253), Color.FromArgb(34, 211, 238), 50f))
-            using (var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            {
-                g.DrawString("α", font, brush, new RectangleF(rect.X, rect.Y - 1, rect.Width, rect.Height), format);
+                using (var path = Rounded(rect, 14))
+                using (var fill = new SolidBrush(Color.FromArgb(11, 21, 18)))
+                    g.FillPath(fill, path);
+                using (var font = new Font("Georgia", 26f, FontStyle.Bold, GraphicsUnit.Pixel))
+                using (var brush = new SolidBrush(Color.FromArgb(245, 230, 200)))
+                using (var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                    g.DrawString("G", font, brush, new RectangleF(rect.X, rect.Y - 1, rect.Width, rect.Height), format);
             }
         }
 
@@ -1095,7 +1112,7 @@ namespace GASW.Setup
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
                      ControlStyles.SupportsTransparentBackColor, true);
-            BackColor = Color.FromArgb(11, 12, 16);
+            BackColor = Color.FromArgb(8, 17, 13);
         }
 
         public int Value
@@ -1116,7 +1133,7 @@ namespace GASW.Setup
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var rect = new Rectangle(0, 0, Width - 1, Height - 1);
             using (var path = Rounded(rect, Height / 2f))
-            using (var track = new SolidBrush(Color.FromArgb(34, 37, 46)))
+            using (var track = new SolidBrush(Color.FromArgb(26, 38, 32)))
             {
                 g.FillPath(track, path);
             }
@@ -1125,7 +1142,7 @@ namespace GASW.Setup
             var fillRect = new Rectangle(0, 0, Math.Max(Height, fillWidth), Height - 1);
             using (var path = Rounded(fillRect, (Height - 1) / 2f))
             using (var brush = new LinearGradientBrush(new Rectangle(0, 0, Math.Max(2, Width), Height),
-                       Color.FromArgb(139, 92, 246), Color.FromArgb(34, 211, 238), 0f))
+                       Color.FromArgb(231, 194, 122), Color.FromArgb(94, 234, 212), 0f))
             {
                 g.FillPath(brush, path);
             }
