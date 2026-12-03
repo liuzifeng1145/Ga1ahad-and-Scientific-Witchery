@@ -225,7 +225,7 @@ GASW 的代码以 **MIT** 开源，当前 0.1 开发版不收费、没有付费�
 | :---: | :--- |
 | 📺 哔哩哔哩 | <https://space.bilibili.com/1039201913> |
 | 🎮 小黑盒 | <https://www.xiaoheihe.cn/app/user/profile/61224411> |
-| 🧑‍💻 Gitee | <https://gitee.com/liuzifeng114514> |
+| 🧑‍💻 作者主页 | <https://gitee.com/liuzifeng114514/> |
 | 🐛 问题反馈 | [GASW Issues](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/issues) |
 
 </div>
