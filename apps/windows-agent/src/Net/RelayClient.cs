@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Text;
 using System.Threading;
 using GASW.Core;
+using GASW.Capabilities;
 using GASW.Sensors;
 
 namespace GASW.Net
@@ -18,6 +19,7 @@ namespace GASW.Net
     {
         readonly Config _cfg;
         readonly SensorHub _hub;
+        readonly CapabilityRegistry _capabilities;
         readonly HttpClient _http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
         readonly object _gate = new object();
         Thread _loop;
@@ -38,6 +40,7 @@ namespace GASW.Net
         {
             _cfg = cfg;
             _hub = hub;
+            _capabilities = new CapabilityRegistry(hub);
             _hub.Tick += OnTick;
             _hub.Alert += OnAlert;
         }
@@ -515,6 +518,24 @@ namespace GASW.Net
                             _conn = null;
                             if (c != null) { try { c.Close(1008, "unauthorized"); } catch { } }
                         }
+                        break;
+                    }
+                case "capabilities":
+                    Send(Json.O(
+                        "type", "capabilities",
+                        "reply", id,
+                        "ok", true,
+                        "capabilities", _capabilities.List(),
+                        "audit", _capabilities.Audit()));
+                    break;
+                case "invoke":
+                    {
+                        Dictionary<string, object> capParams = null;
+                        if (msg.ContainsKey("params")) capParams = msg["params"] as Dictionary<string, object>;
+                        Dictionary<string, object> result = _capabilities.Invoke(Json.Str(msg, "capability", ""), capParams);
+                        result["type"] = "invoke";
+                        result["reply"] = id;
+                        Send(result);
                         break;
                     }
                 case "command":

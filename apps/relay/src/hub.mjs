@@ -526,6 +526,7 @@ export class Hub {
         return this._onCommand(peer, msg);
       case 'capabilities':
       case 'invoke': {
+        if (peer.role === 'agent') return this._onAgentReply(peer, msg);
         if (peer.role !== 'viewer') {
           return this._sendError(peer, 'unsupported', `${msg.type} is viewer-only`);
         }
@@ -546,8 +547,6 @@ export class Hub {
         return this._onAgentAlert(peer, msg);
       case 'ack':
       case 'history':
-      case 'capabilities':
-      case 'invoke':
       case 'error':
         if (peer.role !== 'agent') {
           return this._sendError(peer, 'unsupported', `${msg.type} is agent-only`);
