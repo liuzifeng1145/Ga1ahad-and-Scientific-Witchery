@@ -207,6 +207,31 @@
     window.addEventListener('pageshow', () => document.documentElement.classList.remove('page-leave'));
   }
 
+  /* Direct-download links: Gitee serves APK attachments with a zip MIME type,
+     which makes some browsers save them as *.apk.zip. Fetch the same Gitee URL
+     with CORS and hand the browser an explicit .apk filename instead. */
+  document.addEventListener('click', async (e) => {
+    const a = e.target.closest && e.target.closest('a[data-direct-download]');
+    if (!a) return;
+    e.preventDefault();
+    const name = a.getAttribute('download') || 'GASW-android-0.2.apk';
+    try {
+      const res = await fetch(a.href, { mode: 'cors', credentials: 'omit' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(new Blob([blob], { type: 'application/vnd.android.package-archive' }));
+      const dl = document.createElement('a');
+      dl.href = url;
+      dl.download = name;
+      document.body.appendChild(dl);
+      dl.click();
+      dl.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
+    } catch (_) {
+      location.href = a.href;
+    }
+  });
+
   /* Footer year */
   const year = $('#year');
   if (year) year.textContent = String(new Date().getFullYear());
