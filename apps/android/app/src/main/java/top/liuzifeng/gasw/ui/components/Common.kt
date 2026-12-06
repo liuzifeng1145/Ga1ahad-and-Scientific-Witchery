@@ -44,6 +44,10 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Logout
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
@@ -104,6 +108,10 @@ object GaswIcons {
     val Logout: ImageVector = Icons.Rounded.Logout
     val More: ImageVector = Icons.Rounded.MoreVert
     val Network: ImageVector = Icons.Rounded.Wifi
+    val Pause: ImageVector = Icons.Rounded.Pause
+    val Play: ImageVector = Icons.Rounded.PlayArrow
+    val Next: ImageVector = Icons.Rounded.SkipNext
+    val Previous: ImageVector = Icons.Rounded.SkipPrevious
     val Person: ImageVector = Icons.Rounded.Person
     val Processes: ImageVector = Icons.Rounded.FormatListBulleted
     val Refresh: ImageVector = Icons.Rounded.Refresh

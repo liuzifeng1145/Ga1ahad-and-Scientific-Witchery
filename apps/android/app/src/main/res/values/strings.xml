@@ -251,6 +251,10 @@
     <string name="cap_fan_apply">应用风扇转速</string>
     <string name="cap_fan_auto">恢复自动</string>
     <string name="cap_volume_apply">应用主音量</string>
+    <string name="cap_media_prev">上一首</string>
+    <string name="cap_media_playpause">播放 / 暂停</string>
+    <string name="cap_media_next">下一首</string>
+    <string name="cap_media_no_session">没有正在播放的媒体，按钮仍会发送到电脑</string>
     <string name="cap_ok">成功</string>
     <string name="cap_fail">失败：%1$s</string>
     <string name="cap_unknown_error">未知错误</string>

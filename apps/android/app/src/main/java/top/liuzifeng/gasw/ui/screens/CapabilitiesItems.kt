@@ -23,6 +23,15 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import top.liuzifeng.gasw.ui.components.GaswIcons
 import top.liuzifeng.gasw.R
 import top.liuzifeng.gasw.data.CapabilitiesInfo
 import top.liuzifeng.gasw.data.CapabilityAudit
@@ -87,7 +96,7 @@ fun LazyListScope.capabilitiesItems(
     }
 
     items(caps, key = { it.id }) { cap ->
-        CapabilityCard(cap, onInvoke)
+        CapabilityCard(cap, media, onInvoke)
     }
 
     val audit = info?.audit.orEmpty()
@@ -108,7 +117,7 @@ fun LazyListScope.capabilitiesItems(
 }
 
 @androidx.compose.runtime.Composable
-private fun CapabilityCard(cap: CapabilityInfo, onInvoke: (String, Map<String, Any>) -> Unit) {
+private fun CapabilityCard(cap: CapabilityInfo, media: MediaMetrics?, onInvoke: (String, Map<String, Any>) -> Unit) {
     val colors = GaswTheme.colors
     GaswCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -140,6 +149,11 @@ private fun CapabilityCard(cap: CapabilityInfo, onInvoke: (String, Map<String, A
         if (!cap.ready) return@GaswCard
 
         when (cap.id) {
+            "media.transport" -> {
+                MediaTransportControls(media) { action ->
+                    onInvoke(cap.id, mapOf("action" to action))
+                }
+            }
             "fan.manual" -> {
                 var pct by remember(cap.id) { mutableIntStateOf(55) }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -172,6 +186,48 @@ private fun CapabilityCard(cap: CapabilityInfo, onInvoke: (String, Map<String, A
                 }
             }
         }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun MediaTransportControls(media: MediaMetrics?, onAction: (String) -> Unit) {
+    val colors = GaswTheme.colors
+    Column {
+        if (media != null && media.title.isNotBlank()) {
+            Text(media.title, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = colors.text, maxLines = 1)
+            Text(
+                listOf(media.artist, media.status).filter { it.isNotBlank() }.joinToString(" · "),
+                fontSize = 11.sp,
+                color = colors.text3,
+                maxLines = 1,
+            )
+        } else {
+            Text(stringResource(R.string.cap_media_no_session), fontSize = 11.sp, color = colors.text3)
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            MediaRoundButton(GaswIcons.Previous, stringResource(R.string.cap_media_prev)) { onAction("prev") }
+            MediaRoundButton(
+                if (media?.status == "Playing") GaswIcons.Pause else GaswIcons.Play,
+                stringResource(R.string.cap_media_playpause),
+            ) { onAction("playpause") }
+            MediaRoundButton(GaswIcons.Next, stringResource(R.string.cap_media_next)) { onAction("next") }
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun MediaRoundButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+    val colors = GaswTheme.colors
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(colors.fill)
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = label, tint = colors.text, modifier = Modifier.size(22.dp))
     }
 }
 

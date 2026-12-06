@@ -251,6 +251,10 @@ Data stays on this machine by default; it only travels through a relay you deplo
     <string name="cap_fan_apply">Apply fan speed</string>
     <string name="cap_fan_auto">Restore auto</string>
     <string name="cap_volume_apply">Apply volume</string>
+    <string name="cap_media_prev">Previous</string>
+    <string name="cap_media_playpause">Play / pause</string>
+    <string name="cap_media_next">Next</string>
+    <string name="cap_media_no_session">No active media session; buttons are still sent to the PC</string>
     <string name="cap_ok">OK</string>
     <string name="cap_fail">Failed: %1$s</string>
     <string name="cap_unknown_error">Unknown error</string>

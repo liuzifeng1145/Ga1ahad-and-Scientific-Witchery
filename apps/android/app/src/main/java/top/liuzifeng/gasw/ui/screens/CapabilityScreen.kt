@@ -20,7 +20,7 @@ import top.liuzifeng.gasw.ui.components.GaswIcons
 import top.liuzifeng.gasw.ui.components.GaswTopBar
 
 /**
- * The 0.2 phone capability surface. Capabilities are their own screen instead
+ * The 0.3 phone capability surface. Capabilities are their own screen instead
  * of a tab buried under device telemetry.
  */
 @Composable
