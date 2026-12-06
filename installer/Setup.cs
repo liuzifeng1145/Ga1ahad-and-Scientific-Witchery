@@ -442,6 +442,18 @@ namespace GASW.Setup
             catch { return true; }
         }
 
+        private static bool IsPreservedUserData(string relative)
+        {
+            string rel = (relative ?? "").Replace('\\', '/').TrimStart('/');
+            if (rel.Length == 0) return false;
+            return rel.Equals("data", StringComparison.OrdinalIgnoreCase)
+                || rel.StartsWith("data/", StringComparison.OrdinalIgnoreCase)
+                || rel.Equals("logs", StringComparison.OrdinalIgnoreCase)
+                || rel.StartsWith("logs/", StringComparison.OrdinalIgnoreCase)
+                || rel.StartsWith("runtime/relay-data/", StringComparison.OrdinalIgnoreCase)
+                || rel.StartsWith("relay-data/", StringComparison.OrdinalIgnoreCase);
+        }
+
         public static int Run(string targetDir, bool desktopShortcut, bool autoStart, bool startMenu,
                               bool launch, bool silent, Action<int, string> progress = null, bool asService = false)
         {
@@ -453,7 +465,8 @@ namespace GASW.Setup
 
             try
             {
-                Report(4, "准备安装目录…");
+                bool upgrading = File.Exists(Path.Combine(targetDir, Program.AppExe));
+                Report(4, upgrading ? "检测到已有安装，将覆盖程序文件并保留用户数据" : "准备安装目录…");
                 Directory.CreateDirectory(targetDir);
 
                 Report(10, "释放程序文件…");
@@ -477,11 +490,10 @@ namespace GASW.Setup
                         else
                         {
                             Directory.CreateDirectory(Path.GetDirectoryName(destPath));
-                            // 覆盖安装时保留用户数据（账户 / 设备绑定 / JWT 密钥）
-            if (destPath.IndexOf(Path.Combine("runtime", "relay-data"), StringComparison.OrdinalIgnoreCase) >= 0
-                && File.Exists(destPath))
-                continue;
-            entry.ExtractToFile(destPath, true);
+                            // 覆盖安装时保留用户数据：便携 data/、日志和 relay 账号绑定。
+                            if (File.Exists(destPath) && IsPreservedUserData(relative))
+                                continue;
+                            entry.ExtractToFile(destPath, true);
                         }
                         if (done % 4 == 0) Report(10 + (int)(70.0 * done / total), "释放 " + entry.Name);
                     }
