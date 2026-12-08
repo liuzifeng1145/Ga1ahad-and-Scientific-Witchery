@@ -7,6 +7,18 @@
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+const RELAY_STATE_LABEL = { offline: '未连接', connecting: '连接中', awaitinglogin: '等待授权', live: '在线', error: '异常' };
+const PROVIDER_META = {
+  ms: { label: 'Microsoft 账户', icon: '#i-link', className: 'provider-ms' },
+  qq: { label: 'QQ 登录', icon: '#i-link', className: 'provider-qq' },
+  wechat: { label: '微信登录', icon: '#i-link', className: 'provider-wechat' },
+  demo: { label: '演示账户', icon: '#i-chart', className: 'provider-demo' },
+};
+
+let relayProviders = null;
+let relayLocal = null;
+let pairCode = null;
+
 const state = {
   hello: null,
   device: null,
@@ -729,22 +741,7 @@ async function loadPairing() {
   } catch { }
 }
 
-/* ------------------------------------------------------------------ relay */
-const RELAY_STATE_LABEL = {
-  offline: '未连接', connecting: '连接中', awaitinglogin: '等待授权', live: '在线', error: '异常',
-};
-
-const PROVIDER_META = {
-  ms: { label: 'Microsoft 账户', icon: '#i-link', className: 'provider-ms' },
-  qq: { label: 'QQ 登录', icon: '#i-link', className: 'provider-qq' },
-  wechat: { label: '微信登录', icon: '#i-link', className: 'provider-wechat' },
-  demo: { label: '演示账户', icon: '#i-chart', className: 'provider-demo' },
-};
-
-let relayProviders = null;
-let relayLocal = null;
-let pairCode = null;
-
+/* relay */
 async function loadProviders() {
   try {
     const data = await (await fetch('/api/relay/providers')).json();
@@ -763,13 +760,17 @@ async function loadLocalStatus() {
 async function renderRelay() {
   const card = $('#relayCard');
   if (!card) return;
+  card.innerHTML = '<header class="card-head"><h3>云端中继 · 账号</h3><em>加载中</em></header><p class="source-detail">正在读取中继登录状态…</p>';
   let st = {};
   try { st = await (await fetch('/api/relay/status')).json(); } catch { }
   if (st.relayUrl) state.relayUrl = st.relayUrl;
   if (relayProviders === null) await loadProviders();
   if (relayLocal === null) await loadLocalStatus();
   if (state.remote === undefined) {
-    try { state.remote = await (await fetch('/api/relay/remote')).json(); } catch { state.remote = {}; }
+    try {
+      const remotePromise = fetch('/api/relay/remote').then(r => r.json()).catch(() => ({}));
+      state.remote = await Promise.race([remotePromise, new Promise(resolve => setTimeout(() => resolve({}), 1200))]);
+    } catch { state.remote = {}; }
   }
   const remote = state.remote || {};
   const remoteSection = `<div class="relay-local">
