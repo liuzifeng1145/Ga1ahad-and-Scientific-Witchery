@@ -118,6 +118,7 @@ namespace GASW
                 if (arg == "--dump" || arg == "-d") mode = "dump";
                 else if (arg == "--selftest") mode = "selftest";
                 else if (arg == "--capabilities") mode = "capabilities";
+                else if (arg == "--quiet-check") mode = "quiet-check";
                 else if (arg == "--console" || arg == "-c") console = true;
                 else if (arg == "--headless") mode = "headless";
                 else if (arg == "--service") mode = "service";
@@ -139,6 +140,7 @@ namespace GASW
                 case "dump": ConsoleBoot.Attach(); return Dump();
                 case "selftest": ConsoleBoot.Attach(); return SelfTest();
                 case "capabilities": ConsoleBoot.Attach(); return DumpCapabilities();
+                case "quiet-check": QuietHoursService.ApplyOnce(_cfg); return 0;
                 case "install-service": ConsoleBoot.Attach(); return InstallService();
                 case "uninstall-service": ConsoleBoot.Attach(); return UninstallService();
                 case "service": return RunService();
@@ -234,6 +236,7 @@ return 0;
                 Log.Info("GASW agent starting · data dir " + Config.DataDir);
                 _hub.Start();
                 SmtcBridge.EnsureStarted();
+                QuietHoursService.Start(_cfg);
                 Thread.Sleep(600);
 
                 var relay = new RelayClient(_cfg, _hub);

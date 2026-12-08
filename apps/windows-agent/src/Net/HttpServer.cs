@@ -521,6 +521,10 @@ namespace GASW.Net
                     "afterburnerInstalled", AfterburnerPath() != null,
                     "afterburnerRunning", System.Diagnostics.Process.GetProcessesByName("MSIAfterburner").Length > 0,
                     "customFont", _cfg.CustomFont,
+                    "quietEnabled", _cfg.QuietEnabled,
+                    "quietStart", _cfg.QuietStart,
+                    "quietEnd", _cfg.QuietEnd,
+                    "quietMax", _cfg.QuietMax,
                     "background", !string.IsNullOrEmpty(_cfg.BackgroundImage) && System.IO.File.Exists(BackgroundFile())));
                 return;
             }
@@ -532,6 +536,8 @@ namespace GASW.Net
                 {
                     _cfg.SampleMs = (int)Math.Round(sampleMs);
                 }
+                if (msg != null && msg.ContainsKey("quietEnabled")) _cfg.QuietEnabled = Json.Bool(msg, "quietEnabled", _cfg.QuietEnabled);
+                if (msg != null && msg.ContainsKey("quietMax")) _cfg.QuietMax = Math.Max(1, Math.Min(100, (int)Json.Num(msg, "quietMax", _cfg.QuietMax)));
                 if (msg != null && msg.ContainsKey("autoStart"))
                 {
                     bool wanted = Json.Bool(msg, "autoStart", Autostart.IsEnabled());

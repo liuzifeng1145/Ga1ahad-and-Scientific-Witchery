@@ -32,7 +32,7 @@ namespace GASW.Sensors
     /// <summary>Owns the provider chain, resolves canonical metric values, keeps history and threshold alerts.</summary>
     public sealed class SensorHub
     {
-        public const string AgentVersion = "0.3";
+        public const string AgentVersion = "0.3.1";
 
         readonly Config _cfg;
         int _fanProfile;
@@ -1082,6 +1082,29 @@ namespace GASW.Sensors
                 "device", Json.O("id", _deviceId, "name", _deviceName),
                 "capabilities", new List<object> { "tick", "history", "processes", "sensors", "commands" },
                 "retention", Json.O("liveSec", 600, "historySec", 86400, "historyStepSec", 5));
+        }
+
+        public bool SetQuietHours(bool enabled, string channel, int maxPercent, out string error)
+        {
+            error = null;
+            string ch = (channel ?? "").Trim().ToLowerInvariant();
+            if (ch != "agent" && ch != "task") ch = "agent";
+            _cfg.QuietEnabled = enabled;
+            _cfg.QuietChannel = ch;
+            if (maxPercent >= 1 && maxPercent <= 100) _cfg.QuietMax = maxPercent;
+            _cfg.Save();
+            if (ch == "task")
+            {
+                if (!QuietHoursScheduler.Apply(enabled))
+                {
+                    error = "计划任务创建失败，已切回内置后台";
+                    _cfg.QuietChannel = "agent";
+                    _cfg.Save();
+                    return false;
+                }
+            }
+            else { QuietHoursScheduler.Apply(false); }
+            return true;
         }
 
         public bool HandleCommand(Dictionary<string, object> msg)

@@ -19,7 +19,7 @@ namespace GASW.Setup
     internal static class Program
     {
         public const string ProductName = "GASW";
-        public const string Version = "0.3";
+        public const string Version = "0.3.1";
         /// <summary>
         /// 安装/覆盖前先结束旧的 node 与 cloudflared，避免文件占用导致覆盖失败。
         /// node 只杀「可执行文件在我们安装目录里」的实例，不动用户自己的 node 服务。

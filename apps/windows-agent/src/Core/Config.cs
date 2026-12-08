@@ -41,6 +41,11 @@ namespace GASW.Core
         public string Language = "zh";
         public string BackgroundImage = "";  // 自定义背景图（相对 runtime 目录）
         public string CustomFont = "";       // 自定义控制台字体（DataDir 下的文件名）
+        public bool QuietEnabled = false;   // 0.3.1 静默时段音量上限（默认关闭，能力页可开）
+        public string QuietChannel = "agent"; // agent | task
+        public int QuietStart = 0;
+        public int QuietEnd = 6;
+        public int QuietMax = 50;
         public string FanCurve = "30:30,35:40,40:45,45:55,50:65,55:75,60:90,65:100";
         public int WindowWidth = 1320;
         public int WindowHeight = 860;
@@ -128,6 +133,11 @@ namespace GASW.Core
                         cfg.FanCurve = Json.Str(root, "fanCurve", cfg.FanCurve);
             cfg.BackgroundImage = Json.Str(root, "backgroundImage", cfg.BackgroundImage);
             cfg.CustomFont = Json.Str(root, "customFont", cfg.CustomFont);
+            cfg.QuietEnabled = Json.Bool(root, "quietEnabled", cfg.QuietEnabled);
+            cfg.QuietChannel = Json.Str(root, "quietChannel", cfg.QuietChannel);
+            cfg.QuietStart = (int)Json.Num(root, "quietStart", cfg.QuietStart);
+            cfg.QuietEnd = (int)Json.Num(root, "quietEnd", cfg.QuietEnd);
+            cfg.QuietMax = (int)Json.Num(root, "quietMax", cfg.QuietMax);
                         cfg.WindowWidth = (int)Json.Num(root, "windowWidth", cfg.WindowWidth);
                         cfg.WindowHeight = (int)Json.Num(root, "windowHeight", cfg.WindowHeight);
                         var th = Json.Arr(root, "thresholds");

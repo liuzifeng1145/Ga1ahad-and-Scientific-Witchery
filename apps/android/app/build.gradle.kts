@@ -30,8 +30,8 @@ android {
         applicationId = "top.liuzifeng.gasw"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "0.3"
+        versionCode = 6
+        versionName = "0.3.1"
         vectorDrawables.useSupportLibrary = false
         multiDexEnabled = true
     }

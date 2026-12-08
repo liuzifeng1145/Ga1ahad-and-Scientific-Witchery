@@ -144,6 +144,13 @@ private fun CapabilityCard(cap: CapabilityInfo, media: MediaMetrics?, onInvoke: 
         if (!cap.ready) return@GaswCard
 
         when (cap.id) {
+            "quiet.hours" -> {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { onInvoke(cap.id, mapOf("enabled" to true, "channel" to "agent")) }) { Text("开启 · 内置") }
+                    TextButton(onClick = { onInvoke(cap.id, mapOf("enabled" to true, "channel" to "task")) }) { Text("开启 · 计划任务") }
+                    TextButton(onClick = { onInvoke(cap.id, mapOf("enabled" to false)) }) { Text("关闭") }
+                }
+            }
             "process.launch" -> {
                 QuickLaunchControls(cap, onInvoke)
             }

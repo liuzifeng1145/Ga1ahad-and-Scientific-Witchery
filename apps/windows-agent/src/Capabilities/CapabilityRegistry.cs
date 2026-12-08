@@ -116,6 +116,15 @@ namespace GASW.Capabilities
                     Param("enabled", "boolean", true, "true 开启，false 关闭")
                 }, "1.0");
 
+            Add("quiet.hours", "静默音量", "音量",
+                "可选的夜间静默音量：在设定时段把主音量限制在指定百分比。支持内置后台或 Windows 计划任务两种通道。",
+                "ready", "low", new List<Dictionary<string, object>>
+                {
+                    Param("enabled", "boolean", true, "true 开启，false 关闭"),
+                    Param("channel", "enum", false, "agent | task", null, null, new[] { "agent", "task" }),
+                    Param("maxPercent", "number", false, "静默音量上限，默认 50", 1, 100)
+                }, "0.3.1");
+
             Add("process.launch", "快捷启动", "进程",
                 "启动已检测到的本地应用（QQ、微信、Steam、Chrome、Edge、资源管理器）。不是任意命令执行，只接受已登记别名。",
                 "ready", "high", new List<Dictionary<string, object>>
@@ -245,6 +254,17 @@ namespace GASW.Capabilities
                     ok = _hub.HandleCommand(Json.O("action", "rename", "value", name));
                     if (!ok) error = "重命名失败";
                     result = Json.O("name", name);
+                    break;
+                }
+                case "quiet.hours":
+                {
+                    bool enabled = p != null && Json.Bool(p, "enabled", false);
+                    string channel = p != null ? Json.Str(p, "channel", "agent") : "agent";
+                    int max = p != null ? (int)Json.Num(p, "maxPercent", 50) : 50;
+                    string quietError;
+                    ok = _hub.SetQuietHours(enabled, channel, max, out quietError);
+                    if (!ok) error = quietError;
+                    result = Json.O("enabled", enabled, "channel", channel, "maxPercent", max);
                     break;
                 }
                 case "process.launch":
