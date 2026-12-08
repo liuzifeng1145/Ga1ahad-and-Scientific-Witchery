@@ -84,7 +84,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _screen = MutableStateFlow<Screen>(Screen.Root)
     val screen: StateFlow<Screen> = _screen
 
-    private val _rootTab = MutableStateFlow(RootTab.CAPABILITIES)
+    private val _rootTab = MutableStateFlow(RootTab.DEVICES)
     val rootTab: StateFlow<RootTab> = _rootTab
 
     // ---------------------------------------------------------------------- servers

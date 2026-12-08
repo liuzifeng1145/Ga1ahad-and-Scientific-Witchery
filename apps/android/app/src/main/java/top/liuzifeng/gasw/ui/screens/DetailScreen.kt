@@ -170,7 +170,6 @@ fun DeviceDetailScreen(vm: AppViewModel, serverId: String) {
             onBack = vm::back,
             backDescription = stringResource(R.string.action_back),
             actions = {
-                BarAction(GaswIcons.Layers, stringResource(R.string.section_capabilities)) { vm.openCapabilities() }
                 BarAction(GaswIcons.Refresh, stringResource(R.string.cd_refresh)) { vm.reconnect() }
             },
         )

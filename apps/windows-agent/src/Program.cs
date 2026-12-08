@@ -132,6 +132,7 @@ namespace GASW
             bool interactive = mode == "gui" || mode == "headless";
             Log.Init(Config.DataDir, interactive ? LogLevel.Info : LogLevel.Debug, console || !interactive);
             _cfg = Config.Load();
+            QuickLaunch.Attach(_cfg);
             _hub = new SensorHub(_cfg);
 
             switch (mode)

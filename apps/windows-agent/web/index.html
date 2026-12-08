@@ -122,9 +122,15 @@
         </div>
       </div>
 
-            <article class="card quick-card" id="quickCard" hidden>
-        <header class="card-head"><h3>快捷启动</h3><em>一键打开</em></header>
+            <article class="card quick-card" id="quickCard">
+        <header class="card-head"><h3>快捷启动</h3><em>可自定义</em></header>
         <div class="quick-grid" id="quickGrid"></div>
+        <div class="quick-add">
+          <input id="quickName" placeholder="名称，例如网易云" />
+          <input id="quickPath" placeholder="程序路径，例如 C:\...\cloudmusic.exe" />
+          <button class="btn" id="quickAdd">添加</button>
+        </div>
+        <div class="quick-hint">默认不添加任何应用；卸载某个软件不会影响其他项。</div>
       </article>
 
 <div class="grid-2">

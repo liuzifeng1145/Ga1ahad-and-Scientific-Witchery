@@ -129,8 +129,7 @@ namespace GASW.Capabilities
                 "启动已检测到的本地应用（QQ、微信、Steam、Chrome、Edge、资源管理器）。不是任意命令执行，只接受已登记别名。",
                 "ready", "high", new List<Dictionary<string, object>>
                 {
-                    Param("target", "enum", true, "可选：qq | wechat | steam | chrome | edge | explorer", null, null,
-                        new[] { "qq", "wechat", "steam", "chrome", "edge", "explorer" })
+                    Param("target", "string", true, "电脑端已配置的快捷启动项 ID 或名称")
                 }, "0.3");
         }
 

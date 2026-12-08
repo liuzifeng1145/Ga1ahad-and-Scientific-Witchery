@@ -206,6 +206,7 @@ private fun QuickLaunchControls(cap: CapabilityInfo, onInvoke: (String, Map<Stri
         Text(stringResource(R.string.cap_quick_hint), fontSize = 11.sp, color = colors.text3)
         Spacer(Modifier.height(6.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (options.isEmpty()) Text("请先在电脑端添加快捷启动项", fontSize = 11.sp, color = colors.text3)
             options.forEach { target ->
                 TextButton(onClick = { onInvoke(cap.id, mapOf("target" to target)) }) {
                     Text(labels[target] ?: target)

@@ -20,7 +20,7 @@ sealed interface Screen {
     data class Capabilities(val serverId: String) : Screen
 }
 
-enum class RootTab { CAPABILITIES, DEVICES, SETTINGS }
+enum class RootTab { DEVICES, SETTINGS }
 
 enum class DetailTab { OVERVIEW, SENSORS, PROCESSES, HISTORY }
 

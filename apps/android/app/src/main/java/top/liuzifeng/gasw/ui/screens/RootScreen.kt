@@ -68,7 +68,6 @@ fun RootScreen(vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
             when (tab) {
-                RootTab.CAPABILITIES -> CapabilityScreen(vm, embedded = true)
                 RootTab.DEVICES -> DevicesPane(vm)
                 RootTab.SETTINGS -> SettingsPane(vm)
             }
@@ -92,6 +91,7 @@ private fun DevicesPane(vm: AppViewModel) {
             title = stringResource(R.string.app_name),
             collapsed = collapse,
             actions = {
+                BarAction(GaswIcons.Layers, stringResource(R.string.section_capabilities)) { vm.openCapabilities() }
                 BarAction(GaswIcons.Add, stringResource(R.string.cd_add_device)) { vm.openAddDevice() }
                 BarAction(GaswIcons.Refresh, stringResource(R.string.cd_refresh)) { vm.refresh() }
             },

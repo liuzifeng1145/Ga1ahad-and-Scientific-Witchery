@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -17,6 +18,20 @@ namespace GASW.Core
             Key = Json.Str(o, "key", "cpu.temp"),
             Warn = Json.Num(o, "warn", 85),
             Crit = Json.Num(o, "crit", 95),
+        };
+    }
+
+    public sealed class QuickLaunchItem
+    {
+        public string Id = Guid.NewGuid().ToString("N");
+        public string Name = "";
+        public string Path = "";
+        public Dictionary<string, object> ToJson() => Json.O("id", Id, "name", Name, "path", Path);
+        public static QuickLaunchItem FromJson(Dictionary<string, object> o) => new QuickLaunchItem
+        {
+            Id = Json.Str(o, "id", Guid.NewGuid().ToString("N")),
+            Name = Json.Str(o, "name", ""),
+            Path = Json.Str(o, "path", ""),
         };
     }
 
@@ -42,6 +57,7 @@ namespace GASW.Core
         public string BackgroundImage = "";  // 自定义背景图（相对 runtime 目录）
         public string CustomFont = "";       // 自定义控制台字体（DataDir 下的文件名）
         public bool QuietEnabled = false;   // 0.3.1 静默时段音量上限（默认关闭，能力页可开）
+        public List<QuickLaunchItem> QuickLaunch = new List<QuickLaunchItem>();
         public string QuietChannel = "agent"; // agent | task
         public int QuietStart = 0;
         public int QuietEnd = 6;
@@ -134,6 +150,15 @@ namespace GASW.Core
             cfg.BackgroundImage = Json.Str(root, "backgroundImage", cfg.BackgroundImage);
             cfg.CustomFont = Json.Str(root, "customFont", cfg.CustomFont);
             cfg.QuietEnabled = Json.Bool(root, "quietEnabled", cfg.QuietEnabled);
+            cfg.QuickLaunch = new List<QuickLaunchItem>();
+            if (root.ContainsKey("quickLaunch") && root["quickLaunch"] is System.Collections.IEnumerable)
+            {
+                foreach (var raw in (System.Collections.IEnumerable)root["quickLaunch"])
+                {
+                    var item = raw as Dictionary<string, object>;
+                    if (item != null) cfg.QuickLaunch.Add(QuickLaunchItem.FromJson(item));
+                }
+            }
             cfg.QuietChannel = Json.Str(root, "quietChannel", cfg.QuietChannel);
             cfg.QuietStart = (int)Json.Num(root, "quietStart", cfg.QuietStart);
             cfg.QuietEnd = (int)Json.Num(root, "quietEnd", cfg.QuietEnd);

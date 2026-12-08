@@ -6,106 +6,67 @@ using System.IO;
 namespace GASW.Core
 {
     /// <summary>
-    /// Quick-launch aliases for the PC console and the process.launch capability.
-    /// Only known local applications are accepted; this is not an arbitrary shell.
+    /// User-defined quick-launch shortcuts. The list starts empty; every entry is
+    /// explicitly added and removed by the user, so uninstalling an app never
+    /// breaks unrelated shortcuts.
     /// </summary>
     internal static class QuickLaunch
     {
-        sealed class AppDef
-        {
-            public string Id;
-            public string Name;
-            public string[] Paths;
-            public string Args;
-        }
+        static Config _cfg;
 
-        static readonly AppDef[] Defs =
-        {
-            new AppDef { Id = "qq", Name = "QQ", Paths = new[] {
-                @"C:\Program Files\Tencent\QQNT\QQ.exe",
-                @"C:\Program Files (x86)\Tencent\QQNT\QQ.exe",
-                @"C:\Program Files (x86)\Tencent\QQ\Bin\QQ.exe",
-                @"C:\Program Files\Tencent\QQ\Bin\QQ.exe",
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Tencent\QQ\QQ.exe"),
-            } },
-            new AppDef { Id = "wechat", Name = "微信", Paths = new[] {
-                @"C:\Program Files\Tencent\WeChat\WeChat.exe",
-                @"C:\Program Files (x86)\Tencent\WeChat\WeChat.exe",
-                @"C:\Program Files\Tencent\Weixin\Weixin.exe",
-                @"C:\Program Files (x86)\Tencent\Weixin\Weixin.exe",
-            } },
-            new AppDef { Id = "steam", Name = "Steam", Paths = new[] {
-                @"C:\Program Files (x86)\Steam\steam.exe",
-                @"C:\Program Files\Steam\steam.exe",
-            } },
-            new AppDef { Id = "chrome", Name = "Chrome", Paths = new[] {
-                @"C:\Program Files\Google\Chrome\Application\chrome.exe",
-                @"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
-            } },
-            new AppDef { Id = "edge", Name = "Edge", Paths = new[] {
-                @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-                @"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
-            } },
-            new AppDef { Id = "explorer", Name = "文件资源管理器", Paths = new[] { "explorer.exe" } },
-        };
-
-        static string Resolve(AppDef def, out string path)
-        {
-            path = null;
-            foreach (var candidate in def.Paths)
-            {
-                try
-                {
-                    if (candidate.IndexOf(Path.DirectorySeparatorChar) < 0 || File.Exists(candidate))
-                    {
-                        path = candidate;
-                        return null;
-                    }
-                }
-                catch { }
-            }
-            return "not_installed";
-        }
+        public static void Attach(Config cfg) { _cfg = cfg; }
 
         public static List<Dictionary<string, object>> List()
         {
             var result = new List<Dictionary<string, object>>();
-            foreach (var def in Defs)
-            {
-                string path;
-                if (Resolve(def, out path) != null) continue;
-                result.Add(Json.O("id", def.Id, "name", def.Name, "path", path));
-            }
+            if (_cfg == null) return result;
+            foreach (var item in _cfg.QuickLaunch)
+                result.Add(Json.O("id", item.Id, "name", item.Name, "path", item.Path));
             return result;
+        }
+
+        public static string Add(string name, string path, out string id)
+        {
+            id = null;
+            if (_cfg == null) return "not_ready";
+            string n = (name ?? "").Trim();
+            string p = (path ?? "").Trim().Trim('"');
+            if (n.Length < 1 || n.Length > 40) return "bad_name";
+            if (p.Length < 3) return "bad_path";
+            try
+            {
+                if (!File.Exists(p)) return "not_found";
+                if (_cfg.QuickLaunch.Exists(x => string.Equals(x.Path, p, StringComparison.OrdinalIgnoreCase))) return "duplicate";
+                var item = new QuickLaunchItem { Name = n, Path = p };
+                _cfg.QuickLaunch.Add(item);
+                _cfg.Save();
+                id = item.Id;
+                return null;
+            }
+            catch (Exception ex) { return ex.Message; }
+        }
+
+        public static string Remove(string id)
+        {
+            if (_cfg == null) return "not_ready";
+            int removed = _cfg.QuickLaunch.RemoveAll(x => x.Id == id);
+            if (removed == 0) return "not_found";
+            _cfg.Save();
+            return null;
         }
 
         public static string Launch(string id)
         {
-            string key = (id ?? "").Trim().ToLowerInvariant();
-            foreach (var def in Defs)
+            if (_cfg == null) return "not_ready";
+            var item = _cfg.QuickLaunch.Find(x => x.Id == id || string.Equals(x.Name, id, StringComparison.OrdinalIgnoreCase));
+            if (item == null) return "unknown_target";
+            try
             {
-                if (!string.Equals(def.Id, key, StringComparison.OrdinalIgnoreCase)) continue;
-                string path;
-                string error = Resolve(def, out path);
-                if (error != null) return error;
-                try
-                {
-                    var psi = new ProcessStartInfo(path)
-                    {
-                        UseShellExecute = true,
-                        WorkingDirectory = Path.GetDirectoryName(path) ?? "",
-                        Arguments = def.Args ?? "",
-                    };
-                    Process.Start(psi);
-                    Log.Info("quick launch: " + def.Id);
-                    return null;
-                }
-                catch (Exception ex)
-                {
-                    return ex.Message;
-                }
+                Process.Start(new ProcessStartInfo(item.Path) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(item.Path) ?? "" });
+                Log.Info("quick launch: " + item.Name);
+                return null;
             }
-            return "unknown_target";
+            catch (Exception ex) { return ex.Message; }
         }
     }
 }

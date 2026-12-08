@@ -940,6 +940,23 @@ namespace GASW.Net
                 WriteJson(stream, 200, Json.O("ok", true, "apps", QuickLaunch.List()));
                 return;
             }
+            if (path == "/api/quicklaunch/add" && req.Method == "POST")
+            {
+                var msg = SafeParse(req.Body);
+                string name = msg != null ? Json.Str(msg, "name", "") : "";
+                string target = msg != null ? Json.Str(msg, "path", "") : "";
+                string newId; string addError = QuickLaunch.Add(name, target, out newId);
+                WriteJson(stream, addError == null ? 200 : 400, addError == null ? Json.O("ok", true, "id", newId) : Json.O("ok", false, "error", addError));
+                return;
+            }
+            if (path == "/api/quicklaunch/remove" && req.Method == "POST")
+            {
+                var msg = SafeParse(req.Body);
+                string id = msg != null ? Json.Str(msg, "id", "") : "";
+                string rErr = QuickLaunch.Remove(id);
+                WriteJson(stream, rErr == null ? 200 : 400, rErr == null ? Json.O("ok", true) : Json.O("ok", false, "error", rErr));
+                return;
+            }
             if (path == "/api/quicklaunch/launch" && req.Method == "POST")
             {
                 var msg = SafeParse(req.Body);

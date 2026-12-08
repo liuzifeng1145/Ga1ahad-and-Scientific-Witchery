@@ -1896,26 +1896,37 @@ async function loadQuickLaunch() {
   try {
     const data = await (await fetch('/api/quicklaunch', { cache: 'no-store' })).json();
     const apps = data.apps || [];
-    const card = document.getElementById('quickCard');
     const grid = document.getElementById('quickGrid');
-    if (!card || !grid) return;
-    card.hidden = apps.length === 0;
-    grid.innerHTML = apps.map(a => `<button class="quick-btn" data-quick="${a.id}"><span class="qdot"></span>${a.name}</button>`).join('');
+    if (!grid) return;
+    grid.innerHTML = apps.map(a => `<span class="quick-item"><button class="quick-btn" data-quick="${a.id}"><span class="qdot"></span>${a.name}</button><button class="quick-del" data-quick-del="${a.id}" title="删除">×</button></span>`).join('') || '<span style="font-size:12px;color:var(--text-3)">还没有快捷启动项，添加一个吧</span>';
   } catch { }
 }
+async function addQuickLaunch() {
+  const name = document.getElementById('quickName')?.value.trim();
+  const path = document.getElementById('quickPath')?.value.trim();
+  if (!name || !path) { toast('填写名称和程序路径', 'warn'); return; }
+  const r = await (await fetch('/api/quicklaunch/add', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, path }) })).json();
+  if (r.ok) { document.getElementById('quickName').value = ''; document.getElementById('quickPath').value = ''; toast('已添加快捷启动'); loadQuickLaunch(); }
+  else toast(r.error === 'not_found' ? '路径不存在，请检查' : '添加失败：' + (r.error || ''), 'warn');
+}
 document.addEventListener('click', async (e) => {
+  const del = e.target.closest('[data-quick-del]');
+  if (del) {
+    const r = await (await fetch('/api/quicklaunch/remove', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: del.dataset.quickDel }) })).json();
+    if (r.ok) loadQuickLaunch(); else toast('删除失败', 'warn');
+    return;
+  }
   const b = e.target.closest('[data-quick]');
   if (!b) return;
   b.disabled = true;
   try {
-    const r = await (await fetch('/api/quicklaunch/launch', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id: b.dataset.quick }),
-    })).json();
-    if (r.ok) toast('已启动 ' + b.textContent.trim());
-    else toast((r.error === 'not_installed' ? '未检测到该应用' : '启动失败：') + (r.error || ''), 'warn');
+    const r = await (await fetch('/api/quicklaunch/launch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: b.dataset.quick }) })).json();
+    if (r.ok) toast('已启动 ' + b.textContent.trim()); else toast('启动失败：' + (r.error || ''), 'warn');
   } catch { toast('启动失败', 'warn'); }
   setTimeout(() => { b.disabled = false; }, 700);
+});
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('quickAdd')?.addEventListener('click', addQuickLaunch);
 });
 setTimeout(loadQuickLaunch, 900);
 
