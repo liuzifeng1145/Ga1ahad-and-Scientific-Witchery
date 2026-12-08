@@ -135,6 +135,21 @@ namespace GASW.Capabilities
 
         public List<object> List()
         {
+            // Make the phone-visible quick launch options reflect the PC's current
+            // user-defined shortcuts instead of a frozen enum.
+            var launch = _defs.FirstOrDefault(d => Convert.ToString(d["id"]) == "process.launch");
+            if (launch != null)
+            {
+                var ps = launch.ContainsKey("params") ? launch["params"] as List<Dictionary<string, object>> : null;
+                var target = ps != null ? ps.FirstOrDefault(x => Convert.ToString(x["name"]) == "target") : null;
+                if (target != null)
+                {
+                    var options = new List<object>();
+                    foreach (var item in QuickLaunch.List())
+                        options.Add(Convert.ToString(item["name"]));
+                    target["options"] = options;
+                }
+            }
             return _defs.Cast<object>().ToList();
         }
 
