@@ -76,7 +76,7 @@ if (-not $running) {
 
 if (-not $running) { Write-Error 'relay failed to start'; exit 1 }
 
-# 公网隧道（后台运行，日志落盘，解析 trycloudflare 域名写进 relay-public.txt）
+# 公网隧道：只允许 Cloudflare 命名隧道，不再使用本地 quick tunnel。
 if (-not $NoTunnel) {
   $cf0 = Join-Path $here 'cloudflared.exe'
   $namedCfg = Join-Path $here 'cloudflared-config.yml'
@@ -89,26 +89,8 @@ if (-not $NoTunnel) {
     Say 'PUBLIC_URL https://relay.liuzifeng.top'
     exit 0
   }
-  $cf = Join-Path $here 'cloudflared.exe'
-  if (Test-Path $cf) {
-    $cfRunning = Get-Process cloudflared -ErrorAction SilentlyContinue
-    if (-not $cfRunning) {
-      Start-Process -FilePath $cf -ArgumentList @(
-        'tunnel', '--url', "http://127.0.0.1:$running", '--no-autoupdate', '--logfile', $tunnelLog
-      ) -WindowStyle Hidden
-    }
-    for ($i = 0; $i -lt 40; $i++) {
-      Start-Sleep -Milliseconds 500
-      if (-not (Test-Path $tunnelLog)) { continue }
-      $m = Select-String -Path $tunnelLog -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' -AllMatches | Select-Object -First 1
-      if ($m) {
-        $url = $m.Matches[0].Value
-        Set-Content -Path $publicFile -Value $url -Encoding ASCII
-        Say "PUBLIC_URL $url"
-        break
-      }
-    }
-  }
+  Write-Error 'cloudflared-config.yml missing: local quick tunnel is disabled; configure the named Cloudflare tunnel first'
+  exit 1
 }
 
 exit 0

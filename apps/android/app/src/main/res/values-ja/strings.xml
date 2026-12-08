@@ -224,6 +224,7 @@
     <string name="cap_fan_apply">ファン速度を適用</string>
     <string name="cap_fan_auto">自動に戻す</string>
     <string name="cap_volume_apply">音量を適用</string>
+    <string name="cap_quick_hint">タップして PC で起動</string>
     <string name="cap_media_prev">前へ</string>
     <string name="cap_media_playpause">再生 / 一時停止</string>
     <string name="cap_media_next">次へ</string>

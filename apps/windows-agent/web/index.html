@@ -122,7 +122,12 @@
         </div>
       </div>
 
-      <div class="grid-2">
+            <article class="card quick-card" id="quickCard" hidden>
+        <header class="card-head"><h3>快捷启动</h3><em>一键打开</em></header>
+        <div class="quick-grid" id="quickGrid"></div>
+      </article>
+
+<div class="grid-2">
         <article class="card metric-card" data-series="cpu">
           <header><span class="chip chip-cpu"><svg><use href="#i-cpu"/></svg></span><div><h3>处理器</h3><p id="cpuModel">—</p></div><em id="cpuClock">—</em></header>
           <div class="big" id="cpuBig">—</div>
@@ -402,7 +407,7 @@
       <div class="card list-card">
         <header class="card-head"><h3>关于</h3></header>
         <div class="list">
-          <div class="row"><div class="row-main"><b>GASW</b><small>v0.1 · Windows 主端</small></div><em class="mono" id="aboutDevice"></em></div>
+          <div class="row"><div class="row-main"><b>GASW</b><small>v0.3 · Windows 主端</small></div><em class="mono" id="aboutDevice"></em></div>
           <div class="row"><div class="row-main"><b>名字来源</b><small>Mili《Ga1ahad and Scientific Witchery》</small></div></div>
           <div class="row"><div class="row-main"><b>数据源</b><small id="aboutSources">—</small></div></div>
         </div>
@@ -437,7 +442,7 @@
       <div class="onboard-step">
         <h2>欢迎使用 GASW</h2>
         <p>一个常驻托盘的桌面程序：窗口里是实时控制台，手机上装 App 就能随时查看这台电脑。</p>
-        <p class="onboard-note">开发版 0.1 · 新手引导不播放音乐</p>
+        <p class="onboard-note">开发版 0.3 · 快捷启动与后台启动</p>
       </div>
 
       <div class="onboard-step" hidden>

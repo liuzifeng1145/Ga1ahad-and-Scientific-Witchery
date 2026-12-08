@@ -252,6 +252,7 @@
     <string name="cap_fan_apply">套用風扇轉速</string>
     <string name="cap_fan_auto">恢復自動</string>
     <string name="cap_volume_apply">套用主音量</string>
+    <string name="cap_quick_hint">點一下即可在電腦上啟動</string>
     <string name="cap_media_prev">上一首</string>
     <string name="cap_media_playpause">播放／暫停</string>
     <string name="cap_media_next">下一首</string>

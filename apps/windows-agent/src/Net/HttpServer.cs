@@ -894,6 +894,22 @@ namespace GASW.Net
                 WriteJson(stream, 200, Json.O("ok", true));
                 return;
             }
+            if (path == "/api/quicklaunch" && req.Method == "GET")
+            {
+                WriteJson(stream, 200, Json.O("ok", true, "apps", QuickLaunch.List()));
+                return;
+            }
+            if (path == "/api/quicklaunch/launch" && req.Method == "POST")
+            {
+                var msg = SafeParse(req.Body);
+                string quickId = msg != null ? Json.Str(msg, "id", "").Trim() : "";
+                string quickError;
+                try { quickError = QuickLaunch.Launch(quickId); }
+                catch (Exception ex) { quickError = ex.Message; }
+                WriteJson(stream, quickError == null ? 200 : 400,
+                    quickError == null ? Json.O("ok", true, "id", quickId) : Json.O("ok", false, "error", quickError));
+                return;
+            }
             if (path == "/api/source/launch")
             {
                 string which = req.Query("app");

@@ -124,7 +124,7 @@ namespace GASW
                 else if (arg == "--install-service") mode = "install-service";
                 else if (arg == "--uninstall-service") mode = "uninstall-service";
                 else if (arg == "--gui") mode = "gui";
-                else if (arg == "--minimized" || arg == "--tray") startHidden = true;
+                else if (arg == "--minimized" || arg == "--tray" || arg == "--background") startHidden = true;
                 else if (arg == "--help" || arg == "-h") mode = "help";
             }
 
@@ -184,7 +184,7 @@ namespace GASW
         {
             Console.WriteLine("GASW Agent " + SensorHub.AgentVersion);
             Console.WriteLine("  (no args)     桌面应用：控制台窗口 + 托盘");
-            Console.WriteLine("  --minimized   启动后只留托盘");
+            Console.WriteLine("  --minimized   启动后只留托盘（--background 同义）");
             Console.WriteLine("  --headless    不开窗口，仅后台服务（调试）");
             Console.WriteLine("  --service     Windows 服务模式（由 SCM 启动，无界面）");
             Console.WriteLine("  --install-service / --uninstall-service   注册/卸载 Windows 服务（需管理员）");

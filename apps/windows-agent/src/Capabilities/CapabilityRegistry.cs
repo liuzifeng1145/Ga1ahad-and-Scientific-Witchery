@@ -116,13 +116,13 @@ namespace GASW.Capabilities
                     Param("enabled", "boolean", true, "true 开启，false 关闭")
                 }, "1.0");
 
-            Add("process.launch", "启动进程", "进程",
-                "启动一个可执行文件或 URI。计划在 1.0 正式版加入，并先做白名单与参数校验。",
-                "planned", "high", new List<Dictionary<string, object>>
+            Add("process.launch", "快捷启动", "进程",
+                "启动已检测到的本地应用（QQ、微信、Steam、Chrome、Edge、资源管理器）。不是任意命令执行，只接受已登记别名。",
+                "ready", "high", new List<Dictionary<string, object>>
                 {
-                    Param("target", "string", true, "可执行文件路径或已登记别名"),
-                    Param("args", "string", false, "命令行参数")
-                }, "1.0");
+                    Param("target", "enum", true, "可选：qq | wechat | steam | chrome | edge | explorer", null, null,
+                        new[] { "qq", "wechat", "steam", "chrome", "edge", "explorer" })
+                }, "0.3");
         }
 
         public List<object> List()
@@ -245,6 +245,23 @@ namespace GASW.Capabilities
                     ok = _hub.HandleCommand(Json.O("action", "rename", "value", name));
                     if (!ok) error = "重命名失败";
                     result = Json.O("name", name);
+                    break;
+                }
+                case "process.launch":
+                {
+                    string target = p != null && p.ContainsKey("target")
+                        ? Convert.ToString(p["target"], CultureInfo.InvariantCulture).Trim().ToLowerInvariant()
+                        : "";
+                    string launchError = QuickLaunch.Launch(target);
+                    if (launchError != null)
+                    {
+                        error = launchError == "unknown_target" ? "不支持的应用别名"
+                            : launchError == "not_installed" ? "未检测到该应用" : launchError;
+                        ok = false;
+                        break;
+                    }
+                    ok = true;
+                    result = Json.O("target", target);
                     break;
                 }
                 default:

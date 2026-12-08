@@ -1,5 +1,5 @@
 {
-  "version": "0.2",
-  "notes": "GASW 首个重改版：独立品牌与包标识、新手引导无音乐、保留硬件监控与中继",
-  "releasedAt": "2026-12-01"
+  "version": "0.3",
+  "notes": "GASW 0.3：快捷启动、SMTC 媒体控制、后台启动、覆盖升级保留数据、Cloudflare 命名隧道中继",
+  "releasedAt": "2026-12-08"
 }

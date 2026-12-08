@@ -1890,3 +1890,31 @@ document.addEventListener('DOMContentLoaded', () => {
   if (clear) clear.addEventListener('click', clearBackground);
   loadBackground();
 });
+
+/* ------------------------------------------------------------------ quick launch */
+async function loadQuickLaunch() {
+  try {
+    const data = await (await fetch('/api/quicklaunch', { cache: 'no-store' })).json();
+    const apps = data.apps || [];
+    const card = document.getElementById('quickCard');
+    const grid = document.getElementById('quickGrid');
+    if (!card || !grid) return;
+    card.hidden = apps.length === 0;
+    grid.innerHTML = apps.map(a => `<button class="quick-btn" data-quick="${a.id}"><span class="qdot"></span>${a.name}</button>`).join('');
+  } catch { }
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-quick]');
+  if (!b) return;
+  b.disabled = true;
+  try {
+    const r = await (await fetch('/api/quicklaunch/launch', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: b.dataset.quick }),
+    })).json();
+    if (r.ok) toast('已启动 ' + b.textContent.trim());
+    else toast((r.error === 'not_installed' ? '未检测到该应用' : '启动失败：') + (r.error || ''), 'warn');
+  } catch { toast('启动失败', 'warn'); }
+  setTimeout(() => { b.disabled = false; }, 700);
+});
+setTimeout(loadQuickLaunch, 900);

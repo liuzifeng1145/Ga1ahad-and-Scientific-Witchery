@@ -1,4 +1,4 @@
-# GASW 中继部署（稳定点）
+# GASW 中继部署（Cloudflare 通道）
 
 ## 当前生产中继
 
@@ -8,6 +8,8 @@
 - 配置：`%LOCALAPPDATA%\Programs\GASW\runtime\cloudflared-config.yml`
 - 数据：`%LOCALAPPDATA%\Programs\GASW\runtime\relay-data`
 - 登录账号与设备绑定保存在 `state.json`，JWT 签名密钥在 `secret.txt`
+
+从 0.3 起不再使用本地 quick tunnel / `trycloudflare.com` 临时地址，也不再把局域网中继作为正式接入方案；所有远端接入统一走 Cloudflare。
 
 ## 自愈
 
@@ -20,16 +22,8 @@
 
 `%LOCALAPPDATA%\Programs\GASW\runtime\start-relay-8790.ps1`
 
-## 稳定接入点
-
-优先级：
-
-1. 公网命名隧道：`https://relay.liuzifeng.top`
-2. 同一局域网直连 Agent：`ws://<PC-LAN-IP>:8901/ws`（不经公网，最稳）
-3. 本地调试：`http://127.0.0.1:8790`
-
 ## 注意
 
-- 不再使用随机 `trycloudflare.com` 临时隧道作为长期入口。
+- 不再使用随机 `trycloudflare.com` 临时隧道。
 - 中继 `secret.txt` 必须固定并备份；更换会让已签发的账号 token 失效。
 - 旧的 `Excalibur Relay` 自启动项已移除，避免和 GASW relay 抢 8790/隧道。

@@ -24,6 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -149,6 +151,9 @@ private fun CapabilityCard(cap: CapabilityInfo, media: MediaMetrics?, onInvoke: 
         if (!cap.ready) return@GaswCard
 
         when (cap.id) {
+            "process.launch" -> {
+                QuickLaunchControls(cap, onInvoke)
+            }
             "media.transport" -> {
                 MediaTransportControls(media) { action ->
                     onInvoke(cap.id, mapOf("action" to action))
@@ -183,6 +188,27 @@ private fun CapabilityCard(cap: CapabilityInfo, media: MediaMetrics?, onInvoke: 
                 }
                 TextButton(onClick = { onInvoke(cap.id, mapOf("percent" to pct)) }) {
                     Text(stringResource(R.string.cap_volume_apply))
+                }
+            }
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun QuickLaunchControls(cap: CapabilityInfo, onInvoke: (String, Map<String, Any>) -> Unit) {
+    val colors = GaswTheme.colors
+    val options = cap.params.firstOrNull { it.name == "target" }?.options.orEmpty()
+    val labels = mapOf(
+        "qq" to "QQ", "wechat" to "微信", "steam" to "Steam",
+        "chrome" to "Chrome", "edge" to "Edge", "explorer" to "文件",
+    )
+    Column {
+        Text(stringResource(R.string.cap_quick_hint), fontSize = 11.sp, color = colors.text3)
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEach { target ->
+                TextButton(onClick = { onInvoke(cap.id, mapOf("target" to target)) }) {
+                    Text(labels[target] ?: target)
                 }
             }
         }

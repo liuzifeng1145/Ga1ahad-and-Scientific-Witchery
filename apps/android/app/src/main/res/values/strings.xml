@@ -251,6 +251,7 @@
     <string name="cap_fan_apply">应用风扇转速</string>
     <string name="cap_fan_auto">恢复自动</string>
     <string name="cap_volume_apply">应用主音量</string>
+    <string name="cap_quick_hint">点一下即可在电脑上启动</string>
     <string name="cap_media_prev">上一首</string>
     <string name="cap_media_playpause">播放 / 暂停</string>
     <string name="cap_media_next">下一首</string>
