@@ -116,6 +116,7 @@ fun GaswTheme(theme: top.liuzifeng.gasw.data.ThemeMode, content: @Composable () 
     val colors = when (theme) {
         top.liuzifeng.gasw.data.ThemeMode.OLED -> GaswOledColors
         top.liuzifeng.gasw.data.ThemeMode.LIGHT -> GaswLightColors
+        top.liuzifeng.gasw.data.ThemeMode.XP -> GaswXpColors
         top.liuzifeng.gasw.data.ThemeMode.SYSTEM ->
             if (androidx.compose.foundation.isSystemInDarkTheme()) GaswDarkColors else GaswLightColors
         // GASW is the special brand theme and the default; plain DARK is kept

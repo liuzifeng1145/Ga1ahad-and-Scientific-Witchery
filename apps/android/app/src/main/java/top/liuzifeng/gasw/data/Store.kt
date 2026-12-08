@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-enum class ThemeMode { SYSTEM, DARK, LIGHT, GASW, OLED }
+enum class ThemeMode { SYSTEM, DARK, LIGHT, GASW, OLED, XP }
 
 enum class TempUnit { C, F }
 

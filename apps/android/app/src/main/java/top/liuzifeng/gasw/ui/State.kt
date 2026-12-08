@@ -20,7 +20,7 @@ sealed interface Screen {
     data class Capabilities(val serverId: String) : Screen
 }
 
-enum class RootTab { DEVICES, SETTINGS }
+enum class RootTab { CAPABILITIES, DEVICES, SETTINGS }
 
 enum class DetailTab { OVERVIEW, SENSORS, PROCESSES, HISTORY }
 
@@ -147,5 +147,17 @@ data class DeviceCard(
     val mem: Float? = null,
     val memUsed: Long? = null,
     val memTotal: Long? = null,
+    val cpuTemp: Float? = null,
+    val cpuClock: Float? = null,
+    val gpuTemp: Float? = null,
+    val gpuClock: Float? = null,
+    val gpuFanRpm: Float? = null,
+    val gpuMemUsed: Long? = null,
+    val gpuMemTotal: Long? = null,
+    val storageUsed: Long? = null,
+    val storageTemp: Float? = null,
+    val downBps: Long? = null,
+    val upBps: Long? = null,
+    val watts: Float? = null,
     val lastSeen: Long = 0L,
 )

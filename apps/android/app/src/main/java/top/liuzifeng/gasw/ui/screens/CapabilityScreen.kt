@@ -24,7 +24,7 @@ import top.liuzifeng.gasw.ui.components.GaswTopBar
  * of a tab buried under device telemetry.
  */
 @Composable
-fun CapabilityScreen(vm: AppViewModel) {
+fun CapabilityScreen(vm: AppViewModel, embedded: Boolean = false) {
     val live by vm.live.collectAsStateWithLifecycle()
     val info by vm.capabilities.collectAsStateWithLifecycle()
     val error by vm.capabilityError.collectAsStateWithLifecycle()
@@ -36,15 +36,15 @@ fun CapabilityScreen(vm: AppViewModel) {
         GaswTopBar(
             title = stringResource(R.string.section_capabilities),
             collapsed = 0f,
-            onBack = vm::back,
-            backDescription = stringResource(R.string.action_back),
+            onBack = if (embedded) null else vm::back,
+            backDescription = if (embedded) null else stringResource(R.string.action_back),
             actions = {
                 BarAction(GaswIcons.Refresh, stringResource(R.string.cd_refresh)) { vm.loadCapabilities() }
             },
         )
         LazyColumn(
             state = listState,
-            modifier = Modifier.weight(1f).navigationBarsPadding(),
+            modifier = Modifier.weight(1f).then(if (embedded) Modifier else Modifier.navigationBarsPadding()),
             contentPadding = PaddingValues(bottom = 36.dp),
         ) {
             capabilitiesItems(

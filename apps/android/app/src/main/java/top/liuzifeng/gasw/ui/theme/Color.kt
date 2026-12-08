@@ -120,3 +120,23 @@ val GaswLightColors = GaswColors(
 )
 
 val LocalGaswColors = staticCompositionLocalOf { GaswDarkColors }
+
+val GaswXpColors = GaswColors(
+    dark = false,
+    bg = Color(0xFF3A6EA5),
+    bg2 = Color(0xFFECE9D8),
+    card = Color(0xFFFFFDF5),
+    card2 = Color(0xFFD6E4F7),
+    stroke = Color(0xFF6B8CBF),
+    text = Color(0xFF1A1A1A),
+    text2 = Color(0xFF3B4A5A),
+    text3 = Color(0xFF6B7B8D),
+    sep = Color(0xFF9AB6D9),
+    fill = Color(0x1A0A2A5E),
+    accentA = Color(0xFF245EDB),
+    accentB = Color(0xFFF5B800),
+    ok = Color(0xFF168A1C), warn = Color(0xFFB05A00), crit = Color(0xFFC00000),
+    cpu = Color(0xFF245EDB), gpu = Color(0xFF6A2FB8), mem = Color(0xFF168A1C),
+    storage = Color(0xFF0B5CA8), netDown = Color(0xFFB05A00), netUp = Color(0xFFB0006A),
+    temp = Color(0xFFC00000), fan = Color(0xFF536B85),
+)

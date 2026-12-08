@@ -84,7 +84,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _screen = MutableStateFlow<Screen>(Screen.Root)
     val screen: StateFlow<Screen> = _screen
 
-    private val _rootTab = MutableStateFlow(RootTab.DEVICES)
+    private val _rootTab = MutableStateFlow(RootTab.CAPABILITIES)
     val rootTab: StateFlow<RootTab> = _rootTab
 
     // ---------------------------------------------------------------------- servers
@@ -196,6 +196,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 mem = if (active) Units.ratio(live.memUsed, live.memTotal) else Units.ratio(cache?.memUsed, cache?.memTotal),
                 memUsed = if (active) live.memUsed else cache?.memUsed,
                 memTotal = if (active) live.memTotal else cache?.memTotal,
+                cpuTemp = if (active) live.cpuTemp else null,
+                cpuClock = if (active) live.cpuClock else null,
+                gpuTemp = if (active) live.gpuTemp else null,
+                gpuClock = if (active) live.gpuClock else null,
+                gpuFanRpm = if (active) live.gpuFanRpm else null,
+                gpuMemUsed = if (active) live.gpuMemUsed else null,
+                gpuMemTotal = if (active) live.gpuMemTotal else null,
+                storageUsed = if (active) live.storageUsed else null,
+                storageTemp = if (active) live.storageTemp else null,
+                downBps = if (active) live.downBps else null,
+                upBps = if (active) live.upBps else null,
+                watts = if (active) live.watts else null,
                 lastSeen = server.lastSeen,
             )
         }

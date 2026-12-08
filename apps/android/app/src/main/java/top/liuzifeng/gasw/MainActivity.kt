@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
             val theme by vm.theme.collectAsStateWithLifecycle()
             val dark = when (theme) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
+                ThemeMode.LIGHT, ThemeMode.XP -> false
                 ThemeMode.GASW, ThemeMode.OLED, ThemeMode.DARK -> true
             }
             GaswTheme(theme = theme) {

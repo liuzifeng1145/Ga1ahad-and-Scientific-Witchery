@@ -56,13 +56,6 @@ fun LazyListScope.capabilitiesItems(
     onRefresh: () -> Unit,
     onInvoke: (String, Map<String, Any>) -> Unit,
 ) {
-    if (media != null && media.title.isNotBlank()) {
-        item(key = "cap-media") {
-            Box(Modifier.padding(horizontal = 16.dp).padding(top = 20.dp)) {
-                MediaCard(media, onMedia)
-            }
-        }
-    }
     item(key = "cap-intro") {
         val colors = GaswTheme.colors
         GaswCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {

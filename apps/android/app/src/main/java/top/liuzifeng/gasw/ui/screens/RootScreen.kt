@@ -68,6 +68,7 @@ fun RootScreen(vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
             when (tab) {
+                RootTab.CAPABILITIES -> CapabilityScreen(vm, embedded = true)
                 RootTab.DEVICES -> DevicesPane(vm)
                 RootTab.SETTINGS -> SettingsPane(vm)
             }
@@ -273,6 +274,21 @@ private fun DeviceCardView(
                 modifier = Modifier.weight(1f),
             )
         }
+        Spacer(Modifier.height(10.dp))
+        ParamLine("CPU 温度", card.cpuTemp?.let { "${it.toInt()}°C" }, "CPU 频率", card.cpuClock?.let { "${it.toInt()} MHz" })
+        ParamLine("GPU 温度", card.gpuTemp?.let { "${it.toInt()}°C" }, "GPU 频率", card.gpuClock?.let { "${it.toInt()} MHz" })
+        ParamLine("GPU 风扇", card.gpuFanRpm?.let { "${it.toInt()} RPM" }, "显存", if (card.gpuMemUsed != null && card.gpuMemTotal != null) "${card.gpuMemUsed / 1073741824} / ${card.gpuMemTotal / 1073741824} GB" else null)
+        ParamLine("磁盘温度", card.storageTemp?.let { "${it.toInt()}°C" }, "网络", card.downBps?.let { "${it / 1024} KB/s" })
+        ParamLine("功耗", card.watts?.let { "${it.toInt()} W" }, "内存", card.memUsed?.let { "${it / 1073741824} GB" })
+    }
+}
+
+@Composable
+private fun ParamLine(a: String, av: String?, b: String, bv: String?) {
+    val colors = GaswTheme.colors
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) { Text(a, fontSize = 10.sp, color = colors.text3); Text(av ?: "—", fontSize = 12.sp, color = colors.text2) }
+        Column(Modifier.weight(1f)) { Text(b, fontSize = 10.sp, color = colors.text3); Text(bv ?: "—", fontSize = 12.sp, color = colors.text2) }
     }
 }
 

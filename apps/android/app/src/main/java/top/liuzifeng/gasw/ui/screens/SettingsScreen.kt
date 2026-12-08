@@ -206,12 +206,14 @@ private fun AppearanceSection(theme: ThemeMode, onTheme: (ThemeMode) -> Unit) {
         stringResource(R.string.theme_oled),
         stringResource(R.string.theme_light),
         stringResource(R.string.theme_system),
+            "XP",
     )
     val selected = when (theme) {
         ThemeMode.GASW, ThemeMode.DARK -> 0
         ThemeMode.OLED -> 1
         ThemeMode.LIGHT -> 2
         ThemeMode.SYSTEM -> 3
+                ThemeMode.XP -> 4
     }
     GaswCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
