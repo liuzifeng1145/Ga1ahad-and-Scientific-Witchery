@@ -78,6 +78,17 @@ if (-not $running) { Write-Error 'relay failed to start'; exit 1 }
 
 # 公网隧道（后台运行，日志落盘，解析 trycloudflare 域名写进 relay-public.txt）
 if (-not $NoTunnel) {
+  $cf0 = Join-Path $here 'cloudflared.exe'
+  $namedCfg = Join-Path $here 'cloudflared-config.yml'
+  if (Test-Path $namedCfg) {
+    # named tunnel config = stable production relay
+    if (-not (Get-Process cloudflared -ErrorAction SilentlyContinue)) {
+      $log0 = Join-Path $dataDir 'cloudflared-tunnel.log'
+      Start-Process -FilePath $cf0 -ArgumentList @('tunnel','--config',$namedCfg,'run') -WorkingDirectory $here -WindowStyle Hidden -RedirectStandardOutput $log0 -RedirectStandardError "$log0.err"
+    }
+    Say 'PUBLIC_URL https://relay.liuzifeng.top'
+    exit 0
+  }
   $cf = Join-Path $here 'cloudflared.exe'
   if (Test-Path $cf) {
     $cfRunning = Get-Process cloudflared -ErrorAction SilentlyContinue

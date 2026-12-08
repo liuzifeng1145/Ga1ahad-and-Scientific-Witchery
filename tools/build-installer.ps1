@@ -55,6 +55,11 @@ if (Test-Path $runtimeStage) {
 }
 Copy-Item (Join-Path $root 'README.md') $stage -Force
 Copy-Item (Join-Path $agent 'README.md') (Join-Path $stage 'AGENT.md') -Force
+$smtcAsset = Join-Path $agent 'assets\smtc-bridge.ps1'
+if (Test-Path $smtcAsset) {
+  New-Item -ItemType Directory -Force -Path (Join-Path $stage 'runtime') | Out-Null
+  Copy-Item $smtcAsset (Join-Path $stage 'runtime\smtc-bridge.ps1') -Force
+}
 Copy-Item (Join-Path $root 'packages\protocol\PROTOCOL.md') $stage -Force
 if (Test-Path (Join-Path $root 'docs')) {
   Copy-Item (Join-Path $root 'docs') $stage -Recurse -Force

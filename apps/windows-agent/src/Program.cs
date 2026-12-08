@@ -233,6 +233,7 @@ return 0;
 
                 Log.Info("GASW agent starting · data dir " + Config.DataDir);
                 _hub.Start();
+                SmtcBridge.EnsureStarted();
                 Thread.Sleep(600);
 
                 var relay = new RelayClient(_cfg, _hub);

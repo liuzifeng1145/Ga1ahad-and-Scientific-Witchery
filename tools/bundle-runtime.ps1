@@ -41,6 +41,8 @@ foreach ($extra in @('README.md')) {
 $launcherSrc = Join-Path $PSScriptRoot 'relay-launcher.ps1'
 if (-not (Test-Path $launcherSrc)) { throw 'missing tools\relay-launcher.ps1' }
 Copy-Item $launcherSrc (Join-Path $stage 'start-relay.ps1') -Force
+$smtcAsset = Join-Path $root 'apps\windows-agent\assets\smtc-bridge.ps1'
+if (Test-Path $smtcAsset) { Copy-Item $smtcAsset (Join-Path $stage 'smtc-bridge.ps1') -Force }
 
 $bytes = (Get-ChildItem $stage -Recurse -File | Measure-Object Length -Sum).Sum
 "runtime payload: {0:N1} MB in {1}" -f ($bytes / 1MB), $stage

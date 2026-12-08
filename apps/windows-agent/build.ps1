@@ -60,5 +60,12 @@ foreach ($extra in @('README.txt')) {
   if (Test-Path $p) { Copy-Item $p (Join-Path $dist $extra) -Force }
 }
 
+$smtcAsset = Join-Path $here 'assets\smtc-bridge.ps1'
+if (Test-Path $smtcAsset) {
+  $runtimeDir = Join-Path $dist 'runtime'
+  New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null
+  Copy-Item $smtcAsset (Join-Path $runtimeDir 'smtc-bridge.ps1') -Force
+}
+
 $size = (Get-Item $exe).Length
 Write-Host ("built {0} ({1:N0} KB) in {2:N1}s" -f $exe, ($size / 1KB), $sw.Elapsed.TotalSeconds)

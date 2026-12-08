@@ -4,6 +4,10 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $outFile = Join-Path $here 'smtc.json'
 $logFile = Join-Path $here 'smtc.log'
 
+# One bridge per machine: agents may be restarted while the old bridge is still alive.
+$bridgeMutex = New-Object System.Threading.Mutex($false, 'Local\GASW.SMTC.Bridge')
+if (-not $bridgeMutex.WaitOne(0)) { exit 0 }
+
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 
 $asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
