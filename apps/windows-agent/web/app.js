@@ -1918,3 +1918,61 @@ document.addEventListener('click', async (e) => {
   setTimeout(() => { b.disabled = false; }, 700);
 });
 setTimeout(loadQuickLaunch, 900);
+
+/* ------------------------------------------------------------------ custom font (PC only) */
+function applyCustomFont(has) {
+  let st = document.getElementById('gaswFontFace');
+  if (!st) {
+    st = document.createElement('style');
+    st.id = 'gaswFontFace';
+    document.head.appendChild(st);
+  }
+  if (has) {
+    st.textContent = "@font-face{font-family:'GASWUserFont';src:url('/api/font?v=" + Date.now() + "');font-display:swap}body{font-family:'GASWUserFont','HarmonyOS Sans SC','Microsoft YaHei',sans-serif!important}";
+    const hint = document.getElementById('fontHint');
+    if (hint) hint.textContent = '已应用本地字体 · 仅影响控制台界面';
+  } else {
+    st.textContent = '';
+    const hint = document.getElementById('fontHint');
+    if (hint) hint.textContent = '默认字体 · 支持 TTF / OTF / WOFF';
+  }
+}
+async function loadCustomFont() {
+  try {
+    const cfg = await (await fetch('/api/settings', { cache: 'no-store' })).json();
+    applyCustomFont(!!cfg.customFont);
+  } catch { }
+}
+async function uploadCustomFont(file) {
+  if (!file) return;
+  if (file.size > 12 * 1024 * 1024) { alert('字体文件超过 12 MB'); return; }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const r = await fetch('/api/font', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ data: String(reader.result) }),
+      });
+      const j = await r.json();
+      if (j.ok) applyCustomFont(true); else alert('字体上传失败：' + (j.error || r.status));
+    } catch (e) { alert('字体上传失败：' + e); }
+  };
+  reader.readAsDataURL(file);
+}
+async function clearCustomFont() {
+  try {
+    await fetch('/api/font', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ clear: true }) });
+    applyCustomFont(false);
+  } catch { }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const pick = document.getElementById('fontPick');
+  const input = document.getElementById('fontFile');
+  const clear = document.getElementById('fontClear');
+  if (pick && input) {
+    pick.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => { uploadCustomFont(input.files && input.files[0]); input.value = ''; });
+  }
+  if (clear) clear.addEventListener('click', clearCustomFont);
+  loadCustomFont();
+});

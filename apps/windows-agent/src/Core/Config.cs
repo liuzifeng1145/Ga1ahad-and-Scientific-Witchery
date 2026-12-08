@@ -40,6 +40,7 @@ namespace GASW.Core
         public string SourcePreference = "auto";
         public string Language = "zh";
         public string BackgroundImage = "";  // 自定义背景图（相对 runtime 目录）
+        public string CustomFont = "";       // 自定义控制台字体（DataDir 下的文件名）
         public string FanCurve = "30:30,35:40,40:45,45:55,50:65,55:75,60:90,65:100";
         public int WindowWidth = 1320;
         public int WindowHeight = 860;
@@ -126,6 +127,7 @@ namespace GASW.Core
                         cfg.Language = Json.Str(root, "language", cfg.Language);
                         cfg.FanCurve = Json.Str(root, "fanCurve", cfg.FanCurve);
             cfg.BackgroundImage = Json.Str(root, "backgroundImage", cfg.BackgroundImage);
+            cfg.CustomFont = Json.Str(root, "customFont", cfg.CustomFont);
                         cfg.WindowWidth = (int)Json.Num(root, "windowWidth", cfg.WindowWidth);
                         cfg.WindowHeight = (int)Json.Num(root, "windowHeight", cfg.WindowHeight);
                         var th = Json.Arr(root, "thresholds");

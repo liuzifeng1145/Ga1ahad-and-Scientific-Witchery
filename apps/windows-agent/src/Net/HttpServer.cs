@@ -520,6 +520,7 @@ namespace GASW.Net
                     "remoteAccessPin", _cfg.RemoteAccessPin,
                     "afterburnerInstalled", AfterburnerPath() != null,
                     "afterburnerRunning", System.Diagnostics.Process.GetProcessesByName("MSIAfterburner").Length > 0,
+                    "customFont", _cfg.CustomFont,
                     "background", !string.IsNullOrEmpty(_cfg.BackgroundImage) && System.IO.File.Exists(BackgroundFile())));
                 return;
             }
@@ -563,6 +564,40 @@ namespace GASW.Net
             }
             // 媒体控制：写 smtc-cmd.txt，由 smtc-bridge.ps1 消费
             // 自定义背景图：GET 读取，POST(base64) 上传，POST(clear) 清除
+            if (path == "/api/font" && req.Method == "GET")
+            {
+                string fontName = _cfg.CustomFont;
+                string fontPath = string.IsNullOrWhiteSpace(fontName) ? "" : Path.Combine(Config.DataDir, fontName);
+                if (string.IsNullOrWhiteSpace(fontPath) || !File.Exists(fontPath)) { WriteJson(stream, 404, Json.O("error", "none")); return; }
+                string ext = Path.GetExtension(fontPath).ToLowerInvariant();
+                string type = ext == ".otf" ? "font/otf" : ext == ".woff2" ? "font/woff2" : ext == ".woff" ? "font/woff" : "font/ttf";
+                WriteRaw(stream, 200, type, File.ReadAllBytes(fontPath));
+                return;
+            }
+            if (path == "/api/font" && req.Method == "POST")
+            {
+                var body = SafeParse(req.Body);
+                if (body != null && Json.Bool(body, "clear", false))
+                {
+                    try { if (!string.IsNullOrWhiteSpace(_cfg.CustomFont)) File.Delete(Path.Combine(Config.DataDir, _cfg.CustomFont)); } catch { }
+                    _cfg.CustomFont = ""; _cfg.Save();
+                    WriteJson(stream, 200, Json.O("ok", true, "has", false));
+                    return;
+                }
+                string dataUrl = body == null ? "" : Json.Str(body, "data", "");
+                int comma = dataUrl.IndexOf(",");
+                if (comma < 0) { WriteJson(stream, 400, Json.O("ok", false, "error", "bad_data")); return; }
+                string header = dataUrl.Substring(0, comma);
+                string ext = header.Contains("woff2") ? ".woff2" : header.Contains("woff") ? ".woff" : header.Contains("otf") ? ".otf" : ".ttf";
+                byte[] raw;
+                try { raw = Convert.FromBase64String(dataUrl.Substring(comma + 1)); } catch { WriteJson(stream, 400, Json.O("ok", false, "error", "bad_font")); return; }
+                if (raw.Length > 12 * 1024 * 1024) { WriteJson(stream, 400, Json.O("ok", false, "error", "too_large")); return; }
+                string name = "custom-font" + ext;
+                File.WriteAllBytes(Path.Combine(Config.DataDir, name), raw);
+                _cfg.CustomFont = name; _cfg.Save();
+                WriteJson(stream, 200, Json.O("ok", true, "has", true, "file", name));
+                return;
+            }
             if (path == "/api/background" && req.Method == "GET")
             {
                 string bgPath = BackgroundFile();
