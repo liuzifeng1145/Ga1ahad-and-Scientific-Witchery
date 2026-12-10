@@ -266,10 +266,20 @@ namespace GASW.Core
                 "language", Language,
                 "fanCurve", FanCurve,
                 "windowWidth", WindowWidth,
-                "windowHeight", WindowHeight);
+                "windowHeight", WindowHeight,
+                "backgroundImage", BackgroundImage,
+                "customFont", CustomFont,
+                "quietEnabled", QuietEnabled,
+                "quietChannel", QuietChannel,
+                "quietStart", QuietStart,
+                "quietEnd", QuietEnd,
+                "quietMax", QuietMax);
             var list = new List<object>();
             foreach (var t in Thresholds) list.Add(t.ToJson());
             o["thresholds"] = list;
+            var shortcuts = new List<object>();
+            foreach (var q in QuickLaunch) shortcuts.Add(q.ToJson());
+            o["quickLaunch"] = shortcuts;
             try { Util.AtomicWrite(ConfigPath, Json.Write(o)); }
             catch (Exception ex) { Log.Error("config save failed", ex); }
         }
