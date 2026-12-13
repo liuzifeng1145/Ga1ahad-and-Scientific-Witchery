@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>GASW 0.4 Promo</title>
+<style>
+@font-face{font-family:'Harmony';src:url('HarmonySansSC-Bold.ttf') format('truetype');font-weight:700;font-display:block}
+@font-face{font-family:'Harmony';src:url('HarmonySansSC-Regular.ttf') format('truetype');font-weight:400;font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#07100d;color:#f4f5f2;font-family:'Harmony','Microsoft YaHei',sans-serif}
+.stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:
+ radial-gradient(900px 600px at 82% 12%, rgba(94,234,212,.16), transparent 65%),
+ radial-gradient(800px 600px at 8% 88%, rgba(231,194,122,.14), transparent 65%),
+ linear-gradient(135deg,#06100c,#0b1713 55%,#07110e)}
+.stage:after{content:"";position:absolute;inset:0;background:url('ga1ahad-cover.jpg') center/cover;opacity:.12;filter:blur(2px) saturate(.7)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(94,234,212,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(94,234,212,.05) 1px,transparent 1px);background-size:80px 80px;mask-image:linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent)}
+.slide{position:relative;z-index:2;width:1920px;height:1080px;padding:96px 128px;display:none;flex-direction:column;justify-content:center}
+body[data-slide="1"] .s1,body[data-slide="2"] .s2,body[data-slide="3"] .s3,body[data-slide="4"] .s4,body[data-slide="5"] .s5{display:flex}
+.kicker{font-size:20px;letter-spacing:.42em;color:#e7c27a;font-weight:700;margin-bottom:22px}
+h1{font-size:126px;line-height:.95;letter-spacing:-3px;font-weight:700}
+h1 em{font-style:normal;color:#5eead4}
+.sub{font-size:29px;color:#a8b8b0;margin-top:28px;line-height:1.6;max-width:920px}
+.brandrow{display:flex;align-items:center;gap:26px;margin-bottom:40px}
+.mark{width:92px;height:92px;border-radius:24px;background:linear-gradient(145deg,#5eead4,#0f766e);display:grid;place-items:center;font-size:54px;font-weight:700;color:#06110d;box-shadow:0 20px 60px rgba(94,234,212,.25)}
+.brandtxt b{display:block;font-size:29px;letter-spacing:.18em}.brandtxt span{display:block;font-size:13px;letter-spacing:.28em;color:#7f938a;margin-top:6px}
+.meta{display:flex;gap:14px;margin-top:48px;flex-wrap:wrap}
+.pill{border:1px solid rgba(94,234,212,.3);background:rgba(94,234,212,.07);color:#c8f7ee;border-radius:999px;padding:12px 22px;font-size:20px}
+.ver{color:#e7c27a;border-color:rgba(231,194,122,.36);background:rgba(231,194,122,.08)}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.copy h2{font-size:66px;line-height:1.1;letter-spacing:-1px;margin-bottom:24px}
+.copy h2 em{font-style:normal;color:#5eead4}
+.copy p{font-size:25px;line-height:1.7;color:#a8b8b0;max-width:690px}
+.list{margin-top:34px;display:flex;flex-direction:column;gap:18px}
+.item{display:flex;gap:16px;align-items:center;font-size:25px;color:#d9e6df}
+.dot{width:12px;height:12px;border-radius:50%;background:#5eead4;box-shadow:0 0 20px rgba(94,234,212,.7);flex:0 0 auto}
+.shot{position:relative;border-radius:26px;padding:12px;background:linear-gradient(145deg,rgba(94,234,212,.28),rgba(231,194,122,.14));box-shadow:0 40px 100px rgba(0,0,0,.5)}
+.shot img{display:block;width:820px;border-radius:18px}
+.shot:after{content:"";position:absolute;inset:0;border-radius:26px;border:1px solid rgba(255,255,255,.12);pointer-events:none}
+.center{text-align:center;align-items:center}
+.center h2{font-size:74px;line-height:1.08;margin-bottom:24px}
+.center p{font-size:27px;color:#a8b8b0;line-height:1.65}
+.chips{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:44px;max-width:1400px}
+.chip{font-size:23px;padding:14px 24px;border-radius:14px;border:1px solid rgba(94,234,212,.26);background:rgba(10,28,23,.7);color:#d8f8f0}
+.chip b{color:#e7c27a;font-weight:700}
+.phone{width:510px;height:1010px;border-radius:60px;border:14px solid #0b100e;background:#08110d;position:relative;box-shadow:0 60px 140px rgba(0,0,0,.6);overflow:hidden}
+.phone:before{content:"";position:absolute;left:50%;top:18px;transform:translateX(-50%);width:120px;height:12px;border-radius:8px;background:#1b2a23;z-index:3}
+.phone-body{padding:82px 30px 30px;display:flex;flex-direction:column;gap:18px}
+.phone h3{font-size:38px;letter-spacing:-1px}.phone small{font-size:15px;color:#7f938a}
+.pcard{border:1px solid rgba(94,234,212,.15);background:rgba(20,34,28,.92);border-radius:22px;padding:22px}
+.pcard b{font-size:22px}.pcard p{font-size:16px;color:#8ea39a;margin-top:8px;line-height:1.55}
+.pbtns{display:flex;gap:10px;margin-top:16px}.pbtn{flex:1;text-align:center;padding:12px;border-radius:12px;background:rgba(94,234,212,.13);color:#c8f7ee;font-size:16px}
+.rings{display:flex;gap:12px;margin-top:8px}.ring{flex:1;height:12px;border-radius:99px;background:#1a2b24;overflow:hidden}.ring i{display:block;height:100%;background:linear-gradient(90deg,#5eead4,#e7c27a)}
+.url{font-size:28px;color:#e7c27a;margin-top:28px;letter-spacing:.02em}
+.eyeline{display:flex;justify-content:space-between;align-items:center;margin-top:64px;color:#6f837a;font-size:18px;letter-spacing:.12em}
+</style>
+</head>
+<body data-slide="1">
+<div class="stage"><div class="grid"></div>
+  <section class="slide s1">
+    <div class="brandrow"><div class="mark">G</div><div class="brandtxt"><b>GASW</b><span>GA1AHAD AND SCIENTIFIC WITCHERY</span></div></div>
+    <div class="kicker">DESKTOP ORCHESTRATION · 0.4</div>
+    <h1>把电脑<br><em>当房间。</em></h1>
+    <p class="sub">能力是设备，场景是按钮，自动化是规则。<br>让主机像房间一样被管理。</p>
+    <div class="meta"><span class="pill">能力注册表</span><span class="pill">手机遥控</span><span class="pill">Cloudflare 中继</span><span class="pill ver">0.4</span></div>
+  </section>
+  <section class="slide s2">
+    <div class="layout">
+      <div class="copy">
+        <div class="kicker">01 / CONTROL ROOM</div>
+        <h2>电脑上的东西，<br><em>顺手就是。</em></h2>
+        <p>实时监控、传感器、进程、历史与能力注册表，统一在一个常驻托盘的桌面控制台里。</p>
+        <div class="list"><div class="item"><i class="dot"></i>快捷启动：把自己常用的程序放进来</div><div class="item"><i class="dot"></i>本地字体与自定义控制台外观</div><div class="item"><i class="dot"></i>后台启动，不打扰</div></div>
+      </div>
+      <div class="shot"><img src="windows-gasw.png" alt="GASW PC console"></div>
+    </div>
+  </section>
+  <section class="slide s3 center">
+    <div class="kicker">02 / CAPABILITY REGISTRY</div>
+    <h2>能力先注册，<br><em>再被调用。</em></h2>
+    <p>每一份能力都带参数、风险、状态与审计。<br>手机端不写死列表，新增能力只需要 PC 注册。</p>
+    <div class="chips"><span class="chip"><b>media.transport</b> 媒体控制</span><span class="chip"><b>process.launch</b> 快捷启动</span><span class="chip"><b>quiet.hours</b> 静默音量</span><span class="chip"><b>fan.manual</b> 风扇</span><span class="chip"><b>volume.set</b> 主音量</span></div>
+    <div class="eyeline"><span>CAPABILITY · SCENE · AUTOMATION</span><span>GASW 0.4</span></div>
+  </section>
+  <section class="slide s4 center">
+    <div class="layout" style="grid-template-columns:.9fr 1.1fr;width:100%;text-align:left">
+      <div class="copy"><div class="kicker">03 / PHONE</div><h2>手机，<br><em>也是遥控器。</em></h2><p>能力页独立主功能，快捷启动、媒体、静默音量都能直接调用。中继统一走 Cloudflare 命名隧道。</p><div class="meta"><span class="pill">能力页</span><span class="pill">快捷启动</span><span class="pill">XP 主题</span></div></div>
+      <div style="display:flex;justify-content:center"><div class="phone"><div class="phone-body"><h3>GASW</h3><small>哔哩哔哩UP主…的电脑</small><div class="pcard"><b>快捷启动</b><div class="pbtns"><span class="pbtn">网易云</span><span class="pbtn">QQ</span><span class="pbtn">Steam</span></div><div class="pbtns"><span class="pbtn">哔哩哔哩</span><span class="pbtn">Edge</span></div></div><div class="pcard"><b>媒体控制</b><p>A wonderful tale · Mili</p><div class="pbtns"><span class="pbtn">上一首</span><span class="pbtn">播放</span><span class="pbtn">下一首</span></div></div><div class="pcard"><b>实时参数</b><p>CPU 31% · GPU 77% · 内存 45%</p><div class="rings"><span class="ring"><i style="width:31%"></i></span><span class="ring"><i style="width:77%"></i></span><span class="ring"><i style="width:45%"></i></span></div></div></div></div></div>
+    </div>
+  </section>
+  <section class="slide s5 center">
+    <div class="mark" style="margin-bottom:32px">G</div>
+    <div class="kicker">GASW 0.4 · OFFICIAL</div>
+    <h2>把电脑，<br><em>当房间。</em></h2>
+    <p>Windows 控制台 + Android 遥控端<br>能力、场景、自动化，从一个入口开始。</p>
+    <div class="url">gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery</div>
+    <div class="meta"><span class="pill ver">v0.4</span><span class="pill">Windows 10 / 11</span><span class="pill">Android 8.0+</span></div>
+  </section>
+</div>
+<script>const s=new URLSearchParams(location.search).get('s')||'1';document.body.dataset.slide=s;</script>
+</body>
+</html>
