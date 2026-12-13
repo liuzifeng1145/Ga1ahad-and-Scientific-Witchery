@@ -272,7 +272,7 @@ namespace GASW.Net
             int contentLength = 0;
             string cl = req.Header("content-length");
             if (!string.IsNullOrEmpty(cl)) int.TryParse(cl, out contentLength);
-            if (contentLength > 0 && contentLength < 1024 * 1024)
+            if (contentLength > 0 && contentLength <= 1024 * 1024 * 1024)
             {
                 var body = new byte[contentLength];
                 int read = 0;
@@ -597,7 +597,6 @@ namespace GASW.Net
                 string ext = header.Contains("woff2") ? ".woff2" : header.Contains("woff") ? ".woff" : header.Contains("otf") ? ".otf" : ".ttf";
                 byte[] raw;
                 try { raw = Convert.FromBase64String(dataUrl.Substring(comma + 1)); } catch { WriteJson(stream, 400, Json.O("ok", false, "error", "bad_font")); return; }
-                if (raw.Length > 12 * 1024 * 1024) { WriteJson(stream, 400, Json.O("ok", false, "error", "too_large")); return; }
                 string name = "custom-font" + ext;
                 File.WriteAllBytes(Path.Combine(Config.DataDir, name), raw);
                 _cfg.CustomFont = name; _cfg.Save();

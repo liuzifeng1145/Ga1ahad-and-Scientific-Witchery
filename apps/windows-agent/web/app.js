@@ -1957,7 +1957,6 @@ async function loadCustomFont() {
 }
 async function uploadCustomFont(file) {
   if (!file) return;
-  if (file.size > 12 * 1024 * 1024) { alert('字体文件超过 12 MB'); return; }
   const reader = new FileReader();
   reader.onload = async () => {
     try {
