@@ -69,6 +69,7 @@ fun RootScreen(vm: AppViewModel) {
         Box(Modifier.weight(1f)) {
             when (tab) {
                 RootTab.DEVICES -> DevicesPane(vm)
+                RootTab.CAPABILITIES -> CapabilityScreen(vm, embedded = true)
                 RootTab.SETTINGS -> SettingsPane(vm)
             }
         }

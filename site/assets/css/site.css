@@ -537,6 +537,7 @@ figure { margin: 0; }
 }
 .road-state.now { border-color: rgba(94, 234, 212, .4); color: var(--emerald); }
 .road-state.next { border-color: rgba(231, 194, 122, .35); color: var(--gold-soft); }
+.road-state.done { border-color: rgba(110, 231, 183, .45); color: #6ee7b7; background: rgba(110, 231, 183, .10); }
 
 /* ----------------------------------------------------------------- download */
 .download-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 44px; }

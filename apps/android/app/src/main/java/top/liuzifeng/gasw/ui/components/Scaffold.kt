@@ -146,6 +146,13 @@ fun BottomTabBar(
                 onClick = { onSelect(RootTab.DEVICES) },
             )
             TabItem(
+                label = stringResource(R.string.section_capabilities),
+                icon = GaswIcons.Layers,
+                selected = selected == RootTab.CAPABILITIES,
+                modifier = Modifier.weight(1f),
+                onClick = { onSelect(RootTab.CAPABILITIES) },
+            )
+            TabItem(
                 label = stringResource(R.string.tab_settings),
                 icon = GaswIcons.Settings,
                 selected = selected == RootTab.SETTINGS,

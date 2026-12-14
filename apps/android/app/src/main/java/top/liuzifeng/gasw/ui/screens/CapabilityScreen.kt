@@ -20,8 +20,8 @@ import top.liuzifeng.gasw.ui.components.GaswIcons
 import top.liuzifeng.gasw.ui.components.GaswTopBar
 
 /**
- * The 0.3 phone capability surface. Capabilities are their own screen instead
- * of a tab buried under device telemetry.
+ * The phone capability surface. 0.5 puts it on the bottom tab bar between
+ * Devices and Settings, while keeping the old full-screen entry available.
  */
 @Composable
 fun CapabilityScreen(vm: AppViewModel, embedded: Boolean = false) {
