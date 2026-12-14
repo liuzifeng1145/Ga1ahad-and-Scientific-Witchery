@@ -9,7 +9,8 @@ New-Item -ItemType Directory -Force -Path (Join-Path $here 'relay-data') | Out-N
 Add-Content $log ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + '  watchdog loop started')
 while ($true) {
   try {
-    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $runner -Quiet
+    Add-Content $log ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + '  watchdog tick')
+    Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',$runner,'-Quiet') -WindowStyle Hidden
   } catch {
     Add-Content $log ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + '  watchdog error: ' + $_.Exception.Message)
   }
