@@ -55,7 +55,7 @@ GASW 最早并不是一个从零开始的新产品，而是 **Excαlibur 的 2.0
 0.4 从控制台字体限制解除开始，同时包含 0.3 系列的全部能力与修复。
 
 - **控制台字体解除限制**：前端 / 后端 / HTTP 请求体三层 12 MB / 1 MB 限制全部移除，实测 13 MB 字体可上传
-- **WinUI 3 版 PC 客户端（0.5 计划）**：新增 Windows 原生界面，与现有 WebView2 控制台并存，共用 Agent / 能力 / 中继
+- **Windows 双版本共存（0.5 计划）**：官网标准版（WebView2，主下载）+ Microsoft Store 专用版（WinUI 3 / MSIX）；因兼容性差异并行维护、不替换，详见 [docs/WINDOWS-EDITIONS.md](docs/WINDOWS-EDITIONS.md)
 - **手机端能力栏（0.5 计划）**：底部导航改为 设备 / 能力 / 设置，「能力」固定在「设备」与「设置」之间
 - **本地化大修复（0.5 计划）**：Android 五语言零硬编码，PC 控制台 / 安装器 / 通知 / 中继提示完整本地化，详见 [docs/LOCALIZATION.md](docs/LOCALIZATION.md)
 - **透明主题（0.5 计划）**：主题面板半透明化，与自定义背景图联动，PC 控制台与 Android 同步
