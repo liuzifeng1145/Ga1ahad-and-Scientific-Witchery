@@ -210,9 +210,23 @@ public sealed partial class SettingsPage : Page
         FanPresetHint.Text = Loc.T(B(s, "afterburnerInstalled") ? "Settings.AfterburnerDetected" : "Settings.AfterburnerMissing");
         RenderThresholds(state);
         var relay = await AgentClient.Shared.GetAsync("api/relay/status");
-        RelayLine.Text = relay is not null
-            ? Loc.F("Settings.RelayLine", S(relay.Value, "state"), S(relay.Value, "detail"), S(relay.Value, "relayUrl"))
-            : Loc.T("Settings.RelayOffline");
+        if (relay is not null)
+        {
+            // state/detail are Agent-served (zh-CN); localize them and show the detail when present
+            // (it describes the state, e.g. "Online via relay"), otherwise the state label. relayUrl
+            // is data. AgentLine above intentionally keeps the device name untranslated: it is data.
+            var relayParts = new List<string>();
+            var relayDetail = Loc.Agent(S(relay.Value, "detail"));
+            var relayState = Loc.State(S(relay.Value, "state"));
+            if (relayDetail.Length > 0) relayParts.Add(relayDetail);
+            else if (relayState.Length > 0) relayParts.Add(relayState);
+            var relayUrl = S(relay.Value, "relayUrl");
+            if (relayUrl.Length > 0) relayParts.Add(relayUrl);
+            RelayLine.Text = relayParts.Count > 0
+                ? Loc.F("Settings.RelayLine", string.Join(" · ", relayParts))
+                : Loc.T("Settings.RelayOffline");
+        }
+        else RelayLine.Text = Loc.T("Settings.RelayOffline");
     }
 
 

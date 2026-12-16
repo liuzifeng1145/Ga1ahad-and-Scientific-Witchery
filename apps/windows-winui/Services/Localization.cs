@@ -125,19 +125,100 @@ public static class Loc
             Debug.WriteLine($"[Loc] missing localization key: {key}");
             return key;
         }
-        return CurrentTag switch
-        {
-            "zh-TW" => text.ZhTw,
-            "zh-HK" => text.ZhHk,
-            "en" => text.En,
-            "ja" => text.Ja,
-            _ => text.ZhCn,
-        };
+        return Pick(text);
     }
 
     /// <summary>Translate a key containing composite format placeholders ({0}, {1}, ...).</summary>
     public static string F(string key, params object?[] args) =>
         string.Format(CultureInfo.InvariantCulture, T(key), args);
+
+    /// <summary>
+    /// Translate human-readable text served by the Agent API (capability registry, relay/source
+    /// status, GASW-native sensor names). Unknown strings are treated as data and returned as-is.
+    /// See <see cref="AgentTexts"/> for the source-keyed table and the dynamic rules
+    /// ("已登录 …", "设备绑定失败：…", "中继连接失败：…", "shared memory · N 项", "C: 已用/读取/写入").
+    /// </summary>
+    public static string Agent(string? text)
+    {
+        if (string.IsNullOrEmpty(text)) return text ?? "";
+        if (CurrentTag == "zh-CN") return text;
+
+        if (AgentTexts.All.TryGetValue(text, out var exact)) return Pick(exact);
+
+        foreach (var rule in AgentTexts.PrefixRules)
+        {
+            if (!text.StartsWith(rule.Prefix, StringComparison.Ordinal)) continue;
+            var tail = text[rule.Prefix.Length..];
+            return CurrentTag switch
+            {
+                "en" => rule.En + tail,
+                "ja" => rule.JaSuffix ? tail + rule.Ja : rule.Ja + tail,
+                "zh-TW" => rule.ZhTw + tail,
+                "zh-HK" => rule.ZhHk + tail,
+                _ => text,
+            };
+        }
+
+        // "shared memory · N 项" (HWiNFO live detail; the count is a sensor count, not data to translate)
+        if (text.StartsWith(AgentTexts.SharedMemoryPrefix, StringComparison.Ordinal) &&
+            text.EndsWith(AgentTexts.SharedMemorySuffix, StringComparison.Ordinal))
+        {
+            var n = text[AgentTexts.SharedMemoryPrefix.Length..^AgentTexts.SharedMemorySuffix.Length];
+            if (int.TryParse(n, NumberStyles.None, CultureInfo.InvariantCulture, out _))
+            {
+                return CurrentTag switch
+                {
+                    "en" => $"shared memory · {n} items",
+                    "ja" => $"共有メモリ · {n} 件",
+                    "zh-TW" => $"共用記憶體 · {n} 項",
+                    "zh-HK" => $"共用記憶體 · {n} 項",
+                    _ => text,
+                };
+            }
+        }
+
+        // Drive-name sensor labels from the native provider: "C: 已用" / "C: 读取" / "C: 写入".
+        if (text.Length >= 5 && text[0] is >= 'A' and <= 'Z' && text[1] == ':' && text[2] == ' ')
+        {
+            var drive = text[..2];
+            var rest = text[3..];
+            foreach (var s in AgentTexts.DriveSuffixes)
+            {
+                if (!string.Equals(rest, s.Suffix, StringComparison.Ordinal)) continue;
+                return CurrentTag switch
+                {
+                    "en" => $"{drive} {s.En}",
+                    "ja" => $"{drive} {s.Ja}",
+                    "zh-TW" => $"{drive} {s.ZhTw}",
+                    "zh-HK" => $"{drive} {s.ZhHk}",
+                    _ => text,
+                };
+            }
+        }
+
+        return text;
+    }
+
+    /// <summary>
+    /// Translate an Agent state token ("live", "online", "stale", "absent", "error", "connecting",
+    /// "awaitinglogin", "offline") into the localized label the Web console uses. Unknown tokens
+    /// are returned as-is.
+    /// </summary>
+    public static string State(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return raw ?? "";
+        var token = raw.Trim().ToLowerInvariant().Replace("_", "").Replace("-", "").Replace(" ", "");
+        return AgentTexts.States.TryGetValue(token, out var text) ? Pick(text) : raw;
+    }
+
+    private static string Pick(LocalizedText text) => CurrentTag switch
+    {
+        "zh-TW" => text.ZhTw,
+        "zh-HK" => text.ZhHk,
+        "en" => text.En,
+        "ja" => text.Ja,
+        _ => text.ZhCn,
+    };
 }
 
 /// <summary>

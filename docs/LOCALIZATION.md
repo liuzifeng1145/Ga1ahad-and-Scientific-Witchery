@@ -65,6 +65,27 @@
 - WinUI 3：新增本地化层、五语言资源、语言切换；外观项（含毛玻璃/背景）统一收进「外观」
 - 统一验收：切换语言后概览 + 设置无中文 UI 残留；数据（设备名、应用名、盘符卷标、网卡名、Windows 版本）不翻译
 
+## 2026-12-16 本地化完成结果
+
+### Android
+- 五语言资源各 **317** 个 key，缺键 0
+- 用户可见硬编码中文：**493 → 0**（审计 `hardcodedChinese: 0`）
+- 繁中台 / 繁中港简体字残留：**0**（`audit-l10n.mjs` 新增 `zhHant` 检查：67 / 64 条修正）
+- 复用语义修正：`action_sign_in`、`status_paused` 等
+- 26 个单元测试通过，debug APK 重建（versionCode 9 / versionName 0.5，29.73 MB）
+
+### Web 控制台
+- 新增 `web/locales.js`：**433** 条消息 + **71** 条动态规则；`i18n.js` 改为引擎（精确匹配 → 规则 → 递归片段），覆盖 `characterData`、`alert/confirm`、`title`、`html lang`
+- EN 验收：所有视图 + 4 步引导中非数据中文 **0** 行；JA / zh-TW / zh-HK 同步验收；zh-CN 回退正常
+- 5 秒历史刷新、新历史图表的图例/备注/外部设备词条已补入 locales
+- 真实数据不翻译：设备名、应用名、卷标、网卡名、Windows 版本、进程名、媒体标题
+
+### WinUI 3
+- 本地化层：`Services/Localization.cs` + `LocalizationStrings.cs`，共 **270** 条 UI 文案 × 5 语言；`AgentTexts.cs` **63** 条 Agent 文案 + 8 个状态（在线/过期/未检测/错误/连接中/等待登录/离线等）
+- EN 验收：Overview / Sources / Capabilities / Sensors / Settings 无中文应用文本；JA 全日文；TW / HK 无简体残留
+- 语言选择在「外观」，通过 Agent `lang` 同步；切换即时重建页面，不重置主题
+- 仅剩系统控件语言（Windows 显示语言）与数据本身（设备名/应用名等）
+
 ## 术语表
 
 | 中文 | English | 日本語 |

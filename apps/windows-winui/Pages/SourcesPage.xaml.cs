@@ -37,8 +37,12 @@ public sealed partial class SourcesPage : Page
                         var detail = Str(it, "detail");
                         var count = it.TryGetProperty("sensors", out var sc) && sc.TryGetInt32(out var n) ? n : 0;
                         var parts = new List<string>();
-                        if (st.Length > 0) parts.Add(st);
-                        if (detail.Length > 0) parts.Add(detail);
+                        // state/detail are Agent-served labels (live/absent/…, AIDA64/HWiNFO details);
+                        // the source name itself is a provider label (AIDA64 Extreme / HWiNFO64 / GASW Native).
+                        var stateLabel = Loc.State(st);
+                        var detailLabel = Loc.Agent(detail);
+                        if (stateLabel.Length > 0) parts.Add(stateLabel);
+                        if (detailLabel.Length > 0) parts.Add(detailLabel);
                         parts.Add(Loc.F("Sources.ReadingCount", count));
                         SourceList.Children.Add(new Border
                         {
@@ -73,7 +77,16 @@ public sealed partial class SourcesPage : Page
         else { PairPin.Text = "PIN —"; PairEndpoints.Text = Loc.T("Common.AgentOffline"); }
 
         var relay = await AgentClient.Shared.GetAsync("api/relay/status");
-        if (relay is not null) { RelayState.Text = Str(relay.Value, "state") + " · " + Str(relay.Value, "detail"); RelayDetail.Text = Str(relay.Value, "relayUrl"); }
+        if (relay is not null)
+        {
+            // The Agent reports the relay state token (live / connecting / awaitinglogin / offline /
+            // error) plus a human-readable detail in zh-CN; show the localized detail when present,
+            // otherwise the localized state label. relayUrl is data.
+            var relayDetail = Loc.Agent(Str(relay.Value, "detail"));
+            var relayState = Loc.State(Str(relay.Value, "state"));
+            RelayState.Text = relayDetail.Length > 0 ? relayDetail : relayState;
+            RelayDetail.Text = Str(relay.Value, "relayUrl");
+        }
         else { RelayState.Text = Loc.T("Common.AgentOffline"); RelayDetail.Text = ""; }
     }
 

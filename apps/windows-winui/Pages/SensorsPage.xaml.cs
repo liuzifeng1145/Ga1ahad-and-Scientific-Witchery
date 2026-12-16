@@ -50,17 +50,28 @@ public sealed partial class SensorsPage : Page
     private void Render()
     {
         var q = SearchBox.Text?.Trim() ?? "";
-        var rows = _meta.Where(m => q.Length == 0 || m.Name.Contains(q, StringComparison.OrdinalIgnoreCase) || m.Id.Contains(q, StringComparison.OrdinalIgnoreCase)).Take(80).ToList();
+        // GASW-native sensor names are Agent-served Chinese labels ("CPU 总占用", "C: 已用", …);
+        // Loc.Agent localizes the known ones and leaves AIDA64/HWiNFO English names untouched.
+        // Search matches the id, the raw name and the localized display name.
+        var rows = _meta
+            .Select(m => new { Meta = m, Display = Loc.Agent(m.Name) })
+            .Where(x => q.Length == 0
+                || x.Meta.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
+                || x.Display.Contains(q, StringComparison.OrdinalIgnoreCase)
+                || x.Meta.Id.Contains(q, StringComparison.OrdinalIgnoreCase))
+            .Take(80)
+            .ToList();
         SensorCount.Text = Loc.F("Sensors.Count", _meta.Count, rows.Count);
         SensorList.Children.Clear();
-        foreach (var m in rows)
+        foreach (var item in rows)
         {
+            var m = item.Meta;
             var val = _values.TryGetValue(m.Id, out var v) ? v.ToString("0.##") : "—";
             var row = new Grid();
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var left = new StackPanel { Spacing = 1 };
-            left.Children.Add(new TextBlock { Text = m.Name, FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+            left.Children.Add(new TextBlock { Text = item.Display, FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
             left.Children.Add(new TextBlock { Text = $"{m.Id} · {m.Source}", FontSize = 11, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorTertiaryBrush"] });
             row.Children.Add(left);
             var right = new TextBlock { Text = $"{val} {m.Unit}".Trim(), FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };

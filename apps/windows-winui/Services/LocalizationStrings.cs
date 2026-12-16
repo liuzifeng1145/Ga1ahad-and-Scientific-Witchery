@@ -398,7 +398,7 @@ internal static class LocalizationStrings
         ["Settings.RelayChecking"] = new("中继：检查中…", "中繼：檢查中…", "中繼：檢查中…", "Relay: checking…", "リレー：確認中…"),
         ["Settings.AgentChecking"] = new("Agent：检查中…", "Agent：檢查中…", "Agent：檢查中…", "Agent: checking…", "Agent：確認中…"),
         ["Settings.RelayDash"] = new("中继：—", "中繼：—", "中繼：—", "Relay: —", "リレー：—"),
-        ["Settings.RelayLine"] = new("中继：{0} · {1} · {2}", "中繼：{0} · {1} · {2}", "中繼：{0} · {1} · {2}", "Relay: {0} · {1} · {2}", "リレー：{0} · {1} · {2}"),
+        ["Settings.RelayLine"] = new("中继：{0}", "中繼：{0}", "中繼：{0}", "Relay: {0}", "リレー：{0}"),
         ["Settings.RelayOffline"] = new("中继：未连接", "中繼：未連線", "中繼：未連線", "Relay: not connected", "リレー：未接続"),
         ["Settings.FanState"] = new(
             "当前：手动 {0}% · 曲线 {1} · 预设 {2}",

@@ -225,7 +225,9 @@ public sealed partial class OverviewPage : Page
     private static string DriveName(JsonElement d)
     {
         var id = Str(d, "id", "");
-        var label = Str(d, "label", "").Trim();
+        // Volume labels are data and stay as-is; the only generic Agent label in this slot is
+        // the "磁盘" fallback, which Loc.Agent localizes (unknown labels fall through unchanged).
+        var label = Loc.Agent(Str(d, "label", "").Trim());
         return label.Length == 0 ? id : $"{id} {label}";
     }
 

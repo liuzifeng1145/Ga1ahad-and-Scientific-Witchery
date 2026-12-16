@@ -31,10 +31,12 @@ public sealed partial class CapabilitiesPage : Page
         var id = S(c, "id");
         var panel = new StackPanel { Spacing = 6 };
         var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        head.Children.Add(new TextBlock { Text = S(c, "name"), FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        // Registry name/group/target/description/parameter descriptions are Agent-served labels
+        // (zh-CN source); Loc.Agent maps the known ones to the active language and leaves unknown
+        // values untouched. Enum options (e.g. quick-launch aliases) are real app names: data.
+        head.Children.Add(new TextBlock { Text = Loc.Agent(S(c, "name")), FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
 
-        // Known Agent enum values (ready / planned, low / medium / high) are UI state; the
-        // capability's own name / description / group / target text is Agent data and stays as-is.
+        // Known Agent enum values (ready / planned, low / medium / high) are UI state.
         var stateText = CapState(S(c, "state"));
         var riskText = CapRisk(S(c, "risk"));
         head.Children.Add(new Border
@@ -47,12 +49,12 @@ public sealed partial class CapabilitiesPage : Page
 
         var meta = new List<string>();
         if (id.Length > 0) meta.Add(id);
-        var group = S(c, "group");
+        var group = Loc.Agent(S(c, "group"));
         if (group.Length > 0) meta.Add(group);
-        var target = S(c, "target");
+        var target = Loc.Agent(S(c, "target"));
         if (target.Length > 0) meta.Add(Loc.F("Capabilities.TargetValue", target));
         panel.Children.Add(new TextBlock { Text = string.Join(" · ", meta), FontSize = 12, Foreground = Secondary() });
-        panel.Children.Add(new TextBlock { Text = S(c, "description"), FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = Secondary() });
+        panel.Children.Add(new TextBlock { Text = Loc.Agent(S(c, "description")), FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = Secondary() });
 
         var controls = new Dictionary<string, Func<object?>>();
         var values = new Dictionary<string, Control>();
@@ -63,7 +65,7 @@ public sealed partial class CapabilitiesPage : Page
             {
                 var pname = S(p, "name");
                 var ptype = S(p, "type");
-                var pdesc = S(p, "description");
+                var pdesc = Loc.Agent(S(p, "description"));
                 var row = new StackPanel { Spacing = 3, Margin = new Thickness(0, 4, 0, 0) };
                 row.Children.Add(new TextBlock { Text = $"{pname}  ·  {ptype}  ·  {pdesc}", FontSize = 11, Foreground = Secondary(), TextWrapping = TextWrapping.Wrap });
                 if (ptype == "enum" && p.TryGetProperty("options", out var opts) && opts.ValueKind == JsonValueKind.Array)

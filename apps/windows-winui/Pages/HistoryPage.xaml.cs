@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using Gasw.WinUI.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -11,10 +11,11 @@ namespace Gasw.WinUI.Pages;
 
 public sealed partial class HistoryPage : Page
 {
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(4) };
+    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(5) };
     private JsonElement? _series;
     private int _range = 3600;
     private int _step;
+    private long _from, _to;
     private bool _busy;
 
     private static readonly Color CpuColor = Hex("#5EEAD4");
@@ -57,8 +58,10 @@ public sealed partial class HistoryPage : Page
             }
             _series = h.Value.TryGetProperty("series", out var s) ? s.Clone() : null;
             _step = h.Value.TryGetProperty("step", out var st) && st.ValueKind == JsonValueKind.Number ? st.GetInt32() : 0;
+            _from = h.Value.TryGetProperty("from", out var f) && f.ValueKind == JsonValueKind.Number ? f.GetInt64() : 0;
+            _to = h.Value.TryGetProperty("to", out var t) && t.ValueKind == JsonValueKind.Number ? t.GetInt64() : 0;
             var rangeKey = _range == 3600 ? "History.Range1h" : _range == 21600 ? "History.Range6h" : "History.Range24h";
-            RangeInfo.Text = Loc.T(rangeKey) + " 路 " + Loc.F("History.StepLine", _step, Count("cpu"));
+            RangeInfo.Text = Loc.T(rangeKey) + " · " + Loc.F("History.StepLine", _step, Count("cpu"));
             DrawAll();
             Stats();
             var state = await AgentClient.Shared.GetAsync("api/state");
@@ -74,21 +77,12 @@ public sealed partial class HistoryPage : Page
     private void DrawAll()
     {
         if (_series is not { } s) return;
-        DrawChart(LoadCanvas, new[]
-        {
-            (Vals(s, "cpu"), CpuColor),
-            (Vals(s, "gpu"), GpuColor),
-            (Vals(s, "memPct"), MemColor),
-        }, 100, "History.NoLoad");
-        DrawChart(TempCanvas, new[]
-        {
-            (Positive(Vals(s, "tempCpu")), TempCpuColor),
-            (Positive(Vals(s, "tempGpu")), TempGpuColor),
-        }, 100, "History.NoTemp");
+        DrawChart(LoadCanvas, new[] { (Vals(s, "cpu"), CpuColor), (Vals(s, "gpu"), GpuColor), (Vals(s, "memPct"), MemColor) }, 0, 100, false, "%", "History.NoLoad");
+        DrawChart(TempCanvas, new[] { (Positive(Vals(s, "tempCpu")), TempCpuColor), (Positive(Vals(s, "tempGpu")), TempGpuColor) }, 0, 100, true, "°C", "History.NoTemp");
         var down = Vals(s, "netDown");
         var up = Vals(s, "netUp");
-        var peak = Math.Max(1, Math.Max(down.DefaultIfEmpty(0).Max(), up.DefaultIfEmpty(0).Max())) * 1.1;
-        DrawChart(NetCanvas, new[] { (down, DownColor), (up, UpColor) }, peak, "History.NoNet");
+        var peak = Math.Max(1, Math.Max(down.DefaultIfEmpty(0).Max(), up.DefaultIfEmpty(0).Max()));
+        DrawChart(NetCanvas, new[] { (down, DownColor), (up, UpColor) }, 0, peak, true, "rate", "History.NoNet");
     }
 
     private static List<double> Vals(JsonElement s, string key)
@@ -101,26 +95,78 @@ public sealed partial class HistoryPage : Page
 
     private static Color Hex(string hex) => Color.FromArgb(255, Convert.ToByte(hex.Substring(1, 2), 16), Convert.ToByte(hex.Substring(3, 2), 16), Convert.ToByte(hex.Substring(5, 2), 16));
 
-    /// <summary>Smooth Catmull-Rom 鈫?cubic Bezier chart with a dashed grid and a localized empty state.</summary>
-    private static void DrawChart(Canvas canvas, (List<double> vals, Color color)[] series, double max, string emptyKey)
+    /// <summary>
+    /// Smooth Catmull-Rom → cubic Bezier chart with gradient area fill, Y-axis labels and X-axis
+    /// time ticks. Load keeps a fixed 0–100% scale; temperature and network auto-scale so the
+    /// curves are readable instead of being flattened against a fixed 100 ceiling.
+    /// </summary>
+    private void DrawChart(Canvas canvas, (List<double> vals, Color color)[] series, double fixedMin, double fixedMax, bool autoScale, string unit, string emptyKey)
     {
         canvas.Children.Clear();
         var w = canvas.ActualWidth > 20 ? canvas.ActualWidth : 900;
-        var h = canvas.ActualHeight > 20 ? canvas.ActualHeight : 190;
+        var h = canvas.ActualHeight > 20 ? canvas.ActualHeight : 170;
         var active = series.Where(x => x.vals.Count >= 2).ToList();
         if (active.Count == 0)
         {
-            canvas.Children.Add(new TextBlock { Text = Loc.T(emptyKey), FontSize = 12, Foreground = (Brush)Application.Current.Resources["TextFillColorTertiaryBrush"] });
-            Canvas.SetLeft(canvas.Children[^1] as TextBlock, 12);
-            Canvas.SetTop(canvas.Children[^1] as TextBlock, h / 2 - 10);
+            var empty = new TextBlock { Text = Loc.T(emptyKey), FontSize = 12, Foreground = (Brush)Application.Current.Resources["TextFillColorTertiaryBrush"] };
+            canvas.Children.Add(empty);
+            Canvas.SetLeft(empty, 12);
+            Canvas.SetTop(empty, h / 2 - 10);
             return;
         }
 
-        var grid = new SolidColorBrush(Color.FromArgb(34, 128, 128, 128));
+        double min = fixedMin, max = fixedMax;
+        if (autoScale)
+        {
+            var all = active.SelectMany(x => x.vals).Where(v => !double.IsNaN(v)).ToList();
+            var lo = all.Min(); var hi = all.Max();
+            if (unit == "°C")
+            {
+                var pad = Math.Max(4, (hi - lo) * 0.18);
+                min = Math.Max(0, Math.Floor((lo - pad) / 5) * 5);
+                max = Math.Ceiling((hi + pad) / 5) * 5;
+                if (max - min < 20) max = min + 20;
+            }
+            else
+            {
+                min = 0;
+                max = NiceCeil(Math.Max(1, hi * 1.15));
+            }
+        }
+
+        const double padL = 2, padR = 58, padT = 8, padB = 22;
+        var plotW = w - padL - padR;
+        var plotH = h - padT - padB;
+
+        // Grid + Y-axis labels
+        var grid = new SolidColorBrush(Color.FromArgb(30, 128, 128, 128));
+        var axisBrush = (Brush)Application.Current.Resources["TextFillColorTertiaryBrush"];
         for (var i = 0; i <= 4; i++)
         {
-            var y = 8 + i * (h - 24) / 4.0;
-            canvas.Children.Add(new Line { X1 = 0, X2 = w - 44, Y1 = y, Y2 = y, Stroke = grid, StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 2, 5 } });
+            var y = padT + i * plotH / 4.0;
+            if (i > 0 && i < 4)
+                canvas.Children.Add(new Line { X1 = padL, X2 = w - padR, Y1 = y, Y2 = y, Stroke = grid, StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 2, 5 } });
+            var val = max - (max - min) * i / 4.0;
+            var label = new TextBlock { Text = AxisText(val, unit), FontSize = 10, Foreground = axisBrush };
+            canvas.Children.Add(label);
+            Canvas.SetLeft(label, w - padR + 6);
+            Canvas.SetTop(label, y - 7);
+        }
+
+        // X-axis time ticks
+        if (_from > 0 && _to > _from)
+        {
+            for (var i = 0; i <= 3; i++)
+            {
+                var ts = _from + (long)((_to - _from) * i / 3.0);
+                var local = DateTimeOffset.FromUnixTimeSeconds(ts).ToLocalTime();
+                var fmt = _range >= 86400 ? "MM-dd HH:mm" : "HH:mm";
+                var label = new TextBlock { Text = local.ToString(fmt), FontSize = 10, Foreground = axisBrush };
+                canvas.Children.Add(label);
+                var x = padL + plotW * i / 3.0;
+                Canvas.SetLeft(label, Math.Clamp(x - (i == 0 ? 0 : i == 3 ? 34 : 17), 0, w - 40));
+                Canvas.SetTop(label, h - 16);
+            }
         }
 
         foreach (var (vals, color) in active)
@@ -130,9 +176,9 @@ public sealed partial class HistoryPage : Page
             for (var i = 0; i < n; i++)
             {
                 var v = double.IsNaN(vals[i]) ? 0 : vals[i];
-                pts.Add(new Point(i * (w - 44.0) / (n - 1), 8 + (1 - Math.Clamp(v / Math.Max(1, max), 0, 1)) * (h - 24)));
+                pts.Add(new Point(padL + i * plotW / (n - 1), padT + (1 - Math.Clamp((v - min) / Math.Max(0.001, max - min), 0, 1)) * plotH));
             }
-            // Break the curve at missing values (NaN) by splitting into runs.
+            // Split into runs so a missing reading (NaN) breaks the curve instead of drawing 0.
             var runs = new List<List<Point>>();
             var current = new List<Point>();
             for (var i = 0; i < n; i++)
@@ -164,14 +210,91 @@ public sealed partial class HistoryPage : Page
                 canvas.Children.Add(new Microsoft.UI.Xaml.Shapes.Path
                 {
                     Stroke = new SolidColorBrush(color),
-                    StrokeThickness = 2.2,
+                    StrokeThickness = 2.3,
                     StrokeLineJoin = PenLineJoin.Round,
                     StrokeStartLineCap = PenLineCap.Round,
                     StrokeEndLineCap = PenLineCap.Round,
                     Data = geo,
                 });
+
+                // Gradient area fill under the same smoothed curve.
+                var fillFig = new PathFigure { StartPoint = new Point(run[0].X, h - padB), IsClosed = true };
+                fillFig.Segments.Add(new LineSegment { Point = run[0] });
+                for (var i = 0; i < run.Count - 1; i++)
+                {
+                    var p0 = run[Math.Max(i - 1, 0)];
+                    var p1 = run[i];
+                    var p2 = run[i + 1];
+                    var p3 = run[Math.Min(i + 2, run.Count - 1)];
+                    var c1 = new Point(p1.X + (p2.X - p0.X) / 6.0, p1.Y + (p2.Y - p0.Y) / 6.0);
+                    var c2 = new Point(p2.X - (p3.X - p1.X) / 6.0, p2.Y - (p3.Y - p1.Y) / 6.0);
+                    fillFig.Segments.Add(new BezierSegment { Point1 = c1, Point2 = c2, Point3 = p2 });
+                }
+                fillFig.Segments.Add(new LineSegment { Point = new Point(run[^1].X, h - padB) });
+                var fillGeo = new PathGeometry();
+                fillGeo.Figures.Add(fillFig);
+                var grad = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+                grad.GradientStops.Add(new GradientStop { Color = Color.FromArgb(64, color.R, color.G, color.B), Offset = 0 });
+                grad.GradientStops.Add(new GradientStop { Color = Color.FromArgb(0, color.R, color.G, color.B), Offset = 1 });
+                canvas.Children.Add(new Microsoft.UI.Xaml.Shapes.Path { Fill = grad, Data = fillGeo });
             }
         }
+        // Re-add the lines above their fills so overlapping charts (CPU/GPU/mem) stay readable.
+        foreach (var (vals, color) in active)
+        {
+            var n = vals.Count;
+            var pts = new List<Point>();
+            for (var i = 0; i < n; i++)
+            {
+                var v = double.IsNaN(vals[i]) ? 0 : vals[i];
+                pts.Add(new Point(padL + i * plotW / (n - 1), padT + (1 - Math.Clamp((v - min) / Math.Max(0.001, max - min), 0, 1)) * plotH));
+            }
+            var runs = new List<List<Point>>();
+            var current = new List<Point>();
+            for (var i = 0; i < n; i++)
+            {
+                if (double.IsNaN(vals[i])) { if (current.Count >= 2) runs.Add(current); current = new List<Point>(); }
+                else current.Add(pts[i]);
+            }
+            if (current.Count >= 2) runs.Add(current);
+            foreach (var run in runs)
+            {
+                var fig = new PathFigure { StartPoint = run[0], IsClosed = false };
+                for (var i = 0; i < run.Count - 1; i++)
+                {
+                    var p0 = run[Math.Max(i - 1, 0)]; var p1 = run[i]; var p2 = run[i + 1]; var p3 = run[Math.Min(i + 2, run.Count - 1)];
+                    fig.Segments.Add(new BezierSegment
+                    {
+                        Point1 = new Point(p1.X + (p2.X - p0.X) / 6.0, p1.Y + (p2.Y - p0.Y) / 6.0),
+                        Point2 = new Point(p2.X - (p3.X - p1.X) / 6.0, p2.Y - (p3.Y - p1.Y) / 6.0),
+                        Point3 = p2,
+                    });
+                }
+                var geo = new PathGeometry();
+                geo.Figures.Add(fig);
+                canvas.Children.Add(new Microsoft.UI.Xaml.Shapes.Path
+                {
+                    Stroke = new SolidColorBrush(color), StrokeThickness = 2.3, StrokeLineJoin = PenLineJoin.Round,
+                    StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, Data = geo,
+                });
+            }
+        }
+    }
+
+    private static string AxisText(double val, string unit)
+    {
+        if (unit == "%") return $"{val:0}%";
+        if (unit == "°C") return $"{val:0}°C";
+        return FmtRate(val);
+    }
+
+    private static double NiceCeil(double v)
+    {
+        if (v <= 1) return 1;
+        var mag = Math.Pow(10, Math.Floor(Math.Log10(v)));
+        var norm = v / mag;
+        var nice = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+        return nice * mag;
     }
 
     private void Stats()
@@ -253,4 +376,3 @@ public sealed partial class HistoryPage : Page
     private static string Str(JsonElement e, string name) =>
         e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
 }
-
