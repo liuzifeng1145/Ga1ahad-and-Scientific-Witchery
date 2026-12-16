@@ -8,6 +8,7 @@
 | --- | --- | --- | --- |
 | Windows 10 推荐 · WebView2 标准版 | `GASW-Setup-0.5.exe`（0.5） | 83.15 MB | `23670A411EA9AF5AD6EEB777C7DCF24DF85E179237EED54E6C29E09041FAE03F` |
 | Windows 11 推荐 · WinUI 3 原生版（独立安装器，自带 Fluent 界面，管理员运行） | `GASW-WinUI3-Setup-0.5.exe`（0.5） | 88.2 MB | `D6D47E2572777ED6236912C9B6356083F95AE2CBA3DEF98B9EF42B0D41113112` |
+| Windows 11 · WinUI 3 完整离线包（仅 GitHub；自带 Agent，断网可装） | `GASW-WinUI3-Setup-0.5-Offline.exe`（0.5） | 143.1 MB | `88C3BC979F3C07862E670C3F1857A15342BD0A9C63F09AC721D4F851F3808C20` |
 | Android | `GASW-android-0.5.apk`（0.5 / versionCode 9） | 29.73 MB | `62DAB7A0EC590DC04570BB2BAB8ED2C536A48959253E76D5BB2B5184EC311154` |
 | Microsoft Store / MSIX | 暂未开放（审核中） | — | 上架后开放；直装 EXE 已可用 |
 
@@ -18,6 +19,7 @@
 - 曲线恢复 0.3/0.4 原版平滑样式（Catmull-Rom + 面积渐变 + 固定 0–100 纵轴）；新增 CPU/GPU 独立温度、内存占用率进负载栏、独立网络吞吐、外部设备监测（仅当前接入）
 - 三端五语言：Android 317 键 × 5、Web 433 条 + 71 规则、WinUI 270 条 + 63 条 Agent 文案；EN/JA 无中文应用文本，繁中简体残留 0
 - 两个 Windows 安装器（WebView2 标准版 / WinUI 3 原生版）默认以管理员身份运行（UAC 提权）
+- WinUI 3 完整离线包（143.1 MB）自带 Agent 运行组件，断网可装；Gitee 单附件上限 100 MB，因此只放 GitHub
 - 能力注册表常态化修复：Agent 连接中继后主动推送能力表，中继缓存并立即响应手机请求；中继 tick 限流到 1 秒降低延迟；Android 自动重试并保留上次能力表
 - WinUI 3 原生版独立安装包：`GASW-WinUI3-Setup-0.5.exe`（约 88 MB，自带 WinUI 3 Fluent 安装界面、独立目录与卸载器；不安装 WebView2 版，Agent 缺失时自动下载 `GASW-AgentRuntime-0.5.zip` 约 55 MB；卸载只删 WinUI3、保留 Agent/数据/WebView2 版）；Microsoft Store / MSIX 仍审核中
 - WinUI 3 原生版：真实 Store 产品身份、.NET 自包含 MSIX、本机安装启动验证通过；商店审核中，暂未开放

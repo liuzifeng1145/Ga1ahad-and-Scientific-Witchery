@@ -166,6 +166,14 @@ namespace GaswWinUI3Setup
                 bool agentReady = File.Exists(agentExe) && File.Exists(Path.Combine(agentDir, "runtime", "node.exe"));
                 if (!agentReady)
                 {
+#if OFFLINE
+                    Report(10, "正在释放内置 Agent 运行组件（离线）…");
+                    KillByName("GASW.Agent");
+                    Thread.Sleep(400);
+                    ExtractZipResource("agent.zip", agentDir);
+                    if (!File.Exists(agentExe)) throw new InvalidOperationException("Agent 运行组件释放失败");
+                    Report(34, "Agent 运行组件已就绪（离线内置）");
+#else
                     Report(10, "正在下载 Agent 运行组件（约 55 MB）…");
                     var agentZip = Path.Combine(Path.GetTempPath(), "GASW-AgentRuntime-0.5-" + Guid.NewGuid().ToString("N") + ".zip");
                     try
@@ -186,6 +194,7 @@ namespace GaswWinUI3Setup
                     ExtractZipFile(agentZip, agentDir);
                     try { File.Delete(agentZip); } catch { }
                     if (!File.Exists(agentExe)) throw new InvalidOperationException("Agent 运行组件释放失败");
+#endif
                 }
                 else
                 {

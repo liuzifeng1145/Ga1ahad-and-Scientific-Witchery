@@ -1,4 +1,4 @@
-param([string]$Version = '0.5')
+param([string]$Version = '0.5', [switch]$Offline)
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 $root = Resolve-Path (Join-Path $here '..')
@@ -56,12 +56,15 @@ $refs = @('mscorlib', 'System', 'System.Core', 'System.Drawing', 'System.Windows
 $src = Join-Path $root 'installer-winui3\Setup.cs'
 $info = Join-Path $root 'installer-winui3\AssemblyInfo.cs'
 $icon = Join-Path $root 'apps\windows-winui\Assets\AppIcon.ico'
-$exe = Join-Path $out ("GASW-WinUI3-Setup-" + $Version + ".exe")
+$suffix = if ($Offline) { '-Offline' } else { '' }
+$exe = Join-Path $out ("GASW-WinUI3-Setup-" + $Version + $suffix + ".exe")
 $args = @('/nologo', '/target:winexe', '/platform:anycpu', '/langversion:latest', '/optimize+', '/codepage:65001', ('/out:' + $exe)) + $refs
+if ($Offline) { $args += '/define:OFFLINE' }
 if (Test-Path $icon) { $args += '/win32icon:' + $icon }
 $manifest = Join-Path $root 'installer-winui3\Setup.manifest'
 if (Test-Path $manifest) { $args += '/win32manifest:' + $manifest }
 $args += ('/resource:' + $zip + ',winui3.zip')
+if ($Offline) { $args += ('/resource:' + $agentZip + ',agent.zip') }
 $args += $src
 $args += $info
 & $csc @args

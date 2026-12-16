@@ -23,12 +23,14 @@
 | --- | --- | --- | --- | --- |
 | Windows 10 推荐 · WebView2 标准版 | `GASW-Setup-0.5.exe` | 83.15 MB | [下载](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-Setup-0.5.exe) | [下载](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-Setup-0.5.exe) |
 | Windows 11 推荐 · WinUI 3 原生版 | `GASW-WinUI3-Setup-0.5.exe` | 88.2 MB | [下载](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-WinUI3-Setup-0.5.exe) | [下载](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-WinUI3-Setup-0.5.exe) |
+| **WinUI 3 完整离线包（自带 Agent，断网可装）** | `GASW-WinUI3-Setup-0.5-Offline.exe` | 143.1 MB | —（Gitee 单附件上限 100 MB） | [下载](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-WinUI3-Setup-0.5-Offline.exe) |
 | WinUI 3 按需 Agent 运行组件 | `GASW-AgentRuntime-0.5.zip` | 54.9 MB | [下载](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-AgentRuntime-0.5.zip) | [下载](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-AgentRuntime-0.5.zip) |
 | Android 8.0+ | `GASW-android-0.5.apk` | 29.73 MB | [下载](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-android-0.5.apk) | [下载](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-android.apk) |
 | Windows · WinUI 3（Microsoft Store） | MSIX | 59.62 MB | 审核中，暂未开放 | [候选包](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW.WinUI-0.5.0.0-x64-store-unsigned.msix) |
 
 - 两个 Windows 安装器均**默认以管理员身份运行**（UAC 提权）；未做代码签名，SmartScreen 可能提示
 - **WinUI 3 安装器**：独立安装界面（WinUI 3 Fluent 风格）、独立目录 `%LOCALAPPDATA%\Programs\GASW-WinUI3` 与独立卸载器；不安装 WebView2 版；未检测到 Agent 时自动下载并释放 `GASW-AgentRuntime-0.5.zip`；卸载只删 WinUI3，保留 Agent、数据与 WebView2 版
+- **WinUI 3 完整离线包**（`GASW-WinUI3-Setup-0.5-Offline.exe`，143.1 MB，仅 GitHub）：自带 Agent 运行组件，断网也能装；同一个 Fluent 安装界面/独立卸载器；不安装 WebView2 版；与 WebView2 版共用数据
 - **数据共存**：两个 Windows 方案共用 Agent 与 `%LOCALAPPDATA%\GASW`（配置 / 历史 / 中继绑定）
 - Android APK 与 0.2 起使用同一 debug 签名，可覆盖升级
 - 系统建议：**Windows 11 → WinUI 3 原生版**；**Windows 10 → WebView2 标准版**；Windows 7 兼容版不纳入 0.5，计划随 1.0 推出（WebView2 方案，虚拟机验证兼容性）
