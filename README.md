@@ -5,7 +5,7 @@
 > 桌面侧调度器：把 Windows 主机当成智能家居里的一个「房间」——能力是设备，场景是按钮，自动化是规则。主机仍然是电脑，手机是遥控器，中继是总线。
 
 <div align="center">
-  <img src="docs/assets/banner.png" alt="Ga1ahad and Scientific Witchery" width="100%">
+  <img src="docs/assets/banner.zh.png" alt="Ga1ahad and Scientific Witchery" width="100%">
 </div>
 
 - 官网（中文）：[www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/)
@@ -17,6 +17,26 @@
 - 历史版本归档：Gitee Releases `v0.1`–`v0.5`；GitHub Releases 同步归档 `v0.1`–`v0.5`
 
 > **软件名**：自 0.5 起，用户可见名称统一使用全名 **Ga1ahad and Scientific Witchery**（缩写 GASW 仅保留在技术标识/路径/仓库名中）。`Ga1ahad` 里的 **`1` 是数字 1**，不是字母 `l`。
+
+
+
+## 预览
+
+<p align="center"><img src="docs/assets/screenshots/zh/overview.png" alt="主界面 · 概览" width="100%"></p>
+<p align="center"><sub>主界面 · 概览（简体中文界面）</sub></p>
+
+<table align="center">
+<tr>
+<td align="center" width="50%"><img src="docs/assets/screenshots/zh/history.png" alt="历史 · 30 分钟 / 开机以来" width="100%"><br><sub>历史 · 30 分钟 / 开机以来</sub></td>
+<td align="center" width="50%"><img src="docs/assets/screenshots/zh/sensors.png" alt="传感器" width="100%"><br><sub>传感器</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="docs/assets/screenshots/zh/settings.png" alt="设置 · 外观 / 语言" width="100%"><br><sub>设置 · 外观 / 语言</sub></td>
+<td align="center" width="50%"><img src="docs/assets/screenshots/zh/capabilities.png" alt="能力注册表" width="100%"><br><sub>能力注册表</sub></td>
+</tr>
+</table>
+
+---
 
 ## 下载 0.5
 

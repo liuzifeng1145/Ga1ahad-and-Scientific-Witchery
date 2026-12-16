@@ -5,7 +5,7 @@
 > デスクトップ・オーケストレーター：Windows PC をスマートホームの「部屋」のように扱う——ケイパビリティはデバイス、シーンはボタン、オートメーションはルール。PC はあくまでコンピューター、スマホはリモコン、リレーはバスです。
 
 <div align="center">
-  <img src="docs/assets/banner.png" alt="Ga1ahad and Scientific Witchery" width="100%">
+  <img src="docs/assets/banner.ja.png" alt="Ga1ahad and Scientific Witchery" width="100%">
 </div>
 
 - 公式サイト（日本語）：[www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/ja](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/ja/)
@@ -17,6 +17,26 @@
 - リリースアーカイブ：Gitee `v0.1`–`v0.5`、GitHub にも `v0.1`–`v0.5` をミラー
 
 > **名称について**：0.5 以降、ユーザー向けの名称はフルネーム **Ga1ahad and Scientific Witchery** に統一されています（略称 GASW は技術識別子・パス・リポジトリ名のみ）。`Ga1ahad` の **`1` は数字の 1** で、小文字の `l` ではありません。
+
+
+
+## スクリーンショット
+
+<p align="center"><img src="docs/assets/screenshots/ja/overview.png" alt="メイン画面 · 概要" width="100%"></p>
+<p align="center"><sub>メイン画面 · 概要（日本語 UI）</sub></p>
+
+<table align="center">
+<tr>
+<td align="center" width="50%"><img src="docs/assets/screenshots/ja/history.png" alt="履歴 · 30分 / 起動以来" width="100%"><br><sub>履歴 · 30分 / 起動以来</sub></td>
+<td align="center" width="50%"><img src="docs/assets/screenshots/ja/sensors.png" alt="センサー" width="100%"><br><sub>センサー</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="docs/assets/screenshots/ja/settings.png" alt="設定 · 外観 / 言語" width="100%"><br><sub>設定 · 外観 / 言語</sub></td>
+<td align="center" width="50%"><img src="docs/assets/screenshots/ja/capabilities.png" alt="能力レジストリ" width="100%"><br><sub>能力レジストリ</sub></td>
+</tr>
+</table>
+
+---
 
 ## 0.5 のダウンロード
 

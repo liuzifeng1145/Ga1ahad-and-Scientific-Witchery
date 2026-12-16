@@ -5,7 +5,7 @@
 > A desktop orchestrator: treat your Windows PC like a room in a smart home — capabilities are devices, scenes are buttons, automations are rules. The PC is still the computer, the phone is the remote, and the relay is the bus.
 
 <div align="center">
-  <img src="docs/assets/banner.png" alt="Ga1ahad and Scientific Witchery" width="100%">
+  <img src="docs/assets/banner.en.png" alt="Ga1ahad and Scientific Witchery" width="100%">
 </div>
 
 - Official site (English): [www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en/)
@@ -17,6 +17,26 @@
 - Release archive: Gitee `v0.1`–`v0.5`; mirrored to GitHub `v0.1`–`v0.5`
 
 > **Naming**: since 0.5 the user-facing name is the full name **Ga1ahad and Scientific Witchery** (the abbreviation GASW is kept only for technical identifiers/paths/repositories). The **`1` in `Ga1ahad` is the digit one**, not a lowercase `l`.
+
+
+
+## Screenshots
+
+<p align="center"><img src="docs/assets/screenshots/en/overview.png" alt="Main UI · Overview" width="100%"></p>
+<p align="center"><sub>Main UI · Overview (English UI)</sub></p>
+
+<table align="center">
+<tr>
+<td align="center" width="50%"><img src="docs/assets/screenshots/en/history.png" alt="History · 30 minutes / since boot" width="100%"><br><sub>History · 30 minutes / since boot</sub></td>
+<td align="center" width="50%"><img src="docs/assets/screenshots/en/sensors.png" alt="Sensors" width="100%"><br><sub>Sensors</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="docs/assets/screenshots/en/settings.png" alt="Settings · appearance / language" width="100%"><br><sub>Settings · appearance / language</sub></td>
+<td align="center" width="50%"><img src="docs/assets/screenshots/en/capabilities.png" alt="Capability registry" width="100%"><br><sub>Capability registry</sub></td>
+</tr>
+</table>
+
+---
 
 ## Download 0.5
 
