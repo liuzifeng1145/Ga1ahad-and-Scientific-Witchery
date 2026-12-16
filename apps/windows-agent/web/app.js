@@ -150,8 +150,10 @@ function areaChart(el, series, opts = {}) {
   const paths = series.map((s, idx) => {
     const n = s.values.length;
     if (n < 2) return '';
+    const hasTime = opts.from != null && opts.to != null && opts.to > opts.from && opts.dataStart != null && opts.step;
+    const spanT = hasTime ? (opts.to - opts.from) : 0;
     const pts = s.values.map((v, i) => [
-      padL + (i / (n - 1)) * (w - padL - padR),
+      hasTime ? padL + Math.max(0, Math.min(1, ((opts.dataStart + i * opts.step) - opts.from) / spanT)) * (w - padL - padR) : padL + (i / (n - 1)) * (w - padL - padR),
       padT + (1 - (Math.max(min, Math.min(max, v)) - min) / (max - min)) * (h - padT - padB),
     ]);
     const line = smoothPath(pts);
@@ -646,7 +648,10 @@ function renderProcesses() {
 /* ------------------------------------------------------------------ history */
 async function loadHistory() {
   try {
-    const res = await fetch(`/api/history?seconds=${state.range || 86400}`);
+    const uptime0 = Math.max(0, Number(state.tick?.uptimeSec || 0));
+    const sel0 = state.range || 86400;
+    const eff0 = Math.max(5, Math.min(sel0, uptime0 > 0 ? uptime0 : sel0));
+    const res = await fetch(`/api/history?seconds=${Math.ceil(eff0)}`);
     const data = await res.json();
     renderHistory(data.series, data.step, data.from, data.to);
   } catch {
@@ -672,13 +677,11 @@ function renderHistory(series, step, from, to) {
   const lengths = ['cpu', 'gpu', 'memPct', 'tempCpu', 'tempGpu', 'netDown', 'netUp'].map(k => (series[k] || []).length).filter(n => n > 0);
   const n = lengths.length ? Math.max(...lengths) : 0;
   if (!n) return;
-  const dataSpan = Math.max(0, (n - 1) * step);
   const sel = state.range || 86400;
-  // Time unit follows uptime: a freshly booted / newly-restarted machine never pretends to show a full 1h/6h/24h.
-  const eff = Math.max(step, Math.min(sel, uptime > 0 ? uptime : sel, dataSpan > 0 ? dataSpan : step));
-  const k = Math.max(2, Math.min(n, Math.floor(eff / step) + 1));
-  const effSpan = (k - 1) * step;
-  const domFrom = to - effSpan, domTo = to;
+  const effSpan = Math.max(step, to - from);
+  const dataSpan = Math.max(0, (n - 1) * step);
+  const dataStart = to - dataSpan;
+  const dataStartUp = Math.max(0, uptime - dataSpan);
   const durLabel = (sec) => {
     if (sec < 60) return `${Math.round(sec)} 秒`;
     if (sec < 3600) return `${Math.round(sec / 60)} 分钟`;
@@ -686,36 +689,35 @@ function renderHistory(series, step, from, to) {
     return mm > 0 ? `${hh} 小时 ${mm} 分` : `${hh} 小时`;
   };
   const fullLabel = state.range === 3600 ? '最近 1 小时' : state.range === 21600 ? '最近 6 小时' : '最近 24 小时';
-  let label;
-  if (effSpan >= sel - step * 1.5) label = fullLabel;
-  else if (uptime > 0 && effSpan >= uptime - step * 2) label = '开机以来';
-  else label = '最近 ' + durLabel(effSpan);
-  $('#histRange').textContent = `${label} · ${step}s 采样`;
-  const lastK = (arr) => { const v = arr || []; return v.length > k ? v.slice(v.length - k) : v; };
-  // 0.3/0.4 original curve style (smooth Catmull-Rom + area gradient); only series/labels are added.
+  let label = sel <= effSpan + step * 1.5 ? fullLabel : `开机以来 · ${durLabel(effSpan)}`;
+  let info = `${label} · ${step}s 采样`;
+  if (dataSpan > 0 && dataSpan < effSpan - step * 2) info += ` · 数据自开机 ${durLabel(dataStartUp)} 起`;
+  $('#histRange').textContent = info;
+  // 0.3/0.4 original curve language; X is placed on the boot timeline (from -> to), so a short data segment sits where it really happened.
+  const timeOpts = { from: to - effSpan, to, dataStart, step };
   areaChart($('#chartLoad'), [
-    { values: lastK(series.cpu), color: SERIES_COLOR.cpu },
-    { values: lastK(series.gpu), color: SERIES_COLOR.gpu },
-    { values: lastK((series.memPct || []).length ? series.memPct : (series.mem || []).map(v => state.memTotal ? Math.min(100, v / state.memTotal * 100) : 0)), color: SERIES_COLOR.mem },
-  ], { max: 100, format: v => v + '%' });
+    { values: series.cpu || [], color: SERIES_COLOR.cpu },
+    { values: series.gpu || [], color: SERIES_COLOR.gpu },
+    { values: (series.memPct || []).length ? series.memPct : (series.mem || []).map(v => state.memTotal ? Math.min(100, v / state.memTotal * 100) : 0), color: SERIES_COLOR.mem },
+  ], { max: 100, format: v => v + '%', ...timeOpts });
   const tempSeries = [];
-  if (lastK(series.tempCpu).some(v => v > 0)) tempSeries.push({ values: lastK(series.tempCpu), color: SERIES_COLOR.temp });
-  if (lastK(series.tempGpu).some(v => v > 0)) tempSeries.push({ values: lastK(series.tempGpu), color: SERIES_COLOR.gpu });
-  areaChart($('#chartTemp'), tempSeries, { max: 100, format: v => v + '°', empty: '暂无温度数据 · 开启 AIDA64 / HWiNFO 共享内存后出现' });
-  const down = lastK(series.netDown), up = lastK(series.netUp);
+  if ((series.tempCpu || []).some(v => v > 0)) tempSeries.push({ values: series.tempCpu, color: SERIES_COLOR.temp });
+  if ((series.tempGpu || []).some(v => v > 0)) tempSeries.push({ values: series.tempGpu, color: SERIES_COLOR.gpu });
+  areaChart($('#chartTemp'), tempSeries, { max: 100, format: v => v + '°', empty: '暂无温度数据 · 开启 AIDA64 / HWiNFO 共享内存后出现', ...timeOpts });
+  const down = series.netDown || [], up = series.netUp || [];
   const peak = Math.max(...down, ...up, 1);
   areaChart($('#chartNet'), [
     { values: down, color: SERIES_COLOR.down },
     { values: up, color: SERIES_COLOR.up },
-  ], { max: peak, format: v => fmt.bps(v).replace('/s', ''), empty: '暂无网络历史数据' });
-  // Actual time ticks for the data actually shown.
+  ], { max: peak, format: v => fmt.bps(v).replace('/s', ''), empty: '暂无网络历史数据', ...timeOpts });
+  // Boot-relative X ticks (never wall-clock time).
+  const fmtUp = (sec) => { if (sec <= 0) return '0h'; const t = Math.round(sec), hh = Math.floor(t / 3600), mm = Math.round((t % 3600) / 60); if (hh > 0) return mm > 0 ? `${hh}h${String(mm).padStart(2, '0')}m` : `${hh}h`; return `${Math.max(1, mm)}m`; };
+  const startUp = Math.max(0, uptime - effSpan);
   for (const id of ['chartLoad', 'chartTemp', 'chartNet']) {
     const el = $('#' + id); if (!el) continue;
     el.querySelector('.chart-times')?.remove();
-    const p2 = (x) => String(x).padStart(2, '0');
-    const fmtT = (ts) => { const d = new Date(ts * 1000); return effSpan >= 43200 ? `${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}` : `${p2(d.getHours())}:${p2(d.getMinutes())}`; };
     const div = document.createElement('div'); div.className = 'chart-times';
-    for (let i = 0; i <= 3; i++) { const sp = document.createElement('span'); sp.textContent = fmtT(domFrom + (domTo - domFrom) * i / 3); div.appendChild(sp); }
+    for (let i = 0; i <= 3; i++) { const sp = document.createElement('span'); sp.textContent = fmtUp(startUp + effSpan * i / 3); div.appendChild(sp); }
     el.appendChild(div);
   }
   renderExternalDevices();

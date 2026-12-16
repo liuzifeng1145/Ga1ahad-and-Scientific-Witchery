@@ -55,7 +55,11 @@ public sealed partial class HistoryPage : Page
             var state = await AgentClient.Shared.GetAsync("api/state");
             double uptime = 0;
             if (state is { } st0) { try { uptime = st0.GetProperty("tick").GetProperty("uptimeSec").GetDouble(); } catch { } }
-            var reqSeconds = _range == 0 ? 86400 : _range;
+            double sel = _range == 0 ? 86400 : _range;
+            // The window is measured on the BOOT timeline: "since boot" = machine uptime; 1h/6h/24h are capped by uptime.
+            double eff = Math.Max(5, Math.Min(sel, uptime > 0 ? uptime : sel));
+            _uptime = uptime;
+            var reqSeconds = (int)Math.Ceiling(eff);
             var h = await AgentClient.Shared.GetAsync($"api/history?seconds={reqSeconds}");
             if (h is null)
             {
@@ -67,21 +71,18 @@ public sealed partial class HistoryPage : Page
             if (_step < 1) _step = 5;
             _to = h.Value.TryGetProperty("to", out var t) && t.ValueKind == JsonValueKind.Number ? t.GetInt64() : DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             int n = Count("cpu");
-            double dataSpan = Math.Max(0, (n - 1) * (double)_step);
-            double sel = _range == 0 ? 86400 : _range;
-            // Time unit follows uptime: never pretend "last 1h/6h/24h" when the machine (or history) is younger.
-            double eff = Math.Max(_step, Math.Min(sel, Math.Min(uptime > 0 ? uptime : sel, dataSpan > 0 ? dataSpan : _step)));
-            _k = Math.Max(2, Math.Min(n, (int)Math.Floor(eff / _step) + 1));
-            _effSpan = (long)((_k - 1) * _step);
+            _k = n;
+            _effSpan = (long)Math.Ceiling(eff);
             _domainTo = _to;
             _domainFrom = _to - _effSpan;
             _from = _domainFrom;
             var rangeKey = _range == 3600 ? "History.Range1h" : _range == 21600 ? "History.Range6h" : "History.Range24h";
-            string label;
-            if (_effSpan >= sel - _step * 1.5) label = Loc.T(rangeKey);
-            else if (uptime > 0 && _effSpan >= uptime - _step * 2) label = Loc.F("History.SinceBootSpan", FmtDur(_effSpan));
-            else label = Loc.F("History.LastSpan", FmtDur(_effSpan));
-            RangeInfo.Text = label + " · " + Loc.F("History.StepLine", _step, _k);
+            string label = sel <= eff + _step * 1.5 ? Loc.T(rangeKey) : Loc.F("History.SinceBootSpan", FmtDur(_effSpan));
+            var dataSpan = Math.Max(0, (n - 1) * (double)_step);
+            var dataStartUptime = Math.Max(0, uptime - dataSpan);
+            var info = label + " · " + Loc.F("History.StepLine", _step, n);
+            if (dataSpan > 0 && dataSpan < eff - _step * 2) info += " · " + Loc.F("History.DataSince", FmtUptime(dataStartUptime));
+            RangeInfo.Text = info;
             DrawAll();
             Stats();
             RenderDevices(state);
@@ -90,6 +91,16 @@ public sealed partial class HistoryPage : Page
     }
 
     private long _effSpan;
+    private double _uptime;
+
+    private static string FmtUptime(double sec)
+    {
+        if (sec <= 0) return "0h";
+        var total = (long)Math.Round(sec);
+        var hh = total / 3600; var mm = (total % 3600) / 60;
+        if (hh > 0) return mm > 0 ? $"{hh}h{mm:00}m" : $"{hh}h";
+        return $"{Math.Max(1, mm)}m";
+    }
 
     private static string FmtDur(long sec)
     {
@@ -114,10 +125,10 @@ public sealed partial class HistoryPage : Page
     {
         if (_series is not { } s) return;
         // Same curve language as 0.3/0.4 Web: smooth Catmull-Rom + area gradient + fixed 0-100 scale.
-        DrawChart(LoadCanvas, new[] { (TrimVals("cpu"), CpuColor), (TrimVals("gpu"), GpuColor), (TrimVals("memPct"), MemColor) }, 100, "%", "History.NoLoad");
-        DrawChart(TempCanvas, new[] { (Positive(TrimVals("tempCpu")), TempCpuColor), (Positive(TrimVals("tempGpu")), TempGpuColor) }, 100, "°C", "History.NoTemp");
-        var down = TrimVals("netDown");
-        var up = TrimVals("netUp");
+        DrawChart(LoadCanvas, new[] { (Vals(_series ?? default, "cpu"), CpuColor), (Vals(_series ?? default, "gpu"), GpuColor), (Vals(_series ?? default, "memPct"), MemColor) }, 100, "%", "History.NoLoad");
+        DrawChart(TempCanvas, new[] { (Positive(Vals(_series ?? default, "tempCpu")), TempCpuColor), (Positive(Vals(_series ?? default, "tempGpu")), TempGpuColor) }, 100, "°C", "History.NoTemp");
+        var down = Vals(_series ?? default, "netDown");
+        var up = Vals(_series ?? default, "netUp");
         var peak = Math.Max(1, Math.Max(down.DefaultIfEmpty(0).Max(), up.DefaultIfEmpty(0).Max()));
         DrawChart(NetCanvas, new[] { (down, DownColor), (up, UpColor) }, peak, "rate", "History.NoNet");
     }
@@ -169,15 +180,14 @@ public sealed partial class HistoryPage : Page
 
         if (_domainTo > _domainFrom)
         {
+            double startUp = Math.Max(0, _uptime - (_domainTo - _domainFrom));
             for (var i = 0; i <= 3; i++)
             {
-                var ts = _domainFrom + (long)((_domainTo - _domainFrom) * i / 3.0);
-                var local = DateTimeOffset.FromUnixTimeSeconds(ts).ToLocalTime();
-                var fmt = (_domainTo - _domainFrom) >= 43200 ? "MM-dd HH:mm" : "HH:mm";
-                var tl = new TextBlock { Text = local.ToString(fmt), FontSize = 10, Foreground = axisBrush };
+                var up = startUp + (_domainTo - _domainFrom) * i / 3.0;
+                var tl = new TextBlock { Text = FmtUptime(up), FontSize = 10, Foreground = axisBrush };
                 canvas.Children.Add(tl);
                 var tx = padL + plotW * i / 3.0;
-                Canvas.SetLeft(tl, Math.Clamp(tx - (i == 0 ? 0 : i == 3 ? 34 : 17), 0, w - 40));
+                Canvas.SetLeft(tl, Math.Clamp(tx - (i == 0 ? 0 : i == 3 ? 38 : 19), 0, w - 44));
                 Canvas.SetTop(tl, h - 15);
             }
         }
@@ -189,7 +199,9 @@ public sealed partial class HistoryPage : Page
             for (var i = 0; i < n; i++)
             {
                 var v = double.IsNaN(vals[i]) ? 0 : vals[i];
-                pts.Add(new Point(padL + i * plotW / (n - 1), padT + (1 - Math.Clamp(v / Math.Max(1, max), 0, 1)) * plotH));
+                var xspan = Math.Max(1, _domainTo - _domainFrom);
+                var dataStart = _to - (n - 1) * (double)_step;
+                pts.Add(new Point(padL + Math.Clamp((dataStart + i * (double)_step - _domainFrom) / xspan, 0, 1) * plotW, padT + (1 - Math.Clamp(v / Math.Max(1, max), 0, 1)) * plotH));
             }
             // Split into runs so a missing reading (NaN) breaks the curve instead of drawing 0.
             var runs = new List<List<Point>>();
@@ -267,16 +279,16 @@ public sealed partial class HistoryPage : Page
         static string Temp(List<double> v, string label) { var p = v.Where(x => x > 0).ToList(); return p.Count == 0 ? $"{label}  {Loc.T("History.NoReading")}" : $"{label}  " + Loc.F("History.StatsTemp", Fmt0(p[^1]), Fmt0(p.Average()), Fmt0(p.Max()), Fmt0(p.Min())); }
         LoadStats.Text = string.Join("\n", new[]
         {
-            Rate(TrimVals("cpu"), Loc.T("History.CpuLoad")),
-            Rate(TrimVals("gpu"), Loc.T("History.GpuLoad")),
-            Rate(TrimVals("memPct"), Loc.T("History.LegendMemRate")),
+            Rate(Vals(s, "cpu"), Loc.T("History.CpuLoad")),
+            Rate(Vals(s, "gpu"), Loc.T("History.GpuLoad")),
+            Rate(Vals(s, "memPct"), Loc.T("History.LegendMemRate")),
         });
         TempStats.Text = string.Join("\n", new[]
         {
-            Temp(TrimVals("tempCpu"), Loc.T("History.LegendCpuTemp")),
-            Temp(TrimVals("tempGpu"), Loc.T("History.LegendGpuTemp")),
+            Temp(Vals(s, "tempCpu"), Loc.T("History.LegendCpuTemp")),
+            Temp(Vals(s, "tempGpu"), Loc.T("History.LegendGpuTemp")),
         });
-        var down = TrimVals("netDown"); var up = TrimVals("netUp");
+        var down = Vals(s, "netDown"); var up = Vals(s, "netUp");
         NetStats.Text = down.Count == 0 && up.Count == 0
             ? Loc.T("History.NoReading")
             : Loc.F("History.StatsNet",

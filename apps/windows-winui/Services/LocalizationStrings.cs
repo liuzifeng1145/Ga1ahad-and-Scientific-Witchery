@@ -539,5 +539,6 @@ internal static class LocalizationStrings
         ["Time.Minutes"] = new("{0} 分钟", "{0} 分鐘", "{0} 分鐘", "{0} min", "{0} 分"),
         ["Time.Hours"] = new("{0} 小时", "{0} 小時", "{0} 小時", "{0} h", "{0} 時間"),
         ["Time.HoursMinutes"] = new("{0} 小时 {1} 分", "{0} 小時 {1} 分", "{0} 小時 {1} 分", "{0} h {1} min", "{0} 時間 {1} 分"),
+        ["History.DataSince"] = new("数据自开机 {0} 起", "資料自開機 {0} 起", "數據自開機 {0} 起", "Data since boot {0}", "データは起動 {0} から"),
     };
 }
