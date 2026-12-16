@@ -165,7 +165,7 @@ function areaChart(el, series, opts = {}) {
     return `<line x1="${padL}" x2="${w - padR}" y1="${y}" y2="${y}" stroke="var(--sep)" stroke-width="1" stroke-dasharray="1 5"/>`;
   }).join('');
 
-  const axis = [max, (max + min) / 2, min].map(v =>
+  const axis = [max, min + (max - min) * 0.75, min + (max - min) * 0.5, min + (max - min) * 0.25, min].map(v =>
     `<span>${opts.format ? opts.format(v) : Math.round(v)}</span>`).join('');
 
   el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${grid}${paths}</svg>
@@ -640,7 +640,7 @@ function renderProcesses() {
 /* ------------------------------------------------------------------ history */
 async function loadHistory() {
   try {
-    const res = await fetch(`/api/history?seconds=${state.range}&step=${state.range > 7200 ? 20 : 5}`);
+    const res = await fetch(`/api/history?seconds=${state.range}`);
     const data = await res.json();
     renderHistory(data.series, data.step, data.from, data.to);
   } catch {
@@ -652,27 +652,60 @@ function renderHistory(series, step, from, to) {
   if (!series) return;
   const rangeLabel = state.range === 3600 ? '最近 1 小时' : state.range === 21600 ? '最近 6 小时' : '最近 24 小时';
   $('#histRange').textContent = `${rangeLabel} · ${step}s 采样`;
-  // 硬件占用率：CPU / GPU 负载 + 内存占用率（百分比），颜色与文字双重区分
+  const timeOpts = { from, to, range: state.range };
+  // 硬件占用率：CPU / GPU 负载 + 内存占用率（百分比），固定 0–100% 便于横向比较
   areaChart($('#chartLoad'), [
     { values: series.cpu || [], color: SERIES_COLOR.cpu },
     { values: series.gpu || [], color: SERIES_COLOR.gpu },
     { values: (series.memPct || []).length ? series.memPct : (series.mem || []).map(v => state.memTotal ? Math.min(100, v / state.memTotal * 100) : 0), color: SERIES_COLOR.mem },
-  ], { max: 100, format: v => Math.round(v) + '%' });
-  // 温度：CPU / GPU 独立叠加；0 表示该传感器无读数，不画假 0 线
+  ], { max: 100, min: 0, format: v => Math.round(v) + '%', ...timeOpts });
+  // 温度：CPU / GPU 独立叠加；0 表示无读数，不画假 0 线；按数据自动量程，避免 40–70°C 被压成直线
   const cpuT = (series.tempCpu || []).some(v => v > 0) ? (series.tempCpu || []) : [];
   const gpuT = (series.tempGpu || []).some(v => v > 0) ? (series.tempGpu || []) : [];
   const tempSeries = [];
   if (cpuT.length) tempSeries.push({ values: cpuT, color: SERIES_COLOR.temp });
   if (gpuT.length) tempSeries.push({ values: gpuT, color: SERIES_COLOR.gpu });
-  areaChart($('#chartTemp'), tempSeries, { max: 100, format: v => Math.round(v) + '°', empty: '暂无温度数据 · 开启 AIDA64 / HWiNFO 共享内存后出现' });
-  // 网络吞吐：完全独立的下载 / 上传序列
+  let tMin = 0, tMax = 100;
+  const allT = [...cpuT, ...gpuT].filter(v => v > 0);
+  if (allT.length) {
+    const lo = Math.min(...allT), hi = Math.max(...allT);
+    const pad = Math.max(4, (hi - lo) * 0.18);
+    tMin = Math.max(0, Math.floor((lo - pad) / 5) * 5);
+    tMax = Math.ceil((hi + pad) / 5) * 5;
+    if (tMax - tMin < 20) tMax = tMin + 20;
+  }
+  areaChart($('#chartTemp'), tempSeries, { min: tMin, max: tMax, format: v => Math.round(v) + '°', empty: '暂无温度数据 · 开启 AIDA64 / HWiNFO 共享内存后出现', ...timeOpts });
+  // 网络吞吐：完全独立的下载 / 上传序列；按峰值自动量程
   const down = series.netDown || [], up = series.netUp || [];
   const peak = Math.max(...down, ...up, 1);
+  const netMax = niceCeil(Math.max(1, peak * 1.15));
   areaChart($('#chartNet'), [
     { values: down, color: SERIES_COLOR.down },
     { values: up, color: SERIES_COLOR.up },
-  ], { max: peak, format: v => fmt.bps(v).replace('/s', ''), empty: '暂无网络历史数据' });
+  ], { max: netMax, min: 0, format: v => fmt.bps(v).replace('/s', ''), empty: '暂无网络历史数据', ...timeOpts });
+  addTimeTicks($('#chartLoad'), from, to, state.range);
+  addTimeTicks($('#chartTemp'), from, to, state.range);
+  addTimeTicks($('#chartNet'), from, to, state.range);
   renderExternalDevices();
+}
+
+function addTimeTicks(el, from, to, range) {
+  if (!el || !from || !to || to <= from) return;
+  el.querySelector('.chart-times')?.remove();
+  const p2 = n => String(n).padStart(2, '0');
+  const fmtTime = ts => { const d = new Date(ts * 1000); return range >= 86400 ? `${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}` : `${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+  const div = document.createElement('div');
+  div.className = 'chart-times';
+  for (let i = 0; i <= 3; i++) { const sp = document.createElement('span'); sp.textContent = fmtTime(from + (to - from) * i / 3); div.appendChild(sp); }
+  el.appendChild(div);
+}
+
+function niceCeil(v) {
+  if (v <= 1) return 1;
+  const mag = Math.pow(10, Math.floor(Math.log10(v)));
+  const n = v / mag;
+  const nice = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+  return nice * mag;
 }
 
 /* 外部设备监测：只显示当前正常接入的设备，未接入 / 拔出 / 断连不显示 */
@@ -1232,7 +1265,7 @@ function setView(view) {
   state.view = view;
   $$('.view').forEach(v => { v.hidden = v.dataset.view !== view; });
   $$('[data-nav] .nav-item, [data-nav] .tab').forEach(b => b.classList.toggle('is-active', b.dataset.view === view));
-  if (view === 'history') loadHistory();
+  if (view === 'history') { loadHistory(); startHistoryRefresh(); } else stopHistoryRefresh();
   if (view === 'settings') loadSettings();
   if (view === 'capabilities') loadCapabilities();
   if (view === 'sources') { loadPairing(); relayLocal = null; relayProviders = null; renderRelay(); }

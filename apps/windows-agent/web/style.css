@@ -781,3 +781,5 @@ body.has-bg .card, body.has-bg .panel { backdrop-filter: blur(10px); }
 .ext-kind { font-size: 11px; padding: 2px 7px; border-radius: 10px; background: rgba(94,234,212,.14); color: var(--cpu); white-space: nowrap; flex: none; }
 .ext-device b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ext-device small { margin-left: auto; color: var(--text-3); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; flex: none; }
+
+.chart-times { position: absolute; left: 4px; right: 42px; bottom: 0; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--text-3); pointer-events: none; }
