@@ -34,6 +34,21 @@ if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
 Write-Host ("winui3 payload: {0:N1} MB" -f ((Get-Item $zip).Length / 1MB))
 
+# 1b) shared Agent runtime payload (self-contained WinUI3 installer, no WebView2 edition assets)
+$baseStage = Join-Path $build 'installer-stage'
+if (-not (Test-Path (Join-Path $baseStage 'GASW.Agent.exe'))) { throw "missing agent stage: $baseStage (run tools/build-installer.ps1 first)" }
+$agentStage = Join-Path $build 'winui3-agent-payload'
+if (Test-Path $agentStage) { Remove-Item $agentStage -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $agentStage | Out-Null
+foreach ($item in @('GASW.Agent.exe', 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll', 'web', 'runtime', 'AGENT.md', 'PROTOCOL.md')) {
+  $src = Join-Path $baseStage $item
+  if (Test-Path $src) { Copy-Item $src $agentStage -Recurse -Force }
+}
+$agentZip = Join-Path $build 'winui3-agent-payload.zip'
+if (Test-Path $agentZip) { Remove-Item $agentZip -Force }
+Compress-Archive -Path (Join-Path $agentStage '*') -DestinationPath $agentZip -CompressionLevel Optimal
+Write-Host ("agent payload: {0:N1} MB" -f ((Get-Item $agentZip).Length / 1MB))
+
 # 2) compile the self-extracting installer
 $refs = @('mscorlib', 'System', 'System.Core', 'System.Drawing', 'System.Windows.Forms',
           'System.IO.Compression', 'System.IO.Compression.FileSystem', 'Microsoft.CSharp') |
@@ -54,3 +69,8 @@ if ($LASTEXITCODE -ne 0) { throw "csc failed ($LASTEXITCODE)" }
 $size = (Get-Item $exe).Length
 $hash = (Get-FileHash $exe -Algorithm SHA256).Hash
 Write-Host ("WinUI3 installer: {0} ({1:N1} MB) sha256={2}" -f $exe, ($size / 1MB), $hash)
+# Agent runtime payload is hosted as a separate Gitee asset and downloaded on demand.
+$latest = Join-Path $out 'latest'
+New-Item -ItemType Directory -Force -Path $latest | Out-Null
+Copy-Item $agentZip (Join-Path $latest ("GASW-AgentRuntime-" + $Version + ".zip")) -Force
+Write-Host ("Agent runtime asset: {0} ({1:N1} MB)" -f (Join-Path $latest ("GASW-AgentRuntime-" + $Version + ".zip")), ((Get-Item $agentZip).Length / 1MB))
