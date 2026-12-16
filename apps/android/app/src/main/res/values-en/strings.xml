@@ -165,7 +165,9 @@
     <string name="processes_empty">No process data</string>
 
     <!-- History -->
+    <string name="history_30m">30M</string>
     <string name="history_1h">1H</string>
+    <string name="history_6h">6H</string>
     <string name="history_24h">24H</string>
     <string name="history_cpu">CPU usage</string>
     <string name="history_gpu">GPU usage</string>
@@ -173,6 +175,7 @@
     <string name="history_net">Network</string>
     <string name="history_loading">Loading…</string>
     <string name="history_empty">No history yet</string>
+    <string name="history_boot">Since boot</string>
     <string name="history_step">Step %1$d s</string>
 
     <!-- Settings -->

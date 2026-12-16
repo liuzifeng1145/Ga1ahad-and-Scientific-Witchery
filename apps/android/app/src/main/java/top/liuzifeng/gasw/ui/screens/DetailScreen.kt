@@ -8,6 +8,8 @@ import top.liuzifeng.gasw.data.StorageMetrics
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -167,7 +169,9 @@ fun DeviceDetailScreen(vm: AppViewModel, serverId: String) {
 
     LaunchedEffect(tabIndex, historyRange) {
         if (DetailTab.values()[tabIndex] == DetailTab.HISTORY) {
-            vm.requestHistory(if (historyRange == 0) 3600 else 86400)
+            // Same ranges and boot-aware windows as the PC/WinUI history page:
+            // 30 min (default) / 1 h / 6 h / 24 h / since boot, always capped by machine uptime.
+            vm.requestHistory(historyRequestSeconds(historyRange, live.uptimeSec))
         }
     }
 
@@ -1035,6 +1039,19 @@ private fun ProcessRow(process: ProcInfo, showSeparator: Boolean) {
 
 // ----------------------------------------------------------------------------- history
 
+/** Range chips: 0=30m, 1=1h, 2=6h, 3=24h, 4=since boot (24h max, capped by uptime). */
+private fun historyRequestSeconds(index: Int, uptimeSec: Long?): Int {
+    val selected: Long = when (index) {
+        0 -> 1800L
+        1 -> 3600L
+        2 -> 21600L
+        3 -> 86400L
+        else -> 86400L
+    }
+    val up = uptimeSec?.takeIf { it > 5L } ?: selected
+    return maxOf(5L, minOf(selected, up)).toInt()
+}
+
 private fun LazyListScope.historyItems(
     history: HistoryUi,
     rangeIndex: Int,
@@ -1049,16 +1066,21 @@ private fun LazyListScope.historyItems(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            top.liuzifeng.gasw.ui.components.RangeChips(
-                options = listOf(
-                    stringResource(R.string.history_1h),
-                    stringResource(R.string.history_24h),
-                ),
-                selected = rangeIndex,
-                onSelect = onRange,
-            )
-            Spacer(Modifier.weight(1f))
+            Box(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
+                top.liuzifeng.gasw.ui.components.RangeChips(
+                    options = listOf(
+                        stringResource(R.string.history_30m),
+                        stringResource(R.string.history_1h),
+                        stringResource(R.string.history_6h),
+                        stringResource(R.string.history_24h),
+                        stringResource(R.string.history_boot),
+                    ),
+                    selected = rangeIndex,
+                    onSelect = onRange,
+                )
+            }
             if (history is HistoryUi.Ready) {
+                Spacer(Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.history_step, history.info.step),
                     style = GaswTheme.type.caption,

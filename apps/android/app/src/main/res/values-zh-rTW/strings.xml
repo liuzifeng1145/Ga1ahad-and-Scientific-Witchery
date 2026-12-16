@@ -164,7 +164,9 @@
     <string name="processes_empty">暫無處理程序資料</string>
 
     <!-- History -->
+    <string name="history_30m">30 分鐘</string>
     <string name="history_1h">1 小時</string>
+    <string name="history_6h">6 小時</string>
     <string name="history_24h">24 小時</string>
     <string name="history_cpu">CPU 佔用</string>
     <string name="history_gpu">GPU 佔用</string>
@@ -172,6 +174,7 @@
     <string name="history_net">網路</string>
     <string name="history_loading">正在載入…</string>
     <string name="history_empty">暫無歷史資料</string>
+    <string name="history_boot">開機以來</string>
     <string name="history_step">步長 %1$d 秒</string>
 
     <!-- Settings -->
