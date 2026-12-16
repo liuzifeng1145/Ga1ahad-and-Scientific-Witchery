@@ -49,6 +49,14 @@ foreach ($item in @('GASW.Agent.exe', 'Microsoft.Web.WebView2.Core.dll', 'Micros
   $src = Join-Path $baseStage $item
   if (Test-Path $src) { Copy-Item $src $agentStage -Recurse -Force }
 }
+# Relay boot/watchdog/named-tunnel config so the Agent + relay + cloudflared auto-start
+# after a reboot on this machine (scripts are also registered as HKCU Run entries).
+$relayRuntime = Join-Path $root 'tools\relay-runtime'
+if (Test-Path $relayRuntime) {
+  $rtDir = Join-Path $agentStage 'runtime'
+  New-Item -ItemType Directory -Force -Path $rtDir | Out-Null
+  Get-ChildItem $relayRuntime -File | ForEach-Object { Copy-Item $_.FullName $rtDir -Force }
+}
 $agentZip = Join-Path $build 'winui3-agent-payload.zip'
 if (Test-Path $agentZip) { Remove-Item $agentZip -Force }
 Compress-Archive -Path (Join-Path $agentStage '*') -DestinationPath $agentZip -CompressionLevel Optimal

@@ -226,15 +226,27 @@ namespace GaswWinUI3Setup
                 else if (File.Exists(desktopLink)) try { File.Delete(desktopLink); } catch { }
 
                 Report(86, "正在写入自动启动与卸载信息…");
+                var startupLink = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), ProductName + " (WinUI 3).lnk");
                 if (autoStart)
                 {
                     try
                     {
                         using (var run = Registry.CurrentUser.CreateSubKey(RunKey))
+                        {
                             run?.SetValue(SharedRunValue, "\"" + agentExe + "\" --minimized");
+                            var rt = Path.Combine(agentDir, "runtime");
+                            var boot = Path.Combine(rt, "relay-boot.ps1");
+                            var watch = Path.Combine(rt, "relay-watchdog.ps1");
+                            if (File.Exists(boot)) run?.SetValue("GASW Relay Boot", "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + boot + "\"");
+                            if (File.Exists(watch)) run?.SetValue("GASW Relay Watchdog", "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + watch + "\"");
+                        }
                     }
-                    catch (Exception ex) { Log("runkey: " + ex.Message); }
+                    catch (Exception ex) { Log("autostart: " + ex.Message); }
                 }
+                // Background-only auto-start: Agent + relay/tunnel start hidden at logon (no window).
+                // The WinUI 3 app itself is intentionally NOT launched at logon; app background
+                // auto-start / tray residency is planned for 1.0. Remove legacy logon shortcuts.
+                try { if (File.Exists(startupLink)) File.Delete(startupLink); } catch { }
                 try
                 {
                     using (var key = Registry.CurrentUser.CreateSubKey(UninstallKey))
@@ -265,6 +277,15 @@ namespace GaswWinUI3Setup
                     }
                 }
                 catch (Exception ex) { Log("start agent: " + ex.Message); }
+
+                try
+                {
+                    // Bring the self-hosted relay + named tunnel up immediately; the watchdog keeps it alive.
+                    var bootScript = Path.Combine(agentDir, "runtime", "relay-boot.ps1");
+                    if (autoStart && File.Exists(bootScript))
+                        Process.Start(new ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + bootScript + "\"") { UseShellExecute = false, CreateNoWindow = true });
+                }
+                catch (Exception ex) { Log("start relay: " + ex.Message); }
 
                 Report(97, "完成");
                 if (launch)
@@ -309,6 +330,13 @@ namespace GaswWinUI3Setup
             {
                 var d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), ProductName + " (WinUI 3).lnk");
                 if (File.Exists(d)) File.Delete(d);
+            }
+            catch { }
+            try
+            {
+                // Keep Agent/relay auto-start and data; only remove the WinUI 3 app's logon shortcut.
+                var s = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), ProductName + " (WinUI 3).lnk");
+                if (File.Exists(s)) File.Delete(s);
             }
             catch { }
             try
@@ -388,7 +416,7 @@ namespace GaswWinUI3Setup
             target.AutoEllipsis = true;
 
             _desktop = new FluentCheck("创建桌面快捷方式", 246, !_noDesktop);
-            _autostart = new FluentCheck("开机自启动共享 Agent", 282, !_noAutoStart);
+            _autostart = new FluentCheck("开机后台自启（Agent / 中继，无窗口）", 282, !_noAutoStart);
             _launch = new FluentCheck("安装完成后启动 WinUI 3 原生版", 318, !_noRun);
 
             _bar = new FluentProgress { Location = new Point(100, 370), Size = new Size(500, 6), Value = 0 };

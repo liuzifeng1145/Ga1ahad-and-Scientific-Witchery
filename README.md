@@ -26,7 +26,7 @@
 | Windows 11 · WinUI 3 轻量包（Gitee 大陆备用，自动下载 Agent） | `GASW-WinUI3-Setup-0.5.exe` | 88.2 MB | [下载](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-WinUI3-Setup-0.5.exe) | [下载](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-WinUI3-Setup-0.5.exe) |
 | WinUI 3 按需 Agent 运行组件 | `GASW-AgentRuntime-0.5.zip` | 54.9 MB | [下载](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-AgentRuntime-0.5.zip) | [下载](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-AgentRuntime-0.5.zip) |
 | Android 8.0+ | `GASW-android-0.5.apk` | 29.73 MB | [下载](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-android-0.5.apk) | [下载](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-android.apk) |
-| Windows · WinUI 3（Microsoft Store） | MSIX **完整版**（内置 Agent） | 114.55 MB | 审核中，暂未开放 | [Store 上传包](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW.WinUI-0.5.0.0-x64-store-unsigned.msix) |
+| Windows · WinUI 3（Microsoft Store） | MSIX **完整版**（内置 Agent） | 114.59 MB | 审核中，暂未开放 | [Store 上传包](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW.WinUI-0.5.0.0-x64-store-unsigned.msix) |
 
 - 两个 Windows 安装器均**默认以管理员身份运行**（UAC 提权）；未做代码签名，SmartScreen 可能提示
 - **WinUI 3 安装器**：独立安装界面（WinUI 3 Fluent 风格）、独立目录 `%LOCALAPPDATA%\Programs\GASW-WinUI3` 与独立卸载器；不安装 WebView2 版；未检测到 Agent 时自动下载并释放 `GASW-AgentRuntime-0.5.zip`；卸载只删 WinUI3，保留 Agent、数据与 WebView2 版
