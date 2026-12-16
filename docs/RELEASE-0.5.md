@@ -18,4 +18,5 @@
 - 三端五语言：Android 317 键 × 5、Web 433 条 + 71 规则、WinUI 270 条 + 63 条 Agent 文案；EN/JA 无中文应用文本，繁中简体残留 0
 - WinUI 3 原生版：真实 Store 产品身份、.NET 自包含 MSIX、本机安装启动验证通过；商店审核中，暂未开放
 - 系统支持：Windows 11 推荐 WinUI 3（暂未开放）；Windows 10 推荐 WebView2 标准版；Windows 7 兼容版不纳入 0.5，计划随 1.0 推出（WebView2 方案，后续虚拟机验证兼容性）
+- 外观界面模式：原「XP」位置改为「WinUI 3」，三端同步启用为真正的第二套 UI 模式（选中立即切换完整 WinUI 3 风格界面：Fluent 表面、WinUI 强调色、NavigationView 导航、卡片/控件重排；标准 UI 保持原样）
 - 全名品牌：应用名、安装器、托盘、服务显示名、Web 控制台、Android、WinUI、官网统一为 Ga1ahad and Scientific Witchery
