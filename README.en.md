@@ -1,6 +1,6 @@
 # Ga1ahad and Scientific Witchery
 
-[简体中文](README.md) | **English**
+[简体中文](README.md) | **English** | [日本語](README.ja.md)
 
 > A desktop orchestrator: treat your Windows PC like a room in a smart home — capabilities are devices, scenes are buttons, automations are rules. The PC is still the computer, the phone is the remote, and the relay is the bus.
 
@@ -10,7 +10,8 @@
 
 - Official site (English): [www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en/)
 - Official site (Chinese): [www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/)
-- Changelog: [English](https://www.liuzifeng.top/en/changelog/) · [Chinese](https://www.liuzifeng.top/changelog/)
+- Official site (Japanese): [www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/ja](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/ja/)
+- Changelog: [English](https://www.liuzifeng.top/en/changelog/) · [Chinese](https://www.liuzifeng.top/changelog/) · [Japanese](https://www.liuzifeng.top/ja/changelog/)
 - Primary repository (Gitee): [liuzifeng114514/Ga1ahad-and-Scientific-Witchery](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery)
 - Mirror (GitHub): [liuzifeng1145/Ga1ahad-and-Scientific-Witchery](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery)
 - Release archive: Gitee `v0.1`–`v0.5`; mirrored to GitHub `v0.1`–`v0.5`
@@ -31,7 +32,8 @@
 - Both Windows installers **run as administrator by default** (UAC elevation); they are unsigned, so SmartScreen may warn.
 - **WinUI 3 installer**: its own Fluent-style installer UI, separate directory `%LOCALAPPDATA%\Programs\GASW-WinUI3` and its own uninstaller; it does not install the WebView2 edition; if no Agent is present it downloads and extracts `GASW-AgentRuntime-0.5.zip`; uninstalling removes only WinUI 3 and keeps the Agent, data and the WebView2 edition.
 - **WinUI 3 native primary download is now the GitHub full offline package** (`GASW-WinUI3-Setup-0.5-Offline.exe`, 143.1 MB): bundles the Agent runtime so it installs without network; same Fluent installer/uninstaller; does not install the WebView2 edition; shares data with the WebView2 edition; Gitee keeps the 88.2 MB lite package (downloads Agent on demand) as the mainland fallback.
-- **Store full-edition MSIX**: bundles the Agent runtime (`Assets/agent.zip`); on first launch it extracts to `%LOCALAPPDATA%\Programs\GASW` and starts the Agent, so no separate install is needed; an existing standard-edition Agent is shared. Locally verified on a clean no-Agent state: install, automatic extraction, Agent start and data loading all succeeded; SHA-256 `57A0572B636371A07C8F32FB5BBC0E3933A521CDA764609F650D6843E5076959` (unsigned; Store re-signs).
+- **Store full-edition MSIX**: bundles the Agent runtime (`Assets/agent.zip`); on first launch it extracts to `%LOCALAPPDATA%\Programs\GASW` and starts the Agent, so no separate install is needed; an existing standard-edition Agent is shared. Locally verified on a clean no-Agent state: install, automatic extraction, Agent start and data loading all succeeded; SHA-256 `BA601C429FEF876B3386DD36AE83532DB503BF4116CE1F0FB09DE4CB781C6018` (unsigned; Store re-signs).
+- **Background auto-start (no window)**: the Agent, relay and Cloudflare tunnel start hidden at logon; the WinUI 3 window does not pop up at logon (the app's own background/tray auto-start is planned for 1.0).
 - **Shared data**: both Windows editions share the Agent and `%LOCALAPPDATA%\GASW` (config, history, relay binding).
 - Android APK keeps the same debug signature since 0.2 and upgrades in place.
 - Recommendation: **Windows 11 → WinUI 3 native**; **Windows 10 → WebView2 standard**; a Windows 7 compatibility edition is not part of 0.5 and is planned for 1.0 (WebView2 approach, verified in a VM).

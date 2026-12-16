@@ -1,6 +1,6 @@
 # Ga1ahad and Scientific Witchery
 
-**简体中文** | [English](README.en.md)
+**简体中文** | [English](README.en.md) | [日本語](README.ja.md)
 
 > 桌面侧调度器：把 Windows 主机当成智能家居里的一个「房间」——能力是设备，场景是按钮，自动化是规则。主机仍然是电脑，手机是遥控器，中继是总线。
 
@@ -10,7 +10,8 @@
 
 - 官网（中文）：[www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/)
 - 官网（English）：[www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en/)
-- 更新日志：[changelog](https://www.liuzifeng.top/changelog/) · [English](https://www.liuzifeng.top/en/changelog/)
+- 官网（日本語）：[www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/ja](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/ja/)
+- 更新日志：[中文](https://www.liuzifeng.top/changelog/) · [English](https://www.liuzifeng.top/en/changelog/) · [日本語](https://www.liuzifeng.top/ja/changelog/)
 - 主仓库（Gitee）：[liuzifeng114514/Ga1ahad-and-Scientific-Witchery](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery)
 - 镜像（GitHub）：[liuzifeng1145/Ga1ahad-and-Scientific-Witchery](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery)
 - 历史版本归档：Gitee Releases `v0.1`–`v0.5`；GitHub Releases 同步归档 `v0.1`–`v0.5`
@@ -31,7 +32,8 @@
 - 两个 Windows 安装器均**默认以管理员身份运行**（UAC 提权）；未做代码签名，SmartScreen 可能提示
 - **WinUI 3 安装器**：独立安装界面（WinUI 3 Fluent 风格）、独立目录 `%LOCALAPPDATA%\Programs\GASW-WinUI3` 与独立卸载器；不安装 WebView2 版；未检测到 Agent 时自动下载并释放 `GASW-AgentRuntime-0.5.zip`；卸载只删 WinUI3，保留 Agent、数据与 WebView2 版
 - **WinUI 3 原生版主下载改为 GitHub 完整离线包**（`GASW-WinUI3-Setup-0.5-Offline.exe`，143.1 MB）：自带 Agent 运行组件，断网也能装；同一个 Fluent 安装界面/独立卸载器；不安装 WebView2 版；与 WebView2 版共用数据；Gitee 保留 88.2 MB 轻量包（自动下载 Agent）作为大陆备用
-- **Store 完整版 MSIX**：包内自带 Agent 运行组件（`Assets/agent.zip`），首次启动自动释放到 `%LOCALAPPDATA%\Programs\GASW` 并启动 Agent，无需单独安装；已装标准版则直接共用；本地已在「无 Agent」干净状态实测安装、自动释放、启动与取数成功；SHA-256 `57A0572B636371A07C8F32FB5BBC0E3933A521CDA764609F650D6843E5076959`（未签名，Store 重签）
+- **Store 完整版 MSIX**：包内自带 Agent 运行组件（`Assets/agent.zip`），首次启动自动释放到 `%LOCALAPPDATA%\Programs\GASW` 并启动 Agent，无需单独安装；已装标准版则直接共用；本地已在「无 Agent」干净状态实测安装、自动释放、启动与取数成功；SHA-256 `BA601C429FEF876B3386DD36AE83532DB503BF4116CE1F0FB09DE4CB781C6018`（未签名，Store 重签）
+- **后台自启（无窗口）**：Agent、中继与 Cloudflare 隧道随登录后台启动；WinUI 3 窗口不会登录时弹出（WinUI 3 应用自身的后台/托盘自启列入 1.0 计划）
 - **数据共存**：两个 Windows 方案共用 Agent 与 `%LOCALAPPDATA%\GASW`（配置 / 历史 / 中继绑定）
 - Android APK 与 0.2 起使用同一 debug 签名，可覆盖升级
 - 系统建议：**Windows 11 → WinUI 3 原生版**；**Windows 10 → WebView2 标准版**；Windows 7 兼容版不纳入 0.5，计划随 1.0 推出（WebView2 方案，虚拟机验证兼容性）
