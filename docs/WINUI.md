@@ -126,3 +126,14 @@ dotnet build apps\windows-winui\Gasw.WinUI.csproj -c Release -p:Platform=x64 ^
 - 为什么 `SelfContained=true`：framework-dependent .NET 包在干净机器无 .NET 8 时会启动失败；Store 不替应用安装 .NET。候选包已含 coreclr/hostfxr，并实测安装 + 启动成功。
 - 仍需替换 Identity/Publisher 后才能提审（详见最终 README）；CN=GASW 开发证书签名不可直接上传。
 - 未完成：干净 Win11 虚拟机 / WACK / VCLibs 依赖验证。
+
+## 0.5 完整版 Store MSIX（内置 Agent，替换旧 59.62 MB 候选包）
+
+- 文件：`GASW.WinUI-0.5.0.0-x64-store-unsigned.msix`
+- 大小：114.55 MB（120,118,803 字节）
+- SHA-256：`57A0572B636371A07C8F32FB5BBC0E3933A521CDA764609F650D6843E5076959`
+- 身份：`55692B6F.Ga1ahadandScientificWitchery` / `CN=6D3B89F9-1937-406E-9E72-0F86F8756975` / 0.5.0.0（未签名，Store 重签）
+- 变更：包内新增 `Assets/agent.zip`（54.9 MB，Agent 运行组件），总包 59.62 → 114.55 MB；WinUI 客户端首次启动时若本机无 Agent，会自动释放到 `%LOCALAPPDATA%\Programs\GASW` 并启动 Agent；若已装标准版则直接共用；无需用户另行安装安装器
+- 本地验证（干净状态：无 `GASW.Agent.exe`、无 Agent 进程）：`Add-AppxPackage` 安装 Status Ok → 启动后自动释放 Agent + 启动进程 + `/api/ping` 200 + WinUI 窗口正常并持续读取数据；本地测试签名包 SHA-256 `327080751DF1D91DE30FD83A8BC4570FC16F00B75EC976B14452B5DB469C5CDD`
+- 构建：`dotnet build apps\windows-winui\Gasw.WinUI.csproj -c Release -p:Platform=x64 -p:WindowsPackageType=MSIX -p:SelfContained=true -p:GenerateAppxPackageOnBuild=true`；Unsigned：追加 `-p:AppxPackageSigningEnabled=false`；测试签名：默认启用（证书 thumbprint `6DE408C930422EEA71332B904A04807338CCE6F1`）
+- 上传 Store 时使用 **未签名包**（`...-store-unsigned.msix`）；`...-local-test-signed.msix` 仅用于本机验证

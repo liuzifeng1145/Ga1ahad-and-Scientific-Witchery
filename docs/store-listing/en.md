@@ -34,7 +34,7 @@ Privacy
 No analytics, no ads, no crash-reporting SDK, no account required. Hardware readings, process names and device information are processed locally; data leaves your PC only if you configure your own relay to forward it to your phone. Privacy policy: https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/blob/master/docs/PRIVACY.md
 
 System notes
-Windows 11 is recommended. Minimum: Windows 10 version 1809 (build 17763) x64. Windows 10 users can also use the WebView2 standard edition on the website. The WinUI 3 client connects to the Agent on the same PC (provided by the installer) over 127.0.0.1:8902.
+Windows 11 is recommended. Minimum: Windows 10 version 1809 (build 17763) x64. Windows 10 users can also use the WebView2 standard edition on the website. The Store MSIX bundles the Agent runtime; on first launch it extracts and starts the Agent automatically (no separate install needed; an existing standard-edition Agent is shared). The client connects over 127.0.0.1:8902.
 
 ## What's new in this version
 0.5.0 · First Microsoft Store release of the WinUI 3 native edition.
@@ -71,7 +71,7 @@ https://site.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en/
 ## System requirements
 - OS: Windows 10 version 1809 (build 17763) or later, x64; Windows 11 recommended
 - Runtime: .NET 8 runtime is bundled in the package; Windows App Runtime 2.7.2 is provided by the Store
-- Other: the Agent must run on the same PC (provided by the installer); the WinUI 3 client connects over 127.0.0.1:8902
+- Other: the full MSIX bundles the Agent (auto-extracted and started on first launch; an existing standard-edition Agent is shared); the WinUI 3 client connects over 127.0.0.1:8902
 - Optional: AIDA64 / HWiNFO64 shared memory (more sensor readings); self-hosted relay (remote access)
 
 ## Age rating recommendation

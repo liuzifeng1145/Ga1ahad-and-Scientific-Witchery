@@ -7,7 +7,8 @@
 
 ## 1. 包
 
-- 已通过 Partner Center 校验的包：`GASW.WinUI-0.5.0.0-x64-store-unsigned.msix`（59.62 MB，真实产品身份，.NET 8 自包含，未签名由 Store 重签）。
+- **新版完整包（待重新上传/校验）**：`GASW.WinUI-0.5.0.0-x64-store-unsigned.msix`（**114.55 MB**，SHA-256 `57A0572B636371A07C8F32FB5BBC0E3933A521CDA764609F650D6843E5076959`；真实产品身份，.NET 8 自包含；内置 Agent 运行组件 `Assets/agent.zip`，首次启动自动释放到 `%LOCALAPPDATA%\Programs\GASW` 并启动 Agent；未签名由 Store 重签）。
+- 旧包（59.62 MB，不含 Agent）已废弃，被上述完整包替换。
 - 本机验证：`GASW.WinUI-0.5.0.0-x64-local-test-signed.msix`（同身份同内容，用匹配 Publisher 的本地证书签名；安装 Status Ok、PFN `55692B6F.Ga1ahadandScientificWitchery_wgj5evnyh8ewy`、窗口标题全名、连接本机 Agent 8902）。
 - 系统要求：`TargetDeviceFamily Windows.Desktop MinVersion 10.0.17763.0`（Windows 10 1809 及以上，Windows 11 推荐）。
 - 能力：`runFullTrust`（桌面应用标准受限能力；提交说明见下）。
@@ -48,7 +49,7 @@
 - **隐私政策 URL**：`https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/blob/master/docs/PRIVACY.md`
 - **支持 URL**：`https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery`（或官网 `https://site.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/`）
 - **年龄分级**：无暴力、无成人内容、无赌博、无用户生成内容、无广告、无内购；可选联网为自建中继/局域网；建议「所有人 / 3+」。若问卷询问「用户可否在线互动」，说明仅用户自己的设备之间通过自建中继连接，无公共社交功能。
-- **系统要求**：Windows 10 版本 1809（build 17763）及以上，x64；推荐 Windows 11。需要 .NET 8（包内已自包含）；本机需运行 Agent（安装器提供），WinUI 客户端通过 `127.0.0.1:8902` 连接。
+- **系统要求**：Windows 10 版本 1809（build 17763）及以上，x64；推荐 Windows 11。需要 .NET 8（包内已自包含）；MSIX 完整版已内置 Agent 运行组件，首次启动自动释放并启动，无需单独安装；若本机已装标准版则共用现有 Agent；客户端通过 `127.0.0.1:8902` 连接。
 - **What's new（0.5）**：WinUI 3 原生版首发；历史页全新（最近 30 分钟默认、相对时间轴、CPU/GPU 独立温度、内存占用率、独立网络、外部设备监测；历史落盘）；五语言；全名品牌 Ga1ahad and Scientific Witchery；自定义强调色/背景图/不透明度。
 
 ## 3. 商店列表（English）

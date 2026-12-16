@@ -34,7 +34,7 @@ Android クライアントと組み合わせると、同じ PC のリアルタ�
 解析、広告、クラッシュ レポート SDK はなく、アカウント登録も不要です。ハードウェアの値、プロセス名、デバイス情報は PC 内で処理され、自分で構築したリレーを設定した場合のみ、指定したリレー経由でスマートフォンへ転送されます。プライバシー ポリシー：https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/blob/master/docs/PRIVACY.md
 
 システム要件の目安
-Windows 11 を推奨。最小要件は Windows 10 バージョン 1809（build 17763）x64。Windows 10 では公式サイトの WebView2 標準版も利用できます。WinUI 3 版は同じ PC 上の Agent（インストーラーに同梱）に 127.0.0.1:8902 で接続します。
+Windows 11 を推奨。最小要件は Windows 10 バージョン 1809（build 17763）x64。Windows 10 では公式サイトの WebView2 標準版も利用できます。WinUI 3 版の Store MSIX には Agent ランタイムが同梱されており、初回起動時に自動で展開・起動するため個別インストールは不要です（標準版の Agent がある場合は共用）。クライアントは 127.0.0.1:8902 で接続します。
 
 ## このバージョンの新機能（What's new）
 0.5.0 · WinUI 3 ネイティブ版の Microsoft Store 初リリース。
@@ -79,7 +79,7 @@ https://site.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en/
 ## システム要件
 - OS：Windows 10 バージョン 1809（build 17763）以降、x64。Windows 11 推奨
 - ランタイム：.NET 8 ランタイムはパッケージに同梱。Windows App Runtime 2.7.2 は Store が提供
-- その他：同じ PC で Agent の実行が必要（インストーラーに同梱）。WinUI 3 クライアントは 127.0.0.1:8902 で接続
+- その他：完全版 MSIX に Agent を同梱（初回起動時に自動展開・起動、標準版の Agent があれば共用）。WinUI 3 クライアントは 127.0.0.1:8902 で接続
 - 任意：AIDA64 / HWiNFO64 共有メモリ（センサー値を追加）、自己構築リレー（遠隔アクセス）
 
 ## 年齢レーティングの推奨

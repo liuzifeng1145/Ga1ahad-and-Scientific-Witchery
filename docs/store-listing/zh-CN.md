@@ -34,7 +34,7 @@ Ga1ahad and Scientific Witchery 是一台电脑的桌面侧调度器：把硬件
 没有统计、没有广告、没有崩溃上报 SDK，也不需要注册账号。硬件读数、进程名、设备信息等只在本机处理；只有你主动配置自建中继后，数据才会经你指定的中继转发到你的手机。隐私政策：https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/blob/master/docs/PRIVACY.md
 
 系统建议
-推荐 Windows 11；最低支持 Windows 10 版本 1809（build 17763）x64。Windows 10 用户也可使用官网的 WebView2 标准版。WinUI 3 原生版需要本机运行 Agent（安装器提供），客户端通过 127.0.0.1:8902 连接。
+推荐 Windows 11；最低支持 Windows 10 版本 1809（build 17763）x64。Windows 10 用户也可使用官网的 WebView2 标准版。WinUI 3 原生版的 Store MSIX 已内置 Agent 运行组件，首次启动会自动释放并启动 Agent，无需单独安装；如本机已装标准版则共用；客户端通过 127.0.0.1:8902 连接。
 
 ## 此版本的新增功能（What's new）
 0.5.0 · WinUI 3 原生版首次上架 Microsoft Store。
@@ -79,7 +79,7 @@ https://site.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/
 ## 系统要求
 - 操作系统：Windows 10 版本 1809（build 17763）或更高，x64；推荐 Windows 11
 - 运行时：包内已包含 .NET 8 运行时；Windows App Runtime 2.7.2 由 Store 提供
-- 其他：需要本机运行 Agent（安装器提供）；WinUI 3 客户端通过 127.0.0.1:8902 连接
+- 其他：MSIX 完整版已内置 Agent（首次启动自动释放并启动；已装标准版则共用）；WinUI 3 客户端通过 127.0.0.1:8902 连接
 - 可选：AIDA64 / HWiNFO64 共享内存（用于更多传感器读数）；自建中继（远程访问）
 
 ## 年龄分级建议

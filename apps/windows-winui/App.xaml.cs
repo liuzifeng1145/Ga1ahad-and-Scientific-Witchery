@@ -24,6 +24,11 @@ public partial class App : Application
         var startPage = "overview";
         for (var i = 0; i < startArgs.Length - 1; i++) if (startArgs[i] == "--page") startPage = startArgs[i + 1];
 
+        // Store/full package: make sure the shared Agent is present and running before reading
+        // shared settings. The MSIX embeds the Agent runtime in Assets/agent.zip; the first launch
+        // extracts it to %LOCALAPPDATA%\Programs\GASW (or reuses an existing standard-edition Agent).
+        await AgentBootstrap.EnsureRunningAsync();
+
         // Resolve the language from the shared Agent settings (fallback: Windows display
         // language, then zh-CN) before the window is built, so the very first frame — including
         // XAML markup-extension strings — already uses the right locale.

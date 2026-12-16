@@ -79,3 +79,4 @@ release/
 apps/windows-winui/bin/
 apps/windows-winui/obj/
 apps/windows-winui/AppPackages/
+apps/windows-winui/Assets/agent.zip
