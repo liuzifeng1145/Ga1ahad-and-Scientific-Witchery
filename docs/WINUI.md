@@ -13,7 +13,8 @@
 - 已实现：自定义标题栏、Mica、NavigationView、概览、能力、快捷启动、设置
 - 连接本机 Agent `http://127.0.0.1:8901`
 - 已用真实 Agent 数据验证：设备名、CPU/GPU/内存/温度、媒体、快捷启动
-- 尚未制作 MSIX 包 / 尚未提交 Microsoft Store
+- MSIX 打包链路已跑通：`AppPackages\Gasw.WinUI_0.5.0.0_x64_Test\Gasw.WinUI_0.5.0.0_x64.msix`（57.5 MB，未签名测试包）
+- 尚未提交 Microsoft Store；Publisher 为占位 `CN=GASW`，需换成 Partner Center 的 Publisher
 
 ## 与 Web 控制台的区别
 
@@ -58,6 +59,13 @@ WinUI 3 Shell (this project)
 WinUI 不直接改配置，只通过 Agent API 读写；避免两套 UI 各自维护一份状态。
 
 ## Microsoft Store 准备
+
+已产出未签名测试 MSIX。正式上架前：
+
+- 在 Partner Center 创建应用 / 保留名称，拿到 Publisher（`CN=...`）
+- 把 `Package.appxmanifest` 的 `Identity Publisher` 换成真实 Publisher，`Identity Name` 换成商店保留的 Package/Identity Name
+- 用商店要求的证书签名（或让 Partner Center 用上传的包重新签名），准备商店图标与 4:3 截图
+- 用 `dotnet build ... -p:WindowsPackageType=MSIX -p:GenerateAppxPackageOnBuild=true` 出包后上传 `.msix` / `.msixbundle`
 
 后续打包路线：
 

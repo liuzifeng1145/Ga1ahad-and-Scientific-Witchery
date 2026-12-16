@@ -78,3 +78,4 @@ release/
 # winui build output
 apps/windows-winui/bin/
 apps/windows-winui/obj/
+apps/windows-winui/AppPackages/
