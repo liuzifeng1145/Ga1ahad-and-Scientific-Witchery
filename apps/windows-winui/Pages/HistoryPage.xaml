@@ -4,48 +4,83 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Gasw.WinUI.Services"
     Background="Transparent">
-    <Grid Margin="28,8,28,24">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-        <Grid Grid.Row="0" Margin="0,0,0,12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Spacing="4">
-                <TextBlock Text="{loc:Loc Key=Nav.History}" FontSize="26" FontWeight="SemiBold" />
-                <TextBlock x:Name="HistorySub" Text="{loc:Loc Key=History.Subtitle}" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            </StackPanel>
-            <ComboBox x:Name="RangeBox" Grid.Column="1" Width="160" VerticalAlignment="Center" SelectionChanged="Range_Changed">
-                <ComboBoxItem Content="{loc:Loc Key=History.Range1m}" Tag="60" />
-                <ComboBoxItem Content="{loc:Loc Key=History.Range5m}" Tag="300" IsSelected="True" />
-                <ComboBoxItem Content="{loc:Loc Key=History.Range15m}" Tag="900" />
-                <ComboBoxItem Content="{loc:Loc Key=History.Range1h}" Tag="3600" />
-            </ComboBox>
-        </Grid>
-        <Border Grid.Row="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
-            <StackPanel Spacing="8">
-                <Canvas x:Name="ChartCanvas" Height="220" SizeChanged="Chart_SizeChanged" />
-                <StackPanel Orientation="Horizontal" Spacing="18">
-                    <StackPanel Orientation="Horizontal" Spacing="5">
-                        <TextBlock Foreground="#5eead4" FontSize="12" Text="●" />
-                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" Text="{loc:Loc Key=History.LegendCpu}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="5">
-                        <TextBlock Foreground="#7dd3fc" FontSize="12" Text="●" />
-                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" Text="{loc:Loc Key=History.LegendGpu}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="5">
-                        <TextBlock Foreground="#e7c27a" FontSize="12" Text="●" />
-                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" Text="{loc:Loc Key=History.LegendMem}" />
-                    </StackPanel>
+    <ScrollViewer>
+        <StackPanel Margin="28,8,28,32" Spacing="12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{loc:Loc Key=Nav.History}" FontSize="26" FontWeight="SemiBold" />
+                    <TextBlock Text="{loc:Loc Key=History.Subtitle2}" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                 </StackPanel>
-            </StackPanel>
-        </Border>
-        <StackPanel x:Name="HistoryStats" Grid.Row="2" Spacing="8" />
-    </Grid>
+                <ComboBox x:Name="RangeBox" Grid.Column="1" Width="170" VerticalAlignment="Center" SelectionChanged="Range_Changed">
+                    <ComboBoxItem Content="{loc:Loc Key=History.Range1h}" Tag="3600" IsSelected="True" />
+                    <ComboBoxItem Content="{loc:Loc Key=History.Range6h}" Tag="21600" />
+                    <ComboBoxItem Content="{loc:Loc Key=History.Range24h}" Tag="86400" />
+                </ComboBox>
+            </Grid>
+
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="18">
+                <StackPanel Spacing="6">
+                    <Grid>
+                        <TextBlock Text="{loc:Loc Key=History.HardwareUtil}" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock x:Name="RangeInfo" Text="" HorizontalAlignment="Right" FontSize="11.5" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    </Grid>
+                    <Canvas x:Name="LoadCanvas" Height="190" SizeChanged="Chart_SizeChanged" />
+                    <StackPanel Orientation="Horizontal" Spacing="18">
+                        <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="●" Foreground="#5eead4" FontSize="12" /><TextBlock Text="{loc:Loc Key=History.CpuLoad}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" /></StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="●" Foreground="#7dd3fc" FontSize="12" /><TextBlock Text="{loc:Loc Key=History.GpuLoad}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" /></StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="●" Foreground="#e7c27a" FontSize="12" /><TextBlock Text="{loc:Loc Key=History.LegendMemRate}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" /></StackPanel>
+                    </StackPanel>
+                    <TextBlock Text="{loc:Loc Key=History.NoteLoad}" FontSize="11.5" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="LoadStats" Text="" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="18">
+                <StackPanel Spacing="6">
+                    <Grid>
+                        <TextBlock Text="{loc:Loc Key=History.TempTitle}" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock Text="{loc:Loc Key=History.CpuGpuSeparate}" HorizontalAlignment="Right" FontSize="11.5" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    </Grid>
+                    <Canvas x:Name="TempCanvas" Height="190" SizeChanged="Chart_SizeChanged" />
+                    <StackPanel Orientation="Horizontal" Spacing="18">
+                        <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="●" Foreground="#fb7185" FontSize="12" /><TextBlock Text="{loc:Loc Key=History.LegendCpuTemp}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" /></StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="●" Foreground="#7dd3fc" FontSize="12" /><TextBlock Text="{loc:Loc Key=History.LegendGpuTemp}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" /></StackPanel>
+                    </StackPanel>
+                    <TextBlock Text="{loc:Loc Key=History.NoteTemp}" FontSize="11.5" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="TempStats" Text="" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="18">
+                <StackPanel Spacing="6">
+                    <Grid>
+                        <TextBlock Text="{loc:Loc Key=History.Network}" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock Text="{loc:Loc Key=History.Independent}" HorizontalAlignment="Right" FontSize="11.5" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    </Grid>
+                    <Canvas x:Name="NetCanvas" Height="190" SizeChanged="Chart_SizeChanged" />
+                    <StackPanel Orientation="Horizontal" Spacing="18">
+                        <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="●" Foreground="#fbbf24" FontSize="12" /><TextBlock Text="{loc:Loc Key=History.LegendDown}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" /></StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="●" Foreground="#f472b6" FontSize="12" /><TextBlock Text="{loc:Loc Key=History.LegendUp}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" /></StackPanel>
+                    </StackPanel>
+                    <TextBlock Text="{loc:Loc Key=History.NoteNet}" FontSize="11.5" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="NetStats" Text="" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="18">
+                <StackPanel Spacing="8">
+                    <Grid>
+                        <TextBlock Text="{loc:Loc Key=History.ExternalDevices}" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock x:Name="DevicesInfo" Text="{loc:Loc Key=History.ConnectedOnly}" HorizontalAlignment="Right" FontSize="11.5" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    </Grid>
+                    <StackPanel x:Name="DevicesPanel" Spacing="5" />
+                    <TextBlock Text="{loc:Loc Key=History.NoteDevices}" FontSize="11.5" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
 </Page>

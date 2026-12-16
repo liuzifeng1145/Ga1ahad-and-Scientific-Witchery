@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+using System.Globalization;
+using System.Text.Json;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -8,23 +9,43 @@ namespace Gasw.WinUI.Services;
 
 public sealed class AppearanceSettings
 {
-    public string Accent { get; set; } = "teal";       // teal | gold | blue | pink
-    public double CardOpacity { get; set; } = 0.82;    // 0.35 .. 1.0
+    /// <summary>Accent color as #RRGGBB. Legacy preset names (teal/gold/blue/pink) are still accepted on load.</summary>
+    public string Accent { get; set; } = "#5EEAD4";
+    public double CardOpacity { get; set; } = 0.82;    // used only while a background image is set: 0.35 .. 1.0
     public string Glass { get; set; } = "mica";        // mica | acrylic | none
     public string BackgroundPath { get; set; } = "";
     public double BackgroundOpacity { get; set; } = 0.55;
 }
 
-/// <summary>WinUI 3-only appearance: Mica/Acrylic glass, accent, panel opacity and custom background image.</summary>
+/// <summary>
+/// WinUI 3 appearance: custom accent color, Mica/Acrylic glass, optional background image and
+/// the panel opacity that only applies while that background image is present.
+///
+/// Important implementation detail: WinUI controls resolve <c>{ThemeResource ...}</c> brushes
+/// when they are created and keep the brush instance. Replacing a brush in Application.Resources
+/// therefore has no visible effect on existing controls. We keep one brush instance per resource
+/// key and mutate its Color in place, so opacity/accent changes apply live. Native controls that
+/// cache accent values are refreshed by re-creating the current page after accent/theme changes.
+/// </summary>
 public static class Appearance
 {
     public static AppearanceSettings Current { get; private set; } = Load();
 
     private static string FilePath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GASW", "winui-appearance.json");
 
+    private static readonly string[] PresetHex = { "#5EEAD4", "#E7C27A", "#7DD3FC", "#F472B2" };
+
     private static AppearanceSettings Load()
     {
-        try { if (File.Exists(FilePath)) return JsonSerializer.Deserialize<AppearanceSettings>(File.ReadAllText(FilePath), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new(); }
+        try
+        {
+            if (File.Exists(FilePath))
+            {
+                var s = JsonSerializer.Deserialize<AppearanceSettings>(File.ReadAllText(FilePath), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+                s.Accent = NormalizeAccent(s.Accent);
+                return s;
+            }
+        }
         catch { }
         return new();
     }
@@ -39,15 +60,50 @@ public static class Appearance
         catch { }
     }
 
-    public static Color AccentColor()
+    /// <summary>Map preset names / malformed values to a valid #RRGGBB string.</summary>
+    public static string NormalizeAccent(string? raw)
     {
-        return Current.Accent switch
+        if (string.IsNullOrWhiteSpace(raw)) return PresetHex[0];
+        var v = raw.Trim();
+        return v.ToLowerInvariant() switch
         {
-            "gold" => Color.FromArgb(255, 231, 194, 122),
-            "blue" => Color.FromArgb(255, 125, 211, 252),
-            "pink" => Color.FromArgb(255, 244, 114, 182),
-            _ => Color.FromArgb(255, 94, 234, 212),
+            "teal" => PresetHex[0],
+            "gold" => PresetHex[1],
+            "blue" => PresetHex[2],
+            "pink" => PresetHex[3],
+            _ => TryHex(v, out var c) ? HexOf(c) : PresetHex[0],
         };
+    }
+
+    public static bool TryHex(string? raw, out Color color)
+    {
+        color = default;
+        var v = (raw ?? "").Trim();
+        if (v.StartsWith('#')) v = v[1..];
+        if (v.Length == 3) v = string.Concat(v[0], v[0], v[1], v[1], v[2], v[2]);
+        if (v.Length != 6 || !int.TryParse(v, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var n)) return false;
+        color = Color.FromArgb(255, (byte)((n >> 16) & 0xFF), (byte)((n >> 8) & 0xFF), (byte)(n & 0xFF));
+        return true;
+    }
+
+    public static string HexOf(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
+
+    public static Color AccentColor() => TryHex(NormalizeAccent(Current.Accent), out var c) ? c : Color.FromArgb(255, 94, 234, 212);
+
+    public static bool HasBackground => !string.IsNullOrWhiteSpace(Current.BackgroundPath) && File.Exists(Current.BackgroundPath);
+
+    /// <summary>Get-or-create a brush in Application.Resources, then update its Color in place.</summary>
+    private static SolidColorBrush Brush(string key, Color color)
+    {
+        var res = Application.Current.Resources;
+        if (res.TryGetValue(key, out var existing) && existing is SolidColorBrush sb)
+        {
+            sb.Color = color;
+            return sb;
+        }
+        var brush = new SolidColorBrush(color);
+        res[key] = brush;
+        return brush;
     }
 
     public static void Apply(MainWindow window)
@@ -55,6 +111,9 @@ public static class Appearance
         var a = Current;
         var c = AccentColor();
         var res = Application.Current.Resources;
+
+        // 1) Accent: update scalar resources for newly created controls and mutate shared brushes
+        //    for controls that already exist.
         res["SystemAccentColor"] = c;
         res["SystemAccentColorLight1"] = c;
         res["SystemAccentColorLight2"] = c;
@@ -62,32 +121,38 @@ public static class Appearance
         res["SystemAccentColorDark1"] = c;
         res["SystemAccentColorDark2"] = c;
         res["SystemAccentColorDark3"] = c;
-        res["AccentFillColorDefaultBrush"] = new SolidColorBrush(c);
-        res["AccentFillColorSecondaryBrush"] = new SolidColorBrush(Color.FromArgb(230, c.R, c.G, c.B));
-        res["AccentFillColorTertiaryBrush"] = new SolidColorBrush(Color.FromArgb(70, c.R, c.G, c.B));
+        Brush("AccentFillColorDefaultBrush", c);
+        Brush("AccentFillColorSecondaryBrush", Color.FromArgb(230, c.R, c.G, c.B));
+        Brush("AccentFillColorTertiaryBrush", Color.FromArgb(70, c.R, c.G, c.B));
+        Brush("AccentTextFillColorPrimaryBrush", Color.FromArgb(255, 255, 255, 255));
+        Brush("AccentTextFillColorSecondaryBrush", Color.FromArgb(220, 255, 255, 255));
 
-        res["NavigationViewContentBackground"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
-        var alpha = (byte)Math.Clamp(a.CardOpacity * 255, 80, 255);
-        var paneAlpha = (byte)Math.Clamp(alpha + 20, 0, 255);
+        // 2) Theme + opacity. Opacity only applies with a background image; without one the
+        //    cards keep a fixed glass alpha so Mica/Acrylic remains visible and the slider is inert.
+        var hasBg = HasBackground;
         var dark = (window.Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark;
+        var opacity = hasBg ? Math.Clamp(a.CardOpacity, 0.35, 1.0) : 0.86;
+        var alpha = (byte)Math.Clamp(opacity * 255, 60, 255);
+        var paneAlpha = (byte)Math.Clamp(alpha + 12, 0, 255);
+        res["NavigationViewContentBackground"] = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
         if (dark)
         {
-            res["CardBackgroundFillColorDefaultBrush"] = new SolidColorBrush(Color.FromArgb(alpha, 16, 24, 20));
-            res["CardBackgroundFillColorSecondaryBrush"] = new SolidColorBrush(Color.FromArgb(alpha, 22, 32, 27));
-            res["LayerFillColorDefaultBrush"] = new SolidColorBrush(Color.FromArgb(alpha, 10, 16, 13));
-            res["NavigationViewDefaultPaneBackground"] = new SolidColorBrush(Color.FromArgb(paneAlpha, 12, 20, 16));
-            res["NavigationViewExpandedPaneBackground"] = new SolidColorBrush(Color.FromArgb(paneAlpha, 12, 20, 16));
+            Brush("CardBackgroundFillColorDefaultBrush", Color.FromArgb(alpha, 16, 24, 20));
+            Brush("CardBackgroundFillColorSecondaryBrush", Color.FromArgb(alpha, 22, 32, 27));
+            Brush("LayerFillColorDefaultBrush", Color.FromArgb(alpha, 10, 16, 13));
+            Brush("NavigationViewDefaultPaneBackground", Color.FromArgb(paneAlpha, 12, 20, 16));
+            Brush("NavigationViewExpandedPaneBackground", Color.FromArgb(paneAlpha, 12, 20, 16));
         }
         else
         {
-            res["CardBackgroundFillColorDefaultBrush"] = new SolidColorBrush(Color.FromArgb(alpha, 252, 253, 252));
-            res["CardBackgroundFillColorSecondaryBrush"] = new SolidColorBrush(Color.FromArgb(alpha, 246, 249, 247));
-            res["LayerFillColorDefaultBrush"] = new SolidColorBrush(Color.FromArgb(alpha, 255, 255, 255));
-            res["NavigationViewDefaultPaneBackground"] = new SolidColorBrush(Color.FromArgb(paneAlpha, 244, 247, 245));
-            res["NavigationViewExpandedPaneBackground"] = new SolidColorBrush(Color.FromArgb(paneAlpha, 244, 247, 245));
+            Brush("CardBackgroundFillColorDefaultBrush", Color.FromArgb(alpha, 252, 253, 252));
+            Brush("CardBackgroundFillColorSecondaryBrush", Color.FromArgb(alpha, 246, 249, 247));
+            Brush("LayerFillColorDefaultBrush", Color.FromArgb(alpha, 255, 255, 255));
+            Brush("NavigationViewDefaultPaneBackground", Color.FromArgb(paneAlpha, 244, 247, 245));
+            Brush("NavigationViewExpandedPaneBackground", Color.FromArgb(paneAlpha, 244, 247, 245));
         }
 
-        var hasBg = !string.IsNullOrWhiteSpace(a.BackgroundPath) && File.Exists(a.BackgroundPath);
+        // 3) Backdrop / background image.
         if (hasBg)
         {
             var uri = new Uri("file:///" + a.BackgroundPath.Replace("\\", "/"));
@@ -110,4 +175,3 @@ public static class Appearance
         }
     }
 }
-

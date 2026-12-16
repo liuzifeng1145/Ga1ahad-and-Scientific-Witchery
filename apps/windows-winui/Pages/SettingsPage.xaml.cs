@@ -55,32 +55,86 @@ public sealed partial class SettingsPage : Page
         LanguageHint.Text = Loc.T(saved ? "Settings.LanguageSaved" : "Settings.LanguageOffline");
     }
 
+    private static readonly (string Tag, string Hex)[] AccentPresets =
+    {
+        ("teal", "#5EEAD4"), ("gold", "#E7C27A"), ("blue", "#7DD3FC"), ("pink", "#F472B2"),
+    };
+
     private void LoadAppearance()
     {
         var a = Appearance.Current;
-        SelectByTag(AccentBox, a.Accent);
+        var hex = Appearance.NormalizeAccent(a.Accent);
+        var preset = AccentPresets.FirstOrDefault(p => p.Hex == hex);
+        if (preset.Tag is not null) SelectByTag(AccentBox, preset.Tag); else AccentBox.SelectedItem = null;
+        AccentHexBox.Text = hex;
+        AccentSwatch.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Appearance.AccentColor());
+        AccentHint.Text = "";
         SelectByTag(GlassBox, a.Glass);
         OpacitySlider.Value = Math.Clamp(a.CardOpacity * 100, 35, 100);
-        OpacityLabel.Text = $"{OpacitySlider.Value:0}%";
+        RefreshOpacityState();
         BgLabel.Text = string.IsNullOrWhiteSpace(a.BackgroundPath)
             ? Loc.T("Settings.CurrentNone")
             : Loc.F("Settings.CurrentPath", a.BackgroundPath);
     }
 
+    /// <summary>Panel opacity is only meaningful with a background image; without one Mica/Acrylic uses a fixed glass alpha.</summary>
+    private void RefreshOpacityState()
+    {
+        if (OpacitySlider is null || OpacityLabel is null) return;
+        var hasBg = Appearance.HasBackground;
+        OpacitySlider.IsEnabled = hasBg;
+        OpacityLabel.Text = hasBg ? $"{OpacitySlider.Value:0}%" : Loc.T("Settings.OpacityRequiresBackground");
+    }
+
     private void Appearance_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (!_loaded) return;
-        if (AccentBox.SelectedItem is ComboBoxItem ac && ac.Tag is not null) Appearance.Current.Accent = ac.Tag.ToString()!;
-        if (GlassBox.SelectedItem is ComboBoxItem gl && gl.Tag is not null) Appearance.Current.Glass = gl.Tag.ToString()!;
+        var accentChanged = false;
+        if (ReferenceEquals(sender, AccentBox) || ReferenceEquals(sender, GlassBox))
+        {
+            if (AccentBox.SelectedItem is ComboBoxItem ac && ac.Tag is string tag && AccentPresets.Any(p => p.Tag == tag))
+            {
+                Appearance.Current.Accent = AccentPresets.First(p => p.Tag == tag).Hex;
+                if (AccentHexBox is not null) AccentHexBox.Text = Appearance.Current.Accent;
+                accentChanged = true;
+            }
+            if (GlassBox.SelectedItem is ComboBoxItem gl && gl.Tag is not null) Appearance.Current.Glass = gl.Tag.ToString()!;
+            Appearance.Save();
+            if (accentChanged)
+            {
+                AccentSwatch.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Appearance.AccentColor());
+                AccentHint.Text = "";
+                App.ApplyAppearance(rebuildPage: true);
+            }
+            else App.ApplyAppearance();
+        }
+    }
+
+    private void ApplyAccentHex_Click(object sender, RoutedEventArgs e)
+    {
+        var raw = AccentHexBox.Text.Trim();
+        if (!Appearance.TryHex(raw, out _))
+        {
+            AccentHint.Text = Loc.T("Settings.InvalidHex");
+            return;
+        }
+        Appearance.Current.Accent = Appearance.NormalizeAccent(raw);
+        AccentHexBox.Text = Appearance.Current.Accent;
+        AccentSwatch.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Appearance.AccentColor());
+        AccentHint.Text = "";
+        // Clear preset selection when a custom hex is used.
+        var preset = AccentPresets.FirstOrDefault(p => p.Hex == Appearance.Current.Accent);
+        if (preset.Tag is not null) SelectByTag(AccentBox, preset.Tag); else AccentBox.SelectedItem = null;
         Appearance.Save();
-        App.ApplyAppearance();
+        App.ApplyAppearance(rebuildPage: true);
     }
 
     private void Opacity_Changed(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
     {
         if (OpacityLabel is null) return;
-        OpacityLabel.Text = $"{OpacitySlider.Value:0}%";
+        if (Appearance.HasBackground) OpacityLabel.Text = $"{OpacitySlider.Value:0}%";
         if (!_loaded) return;
+        if (!Appearance.HasBackground) return;
         Appearance.Current.CardOpacity = Math.Clamp(OpacitySlider.Value / 100.0, 0.35, 1.0);
         Appearance.Save();
         App.ApplyAppearance();
@@ -102,6 +156,7 @@ public sealed partial class SettingsPage : Page
             Appearance.Current.BackgroundPath = dest;
             Appearance.Save();
             App.ApplyAppearance();
+            RefreshOpacityState();
             BgLabel.Text = Loc.F("Settings.CurrentPath", dest);
         }
         catch (Exception ex) { BgLabel.Text = Loc.F("Settings.BgPickFailed", ex.Message); }
@@ -112,6 +167,7 @@ public sealed partial class SettingsPage : Page
         Appearance.Current.BackgroundPath = "";
         Appearance.Save();
         App.ApplyAppearance();
+        RefreshOpacityState();
         BgLabel.Text = Loc.T("Settings.CurrentNone");
     }
 
@@ -350,7 +406,10 @@ public sealed partial class SettingsPage : Page
         if (ThemeLight.IsChecked == true) root.RequestedTheme = ElementTheme.Light;
         else if (ThemeDark.IsChecked == true) root.RequestedTheme = ElementTheme.Dark;
         else root.RequestedTheme = ElementTheme.Default;
-        DispatcherQueue.TryEnqueue(() => App.ApplyAppearance());
+        if (!_loaded) return;
+        // Re-create the current page after the theme has settled so text/brushes resolve for the
+        // new theme and native controls pick up the custom accent color.
+        DispatcherQueue.TryEnqueue(() => App.ApplyAppearance(rebuildPage: true));
     }
 
     private static string S(JsonElement e, string name, string fallback = "") =>

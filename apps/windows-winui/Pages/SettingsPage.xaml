@@ -43,9 +43,16 @@
                         </ComboBox>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="{loc:Loc Key=Settings.CustomAccent}" VerticalAlignment="Center" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBox x:Name="AccentHexBox" Width="110" PlaceholderText="#5EEAD4" MaxLength="7" />
+                        <Button Content="{loc:Loc Key=Settings.ApplyAccent}" Click="ApplyAccentHex_Click" />
+                        <Border x:Name="AccentSwatch" Width="24" Height="24" CornerRadius="6" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="AccentHint" Text="" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
                         <TextBlock Text="{loc:Loc Key=Settings.PanelOpacity}" VerticalAlignment="Center" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <Slider x:Name="OpacitySlider" Width="220" Minimum="35" Maximum="100" Value="82" ValueChanged="Opacity_Changed" />
-                        <TextBlock x:Name="OpacityLabel" Text="82%" VerticalAlignment="Center" FontSize="13" />
+                        <TextBlock x:Name="OpacityLabel" Text="82%" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" MaxWidth="300" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="10">
                         <TextBlock Text="{loc:Loc Key=Settings.BackgroundImage}" VerticalAlignment="Center" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -53,7 +60,7 @@
                         <Button Content="{loc:Loc Key=Settings.ClearBackground}" Click="ClearBg_Click" />
                         <TextBlock x:Name="BgLabel" Text="{loc:Loc Key=Settings.CurrentNone}" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="460" />
                     </StackPanel>
-                    <TextBlock Text="{loc:Loc Key=Settings.BackgroundHint}" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:Loc Key=Settings.BackgroundHint2}" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 

@@ -38,9 +38,10 @@ public sealed partial class MainWindow : Window
     /// <summary>The page instance currently hosted by the content frame (used to report language-save state).</summary>
     public object? CurrentPage => ContentFrame.Content;
 
-    public void ApplyAppearance()
+    public void ApplyAppearance(bool rebuildPage = false)
     {
         Appearance.Apply(this);
+        if (rebuildPage) ReloadCurrentPage();
     }
 
     /// <summary>Refresh the window chrome (title bar badge, Agent status, navigation labels) for the active language.</summary>

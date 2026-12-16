@@ -8,9 +8,9 @@ public partial class App : Application
 {
     public static Window? MainWindow { get; private set; }
 
-    public static void ApplyAppearance()
+    public static void ApplyAppearance(bool rebuildPage = false)
     {
-        if (MainWindow is MainWindow mw) mw.ApplyAppearance();
+        if (MainWindow is MainWindow mw) mw.ApplyAppearance(rebuildPage);
     }
 
     public App()
