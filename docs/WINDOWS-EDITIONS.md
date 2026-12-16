@@ -14,9 +14,15 @@
 | 下载/安装 | 官网 `latest/GASW-Setup.exe` | Microsoft Store |
 | UI 方案 | A · 现有 WebView2 控制台 | B · WinUI 3 原生界面 |
 | 分发 | Gitee Release 安装器 | MSIX / Store 更新通道 |
-| 定位 | 功能最全、直接安装 | 商店分发、系统集成、合规 |
+| 功能定位 | **完整功能版** | **完整功能版（不是精简版/陪跑版）** |
+| 分发定位 | 官网主下载、直接安装 | Microsoft Store、系统集成、合规 |
 | 兼容性 | 面向完整桌面环境 | 适配 Store 沙箱与商店政策 |
+| UI 差异 | Aether Glass 自定义控制台 | Fluent + Mica + 系统主题；仅交互与视觉细节不同，功能与 WebView2 版对齐 |
 | 0.5 起 | 标注「官网标准版」 | 标注「Microsoft Store 版」 |
+
+## 功能对齐原则
+
+**两套 UI 都是完整功能版**：WinUI 3 不是精简版，也不是只做展示的陪跑版。能力、传感器、快捷启动、媒体、设置、中继、后台运行等功能与 WebView2 版对齐；差异只来自 WinUI 规范（Fluent 控件、Mica、系统主题、导航方式等）。
 
 ## 为什么是两个版本
 
