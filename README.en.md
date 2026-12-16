@@ -34,6 +34,20 @@
 - Recommendation: **Windows 11 → WinUI 3 native**; **Windows 10 → WebView2 standard**; a Windows 7 compatibility edition is not part of 0.5 and is planned for 1.0 (WebView2 approach, verified in a VM).
 - SHA-256 values and full release notes: [docs/RELEASE-0.5.md](docs/RELEASE-0.5.md)
 
+## Historical release archive
+
+Every release since 0.1 is preserved and mirrored to both Gitee and GitHub (source tags + release assets):
+
+| Version | Gitee Release | GitHub Release |
+| --- | --- | --- |
+| v0.4 | [v0.4](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.4) | [v0.4](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.4) |
+| v0.3.2 | [v0.3.2](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.3.2) | [v0.3.2](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.3.2) |
+| v0.3.1 | [v0.3.1](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.3.1) | [v0.3.1](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.3.1) |
+| v0.3 | [v0.3](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.3) | [v0.3](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.3) |
+| v0.2 | [v0.2](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.2) | [v0.2](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.2) |
+| v0.1 | [v0.1](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.1) | [v0.1](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.1) |
+| v0.5 (current) | [v0.5](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.5) | [v0.5](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.5) |
+
 ## Highlights of 0.5
 
 - **History finalised**: "Last 30 minutes" is the default, plus 1h / 6h / 24h / Since boot; the X axis uses a relative scale for the selected range (`-30m / -20m / -10m / Now`), never wall-clock time; the window follows uptime, so a freshly booted PC never pretends to show a full hour.

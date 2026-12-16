@@ -34,6 +34,20 @@
 - 系统建议：**Windows 11 → WinUI 3 原生版**；**Windows 10 → WebView2 标准版**；Windows 7 兼容版不纳入 0.5，计划随 1.0 推出（WebView2 方案，虚拟机验证兼容性）
 - SHA-256 与完整发布说明见 [docs/RELEASE-0.5.md](docs/RELEASE-0.5.md)
 
+## 历史版本归档
+
+自 0.1 起的全部版本均已保留，并同步归档到 Gitee 与 GitHub（源码 tag + Release 附件）：
+
+| 版本 | Gitee Release | GitHub Release |
+| --- | --- | --- |
+| v0.4 | [v0.4](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.4) | [v0.4](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.4) |
+| v0.3.2 | [v0.3.2](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.3.2) | [v0.3.2](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.3.2) |
+| v0.3.1 | [v0.3.1](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.3.1) | [v0.3.1](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.3.1) |
+| v0.3 | [v0.3](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.3) | [v0.3](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.3) |
+| v0.2 | [v0.2](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.2) | [v0.2](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.2) |
+| v0.1 | [v0.1](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.1) | [v0.1](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.1) |
+| v0.5（当前） | [v0.5](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.5) | [v0.5](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/tag/v0.5) |
+
 ## 0.5 重点
 
 - **历史页定稿**：默认「最近 30 分钟」，另有 1 小时 / 6 小时 / 24 小时 / 开机以来；X 轴为所选范围的相对时间尺度（`-30m / -20m / -10m / 现在`），不显示现实钟点；窗口按开机时长裁剪，开机不足 1 小时不假装满窗口
