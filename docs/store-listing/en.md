@@ -12,28 +12,28 @@ Your PC as a room: live hardware utilization, separate CPU/GPU temperatures, mem
 ## Description
 Ga1ahad and Scientific Witchery is a desktop orchestrator for one machine: it brings hardware observation, capabilities, quick launch and automation together like a smart home for your PC. This release is the WinUI 3 native edition, optimised for Windows 11 and built with Fluent / Mica surfaces. Your data stays on your PC by default.
 
-**Live observation**
+Live observation
 The Overview shows CPU/GPU load, memory usage, separate CPU and GPU temperatures, network throughput, fans and disks. The Sensors page lists all available sensors; the Processes page shows per-process usage and recognises running games. Optional AIDA64 / HWiNFO64 shared memory is supported, and the built-in native provider works without third-party tools.
 
-**History**
+History
 The History page defaults to the last 30 minutes, with 1 hour, 6 hours, 24 hours and Since boot. The X axis uses a relative scale for the selected range (-30m / -20m / -10m / Now), not wall-clock time; the window follows uptime so a freshly booted PC never pretends to show a full hour. Curves are drawn from 5-second samples: CPU and GPU temperatures are independent lines; memory usage sits in the load chart; download and upload are independent; the external-device monitor lists only currently connected storage, USB, Bluetooth and gamepads. History is persisted to disk and survives restarts.
 
-**Capabilities and Quick Launch**
+Capabilities and Quick Launch
 Collect everyday actions under Capabilities: launch apps configured on this PC, control media playback (play/pause, previous/next), and inspect device and scene state. Quick Launch entries can be added or removed freely and sync to the phone's capability page.
 
-**Appearance**
+Appearance
 Light, dark and follow-system themes; Mica / Acrylic surfaces; custom accent colour (including a #RRGGBB hex value); custom background image with panel opacity that applies only when a background is set.
 
-**Languages**
+Languages
 Simplified Chinese, Traditional Chinese (Taiwan / Hong Kong), English and Japanese; switch languages instantly in Settings.
 
-**Phone companion**
+Phone companion
 With the Android client you can view the same PC's live data and capabilities from your phone. You choose the data path: local, LAN, or a relay you deploy yourself. There are no official public servers.
 
-**Privacy**
+Privacy
 No analytics, no ads, no crash-reporting SDK, no account required. Hardware readings, process names and device information are processed locally; data leaves your PC only if you configure your own relay to forward it to your phone. Privacy policy: https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/blob/master/docs/PRIVACY.md
 
-**System notes**
+System notes
 Windows 11 is recommended. Minimum: Windows 10 version 1809 (build 17763) x64. Windows 10 users can also use the WebView2 standard edition on the website. The WinUI 3 client connects to the Agent on the same PC (provided by the installer) over 127.0.0.1:8902.
 
 ## What's new in this version
