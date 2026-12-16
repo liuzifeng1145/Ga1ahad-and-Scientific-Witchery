@@ -1,4 +1,4 @@
-# GASW relay watchdog loop. Kept alive by HKCU Run at logon; also safe to start twice.
+﻿# GASW relay watchdog loop. Kept alive by HKCU Run at logon; also safe to start twice.
 $ErrorActionPreference = 'SilentlyContinue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $mutex = New-Object System.Threading.Mutex($false, 'Local\GASW.Relay.Watchdog')
@@ -9,9 +9,10 @@ New-Item -ItemType Directory -Force -Path (Join-Path $here 'relay-data') | Out-N
 Add-Content $log ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + '  watchdog loop started')
 while ($true) {
   try {
-    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $runner -Quiet
+    Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',$runner,'-Quiet') -WindowStyle Hidden -Wait
   } catch {
     Add-Content $log ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + '  watchdog error: ' + $_.Exception.Message)
   }
   Start-Sleep -Seconds 60
 }
+
