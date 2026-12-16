@@ -92,7 +92,9 @@ html:root[data-theme="clear"] { background: #08110d; }
   background: radial-gradient(900px 500px at 80% -10%, rgba(94, 234, 212, .10), transparent 60%), linear-gradient(160deg, #08110d, #0d1713 55%, #07110d);
 }
 :root[data-theme="clear"] body.has-bg { background: transparent; }
-:root[data-theme="clear"] body.has-bg::after { background: linear-gradient(180deg, rgba(5, 9, 7, .52), rgba(5, 9, 7, .70)); }
+:root[data-theme="clear"] body.has-bg::after { background:
+    linear-gradient(180deg, #08110d 0, #08110d 96px, rgba(8, 17, 13, 0) 176px),
+    linear-gradient(180deg, rgba(5, 9, 7, .52), rgba(5, 9, 7, .70)); }
 :root[data-theme="clear"] body.has-bg .card,
 :root[data-theme="clear"] body.has-bg .panel,
 :root[data-theme="clear"] body.has-bg .sensor-list,
@@ -739,7 +741,9 @@ body.has-bg::after {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(10,12,16,0.78), rgba(10,12,16,0.88));
+  background:
+    linear-gradient(180deg, #08110d 0, #08110d 96px, rgba(8, 17, 13, 0) 176px),
+    linear-gradient(180deg, rgba(10,12,16,0.78), rgba(10,12,16,0.88));
   pointer-events: none;
 }
 body.has-bg .card, body.has-bg .panel { backdrop-filter: blur(10px); }
