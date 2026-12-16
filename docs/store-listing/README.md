@@ -1,18 +1,16 @@
 # Microsoft Store 文案包 · Ga1ahad and Scientific Witchery 0.5
 
-五语言商店文案 + PC 徽标。对应 Partner Center：产品管理 → 产品一览（Store 一览）。
+三语（简体中文 / English / 日本語）商店文案 + PC 徽标。对应 Partner Center：产品管理 → 产品一览（Store 一览）。
 
 ## 语言文件
 
 | Partner Center 语言 | 文件 |
 | --- | --- |
 | 中文（中国） | `zh-CN.md` |
-| 中文（台灣） | `zh-TW.md` |
-| 中文（香港） | `zh-HK.md` |
 | English | `en.md` |
 | 日本語 | `ja.md` |
 
-> 若 Partner Center 只有一个「中文（繁體）」槽位，用 `zh-TW.md`（或按目标地区用 `zh-HK.md`）。
+> Store 介绍只上 **简体中文 / English / 日本語** 三语；繁体中文界面仍保留在 App 内，但不放进商店介绍（减少维护）。
 
 每个文件都按页面字段分好；粘贴区为**纯文本**（无 Markdown 星号），可直接整段粘贴：
 
