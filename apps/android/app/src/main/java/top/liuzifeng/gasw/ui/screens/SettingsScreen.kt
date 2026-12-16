@@ -302,14 +302,14 @@ private fun LanguageSection() {
     val current = currentContext.getSharedPreferences("gasw", android.content.Context.MODE_PRIVATE)
         .getString("lang", "zh-CN") ?: "zh-CN"
     val options = listOf(
-        "zh-CN" to "简体中文",
-        "zh-TW" to "繁體中文（台灣）",
-        "zh-HK" to "繁體中文（香港）",
-        "en" to "English",
-        "ja" to "日本語",
+        "zh-CN" to stringResource(R.string.lang_name_zh_cn),
+        "zh-TW" to stringResource(R.string.lang_name_zh_tw),
+        "zh-HK" to stringResource(R.string.lang_name_zh_hk),
+        "en" to stringResource(R.string.lang_name_en),
+        "ja" to stringResource(R.string.lang_name_ja),
     )
     GaswCard {
-        Text("语言 / Language", style = GaswTheme.type.caption, color = colors.text3)
+        Text(stringResource(R.string.settings_language), style = GaswTheme.type.caption, color = colors.text3)
         Spacer(Modifier.height(10.dp))
         options.forEachIndexed { index, (tag, label) ->
             val selected = current.replace("_", "-").contains(tag, ignoreCase = true)
@@ -392,7 +392,7 @@ private fun ChangelogRow() {
         Modifier.fillMaxWidth().clickable { show = true }.padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("更新日志", style = GaswTheme.type.body, color = colors.text)
+        Text(stringResource(R.string.settings_changelog), style = GaswTheme.type.body, color = colors.text)
         Spacer(Modifier.weight(1f))
         Text("›", style = GaswTheme.type.body, color = colors.text3)
     }
@@ -400,23 +400,23 @@ private fun ChangelogRow() {
         AlertDialog(
             onDismissRequest = { show = false },
             confirmButton = {
-                TextButton(onClick = { show = false }) { Text("好") }
+                TextButton(onClick = { show = false }) { Text(stringResource(R.string.action_ok)) }
             },
-            title = { Text("更新日志") },
+            title = { Text(stringResource(R.string.settings_changelog)) },
             text = {
                 Column {
                     Text("1.1.0", fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(6.dp))
-                    Text("· 磁盘活动时间卡（占用率 / 读写速率）")
-                    Text("· 存储空间卡（IEC 单位）")
-                    Text("· 正在播放：曲目 / 艺人 / 播放状态")
-                    Text("· 媒体控制：上一首 / 播放暂停 / 下一首")
-                    Text("· 全局使用鸿蒙黑体")
+                    Text(stringResource(R.string.changelog_110_disk))
+                    Text(stringResource(R.string.changelog_110_storage))
+                    Text(stringResource(R.string.changelog_110_now_playing))
+                    Text(stringResource(R.string.changelog_110_media))
+                    Text(stringResource(R.string.changelog_110_font))
                     Spacer(Modifier.height(12.dp))
                     Text("1.0.0", fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(6.dp))
-                    Text("· 首个正式版：局域网 / 配对码 / 设备 ID 三种连接")
-                    Text("· 五语言、深色与浅色主题")
+                    Text(stringResource(R.string.changelog_100_connect))
+                    Text(stringResource(R.string.changelog_100_theme))
                 }
             },
         )
@@ -436,15 +436,15 @@ private fun UpdateCheckRow() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("检查更新", style = GaswTheme.type.body, color = colors.text)
+            Text(stringResource(R.string.settings_check_update), style = GaswTheme.type.body, color = colors.text)
             Text(
-                result ?: "Gitee 更新源 · 点击检查",
+                result ?: stringResource(R.string.settings_update_idle),
                 style = GaswTheme.type.caption,
-                color = if (result?.startsWith("发现") == true) colors.ok else colors.text3,
+                color = if (downloadUrl != null) colors.ok else colors.text3,
             )
         }
         if (busy) {
-            Text("检查中…", style = GaswTheme.type.caption, color = colors.text3)
+            Text(stringResource(R.string.settings_update_checking), style = GaswTheme.type.caption, color = colors.text3)
         } else {
             TextButton(onClick = {
                 busy = true
@@ -452,15 +452,21 @@ private fun UpdateCheckRow() {
                 downloadUrl = null
                 scope.launch {
                     val checked = try {
-                        UpdateChecker.check()
+                        UpdateChecker.check(context)
                     } catch (e: Exception) {
-                        UpdateChecker.Result("检查失败：${e.message ?: "网络错误"}", null)
+                        UpdateChecker.Result(
+                            context.getString(
+                                R.string.settings_update_failed,
+                                e.message ?: context.getString(R.string.error_network_error),
+                            ),
+                            null,
+                        )
                     }
                     result = checked.message
                     downloadUrl = checked.downloadUrl
                     busy = false
                 }
-            }) { Text("检查") }
+            }) { Text(stringResource(R.string.settings_update_check)) }
         }
         if (!downloadUrl.isNullOrBlank()) {
             TextButton(onClick = {
@@ -472,7 +478,7 @@ private fun UpdateCheckRow() {
                         )
                     )
                 }
-            }) { Text("下载") }
+            }) { Text(stringResource(R.string.action_download)) }
         }
     }
 }
@@ -484,7 +490,7 @@ object UpdateChecker {
     private const val API =
         "https://gitee.com/api/v5/repos/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases?per_page=20"
 
-    suspend fun check(): Result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    suspend fun check(context: android.content.Context): Result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val current = top.liuzifeng.gasw.BuildConfig.VERSION_NAME
         val conn = (java.net.URL(API).openConnection() as java.net.HttpURLConnection).apply {
             connectTimeout = 12_000
@@ -494,7 +500,7 @@ object UpdateChecker {
         }
         try {
             val code = conn.responseCode
-            if (code !in 200..299) return@withContext Result("检查失败：Gitee HTTP $code", null)
+            if (code !in 200..299) return@withContext Result(context.getString(R.string.settings_update_http_error, code), null)
             val text = conn.inputStream.bufferedReader().use { it.readText() }
             val releases = org.json.JSONArray(text)
             for (i in 0 until releases.length()) {
@@ -508,13 +514,13 @@ object UpdateChecker {
                     val url = asset.optString("browser_download_url")
                     if (latest.isBlank() || url.isBlank()) continue
                     return@withContext if (isNewer(latest, current)) {
-                        Result("发现 $latest · 前往 Gitee 下载", url)
+                        Result(context.getString(R.string.settings_update_found, latest), url)
                     } else {
-                        Result("$current · 已是最新（Gitee 源）", null)
+                        Result(context.getString(R.string.settings_update_latest, current), null)
                     }
                 }
             }
-            Result("$current · Gitee 上暂无可用 APK", null)
+            Result(context.getString(R.string.settings_update_no_apk, current), null)
         } finally {
             conn.disconnect()
         }
@@ -558,19 +564,19 @@ private fun BackgroundSection(vm: top.liuzifeng.gasw.AppViewModel) {
         }
     }
 
-    InsetGroup(header = "外观") {
+    InsetGroup(header = stringResource(R.string.settings_appearance)) {
         InsetTextRow(
-            title = "背景图",
-            subtitle = if (hasBg) "已设置 · 主界面铺满显示" else "未设置 · 默认纯色",
-            value = if (hasBg) "更换" else "选择",
+            title = stringResource(R.string.settings_background),
+            subtitle = if (hasBg) stringResource(R.string.settings_background_set) else stringResource(R.string.settings_background_unset),
+            value = if (hasBg) stringResource(R.string.action_change) else stringResource(R.string.action_choose),
             leading = { IconTile(GaswIcons.Layers, colors.accentA) },
             showSeparator = hasBg,
             onClick = { picker.launch("image/*") },
         )
         if (hasBg) {
             InsetTextRow(
-                title = "清除背景",
-                subtitle = "恢复默认纯色背景",
+                title = stringResource(R.string.settings_background_clear),
+                subtitle = stringResource(R.string.settings_background_clear_desc),
                 leading = { IconTile(GaswIcons.Delete, colors.crit) },
                 showSeparator = false,
                 onClick = { vm.updateBackground(null) },

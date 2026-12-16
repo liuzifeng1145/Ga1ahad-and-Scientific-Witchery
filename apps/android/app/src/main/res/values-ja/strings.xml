@@ -18,7 +18,7 @@
     <string name="action_reconnect">再接続</string>
     <string name="action_back">戻る</string>
     <string name="action_open_browser">ブラウザで開く</string>
-    <string name="action_sign_in">コードで接続</string>
+    <string name="action_sign_in">ペアリングコード / ローカルアカウントでログイン</string>
     <string name="action_sign_out">ログアウト</string>
     <string name="action_demo">お試しアカウントを使う</string>
     <string name="action_dismiss">閉じる</string>
@@ -237,4 +237,104 @@
     <string name="device_removed">取り外し済み</string>
     <string name="device_kind_network">ネットワーク</string>
     <string name="device_kind_storage">ストレージ</string>
+
+    <!-- Settings: language, changelog, update check, background -->
+    <string name="settings_language">言語</string>
+    <string name="lang_name_zh_cn">简体中文</string>
+    <string name="lang_name_zh_tw">繁體中文（台灣）</string>
+    <string name="lang_name_zh_hk">繁體中文（香港）</string>
+    <string name="lang_name_en">English</string>
+    <string name="lang_name_ja">日本語</string>
+    <string name="settings_changelog">変更履歴</string>
+    <string name="action_ok">OK</string>
+    <string name="changelog_110_disk">・ディスク アクティブ時間カード（使用率 / 読み書き速度）</string>
+    <string name="changelog_110_storage">・ストレージ容量カード（IEC 単位）</string>
+    <string name="changelog_110_now_playing">・再生中：曲目 / アーティスト / 再生状態</string>
+    <string name="changelog_110_media">・メディア操作：前へ / 再生・一時停止 / 次へ</string>
+    <string name="changelog_110_font">・全体で HarmonyOS Sans を使用</string>
+    <string name="changelog_100_connect">・最初の正式版：LAN / ペアリングコード / デバイス ID の 3 通りの接続</string>
+    <string name="changelog_100_theme">・5 言語、ダーク／ライトテーマ</string>
+    <string name="settings_check_update">アップデートを確認</string>
+    <string name="settings_update_idle">Gitee 更新元 · タップして確認</string>
+    <string name="settings_update_checking">確認中…</string>
+    <string name="settings_update_check">確認</string>
+    <string name="action_download">ダウンロード</string>
+    <string name="settings_update_failed">確認に失敗しました：%1$s</string>
+    <string name="error_network_error">ネットワークエラー</string>
+    <string name="settings_update_http_error">確認に失敗しました：Gitee HTTP %1$d</string>
+    <string name="settings_update_found">%1$s が見つかりました · Gitee からダウンロード</string>
+    <string name="settings_update_latest">%1$s · 最新です（Gitee）</string>
+    <string name="settings_update_no_apk">%1$s · Gitee に利用可能な APK がありません</string>
+    <string name="settings_background">背景画像</string>
+    <string name="settings_background_set">設定済み · メイン画面に全体表示</string>
+    <string name="settings_background_unset">未設定 · 既定の単色</string>
+    <string name="action_change">変更</string>
+    <string name="action_choose">選択</string>
+    <string name="settings_background_clear">背景を削除</string>
+    <string name="settings_background_clear_desc">既定の単色背景に戻す</string>
+
+    <!-- Add device: scan, remote access, providers -->
+    <string name="add_scan_prompt">PC コンソールのペアリング QR コードをスキャン</string>
+    <string name="add_scan_button">ペアリング QR コードをスキャン（LAN / リモート共通）</string>
+    <string name="add_cloud_body_pair">PC 側の「データソース → クラウドリレー」で 6 桁のペアリングコードを生成し、スマホに入力するだけ。4G/5G でも閲覧できます。</string>
+    <string name="add_remote_id_pass_label">デバイス ID / アクセスパスワード（リモート）</string>
+    <string name="add_remote_id_hint">9 桁のデバイス ID</string>
+    <string name="add_remote_pass_hint">アクセスパスワード（6～16 文字）</string>
+    <string name="add_remote_connect">デバイス ID で接続</string>
+    <string name="add_local_account_hint">アカウント名</string>
+    <string name="provider_ms">Microsoft アカウント</string>
+    <string name="provider_qq">QQ ログイン</string>
+    <string name="provider_wechat">WeChat ログイン</string>
+
+    <!-- Device detail: games, disks, media, fan controls -->
+    <string name="detail_game_fps">ゲーム FPS</string>
+    <string name="detail_game_idle">待機</string>
+    <string name="detail_recent_games">最近のゲーム</string>
+    <string name="detail_game_fallback">ゲーム</string>
+    <string name="detail_game_running">%1$s · プレイ中</string>
+    <string name="detail_game_stats">%1$d 分 · 最低 %2$d / 最高 %3$d FPS</string>
+    <string name="detail_disk_rw">読取 %1$s · 書込 %2$s</string>
+    <string name="detail_now_playing">再生中</string>
+    <string name="status_playing">再生中</string>
+    <string name="detail_fan_speed">ファン回転数</string>
+    <string name="detail_fan_apply_pct">%1$d%% を適用</string>
+    <string name="detail_fan_curve">カーブ</string>
+    <string name="detail_fan_auto">自動</string>
+    <string name="detail_fan_curve_title">カーブ（温度 → 回転数）</string>
+    <string name="detail_fan_curve_hint">回転数は温度とともに増加し 30% 以上である必要があります。不正なカーブは PC 側で拒否されます</string>
+    <string name="detail_fan_curve_save">カーブを保存して有効化</string>
+
+    <!-- Capabilities: quiet hours, quick launch -->
+    <string name="cap_quiet_on_agent">オン · 内蔵</string>
+    <string name="cap_quiet_on_task">オン · スケジュール タスク</string>
+    <string name="cap_quiet_off">オフ</string>
+    <string name="app_wechat">WeChat</string>
+    <string name="app_files">ファイル</string>
+    <string name="cap_quick_empty">先に PC 側でクイック起動項目を追加してください</string>
+
+    <!-- Device list: extra hardware labels -->
+    <string name="root_cpu_clock">CPU 周波数</string>
+    <string name="root_gpu_clock">GPU 周波数</string>
+    <string name="root_gpu_fan">GPU ファン</string>
+    <string name="vram">VRAM</string>
+    <string name="root_disk_temp">ディスク温度</string>
+
+    <!-- Capability errors -->
+    <string name="cap_error_invoke_failed">呼び出しに失敗しました</string>
+    <string name="cap_error_not_connected">未接続</string>
+    <string name="cap_error_no_response">機能レジストリから応答がありません。再試行してください</string>
+
+    <!-- Band notifications -->
+    <string name="band_channel_name">GASW アラート</string>
+    <string name="band_channel_desc">ハードウェア警告（Mi バンドに同期）</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_status_reconnect">タップして再接続</string>
+    <string name="widget_status_live">リアルタイム</string>
+    <string name="widget_label">GASW ウィジェット</string>
+    <string name="widget_cpu_load">CPU 負荷</string>
+    <string name="widget_gpu_load">GPU 負荷</string>
+    <string name="widget_cpu_temp">CPU 温度</string>
+    <string name="widget_gpu_temp">GPU 温度</string>
+
 </resources>

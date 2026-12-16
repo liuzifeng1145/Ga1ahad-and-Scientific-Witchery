@@ -76,7 +76,10 @@ object LiveWidget {
             v.setViewVisibility(R.id.wGpuBox, if (s.gpu >= 0 || s.gpuTemp > 0) android.view.View.VISIBLE else android.view.View.GONE)
         }
         val stale = s.ts == 0L || System.currentTimeMillis() - s.ts > 90_000
-        v.setTextViewText(R.id.wStatus, if (!s.online || stale) "点击重连" else "实时")
+        v.setTextViewText(
+            R.id.wStatus,
+            if (!s.online || stale) ctx.getString(R.string.widget_status_reconnect) else ctx.getString(R.string.widget_status_live),
+        )
         v.setTextColor(R.id.wStatus, if (!s.online || stale) 0xFF8A8F98.toInt() else 0xFF34D399.toInt())
         v.setInt(R.id.wRoot, "setAlpha", if (!s.online || stale) 140 else 255)
 

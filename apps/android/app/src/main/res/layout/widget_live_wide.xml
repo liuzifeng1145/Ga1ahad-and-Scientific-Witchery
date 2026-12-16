@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:textSize="10sp"
             android:textColor="#34D399"
-            android:text="实时" />
+            android:text="@string/widget_status_live" />
     </LinearLayout>
 
     <LinearLayout
@@ -43,7 +43,7 @@
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="CPU 负载" android:textSize="10sp" android:textColor="#6F7789" />
+                android:text="@string/widget_cpu_load" android:textSize="10sp" android:textColor="#6F7789" />
             <TextView android:id="@+id/wCpu" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="--" android:textSize="26sp" android:textStyle="bold" android:textColor="#EEF0F6" />
         </LinearLayout>
@@ -51,7 +51,7 @@
         <LinearLayout android:id="@+id/wGpuBox" android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="GPU 负载" android:textSize="10sp" android:textColor="#6F7789" />
+                android:text="@string/widget_gpu_load" android:textSize="10sp" android:textColor="#6F7789" />
             <TextView android:id="@+id/wGpu" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="--" android:textSize="26sp" android:textStyle="bold" android:textColor="#EEF0F6" />
         </LinearLayout>
@@ -59,7 +59,7 @@
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="内存" android:textSize="10sp" android:textColor="#6F7789" />
+                android:text="@string/ring_memory" android:textSize="10sp" android:textColor="#6F7789" />
             <TextView android:id="@+id/wMem" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="--" android:textSize="26sp" android:textStyle="bold" android:textColor="#22D3EE" />
         </LinearLayout>
@@ -72,11 +72,13 @@
         android:layout_marginTop="6dp">
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="CPU 温度 " android:textSize="11sp" android:textColor="#6F7789" />
+            android:text="@string/widget_cpu_temp" android:textSize="11sp" android:textColor="#6F7789"
+            android:layout_marginEnd="4dp" />
         <TextView android:id="@+id/wCpuTemp" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="--" android:textSize="13sp" android:textColor="#A5B4FC" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="    GPU 温度 " android:textSize="11sp" android:textColor="#6F7789" />
+            android:text="@string/widget_gpu_temp" android:textSize="11sp" android:textColor="#6F7789"
+            android:layout_marginStart="12dp" android:layout_marginEnd="4dp" />
         <TextView android:id="@+id/wGpuTemp" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="--" android:textSize="13sp" android:textColor="#FCA5A5" />
     </LinearLayout>

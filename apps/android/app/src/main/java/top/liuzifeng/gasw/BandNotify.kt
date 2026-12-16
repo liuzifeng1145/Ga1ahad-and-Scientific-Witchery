@@ -15,15 +15,14 @@ import top.liuzifeng.gasw.data.AlertInfo
  */
 object BandNotify {
     private const val CHANNEL_ID = "gasw_alerts"
-    private const val CHANNEL_NAME = "GASW 告警"
     private var seq = 0
 
     fun ensureChannel(ctx: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val mgr = ctx.getSystemService(NotificationManager::class.java) ?: return
         if (mgr.getNotificationChannel(CHANNEL_ID) != null) return
-        val ch = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH)
-        ch.description = "硬件告警（同步到小米手环）"
+        val ch = NotificationChannel(CHANNEL_ID, ctx.getString(R.string.band_channel_name), NotificationManager.IMPORTANCE_HIGH)
+        ch.description = ctx.getString(R.string.band_channel_desc)
         ch.enableVibration(true)
         ch.setShowBadge(true)
         mgr.createNotificationChannel(ch)
@@ -33,7 +32,7 @@ object BandNotify {
     fun notifyAlert(ctx: Context, alert: AlertInfo) {
         ensureChannel(ctx)
         val mgr = ctx.getSystemService(NotificationManager::class.java) ?: return
-        val title = shortTitle(alert)
+        val title = shortTitle(ctx, alert)
         val body = shortBody(alert)
         val n = NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_notify_error)
@@ -46,8 +45,8 @@ object BandNotify {
         try { mgr.notify(1000 + (seq++ % 20), n) } catch (_: Exception) { }
     }
 
-    private fun shortTitle(a: AlertInfo): String {
-        val t = a.title.ifBlank { "GASW 告警" }
+    private fun shortTitle(ctx: Context, a: AlertInfo): String {
+        val t = a.title.ifBlank { ctx.getString(R.string.band_channel_name) }
         return t.replace("\n", " ").take(10)
     }
 

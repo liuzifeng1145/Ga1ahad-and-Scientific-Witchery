@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:textSize="10sp"
             android:textColor="#34D399"
-            android:text="实时" />
+            android:text="@string/widget_status_live" />
     </LinearLayout>
 
     <LinearLayout
@@ -58,7 +58,7 @@
             android:layout_weight="1"
             android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="温度" android:textSize="10sp" android:textColor="#6F7789" />
+                android:text="@string/label_temp" android:textSize="10sp" android:textColor="#6F7789" />
             <TextView android:id="@+id/wCpuTemp" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="--" android:textSize="18sp" android:textColor="#A5B4FC" />
         </LinearLayout>
@@ -69,13 +69,13 @@
             android:layout_weight="1"
             android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="内存" android:textSize="10sp" android:textColor="#6F7789" />
+                android:text="@string/ring_memory" android:textSize="10sp" android:textColor="#6F7789" />
             <TextView android:id="@+id/wMem" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="--" android:textSize="18sp" android:textColor="#22D3EE" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- wide 布局专用，small 里隐藏 -->
+    <!-- Wide-layout only; hidden in the small widget. -->
     <LinearLayout android:id="@+id/wGpuBox" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:visibility="gone">
         <TextView android:id="@+id/wGpu" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" />

@@ -3,6 +3,7 @@ package top.liuzifeng.gasw.data
 import android.content.Context
 import android.content.res.Configuration
 import java.util.Locale
+import top.liuzifeng.gasw.R
 
 /**
  * 应用内语言选择（不依赖 appcompat）。
@@ -19,12 +20,12 @@ object LangPref {
     private const val KEY = "app_lang"
     const val SYSTEM = "system"
 
-    val options: List<Pair<String, String>> = listOf(
-        "zh-CN" to "简体中文",
-        "zh-TW" to "繁體中文（台灣）",
-        "zh-HK" to "繁體中文（香港）",
-        "en" to "English",
-        "ja" to "日本語",
+    fun options(context: Context): List<Pair<String, String>> = listOf(
+        "zh-CN" to context.getString(R.string.lang_name_zh_cn),
+        "zh-TW" to context.getString(R.string.lang_name_zh_tw),
+        "zh-HK" to context.getString(R.string.lang_name_zh_hk),
+        "en" to context.getString(R.string.lang_name_en),
+        "ja" to context.getString(R.string.lang_name_ja),
     )
 
     fun current(context: Context): String =
@@ -54,6 +55,8 @@ object LangPref {
     }
 
     /** 语言列表里显示当前选中项。 */
-    fun labelOf(tag: String): String =
-        options.firstOrNull { it.first == tag }?.second ?: options.first().second
+    fun labelOf(context: Context, tag: String): String {
+        val options = options(context)
+        return options.firstOrNull { it.first == tag }?.second ?: options.first().second
+    }
 }

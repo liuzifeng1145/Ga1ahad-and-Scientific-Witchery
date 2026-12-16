@@ -22,7 +22,7 @@
     <string name="action_reconnect">Reconnect</string>
     <string name="action_back">Back</string>
     <string name="action_open_browser">Open browser</string>
-    <string name="action_sign_in">Connect with a code</string>
+    <string name="action_sign_in">Sign in with pairing code / local account</string>
     <string name="action_sign_out">Sign out</string>
     <string name="action_demo">Use demo account</string>
     <string name="action_dismiss">Dismiss</string>
@@ -264,6 +264,104 @@ Data stays on this machine by default; it only travels through a relay you deplo
     <string name="device_removed">Removed</string>
     <string name="device_kind_network">Network</string>
     <string name="device_kind_storage">Storage</string>
+
+    <!-- Settings: language, changelog, update check, background -->
+    <string name="settings_language">Language</string>
+    <string name="lang_name_zh_cn">简体中文</string>
+    <string name="lang_name_zh_tw">繁體中文（台灣）</string>
+    <string name="lang_name_zh_hk">繁體中文（香港）</string>
+    <string name="lang_name_en">English</string>
+    <string name="lang_name_ja">日本語</string>
+    <string name="settings_changelog">Changelog</string>
+    <string name="action_ok">OK</string>
+    <string name="changelog_110_disk">· Disk activity card (busy time / read-write rate)</string>
+    <string name="changelog_110_storage">· Storage space card (IEC units)</string>
+    <string name="changelog_110_now_playing">· Now playing: title / artist / playback state</string>
+    <string name="changelog_110_media">· Media controls: previous / play-pause / next</string>
+    <string name="changelog_110_font">· HarmonyOS Sans used throughout</string>
+    <string name="changelog_100_connect">· First stable release: LAN / pairing code / device ID connections</string>
+    <string name="changelog_100_theme">· Five languages, dark and light themes</string>
+    <string name="settings_check_update">Check for updates</string>
+    <string name="settings_update_idle">Gitee source · tap to check</string>
+    <string name="settings_update_checking">Checking…</string>
+    <string name="settings_update_check">Check</string>
+    <string name="action_download">Download</string>
+    <string name="settings_update_failed">Check failed: %1$s</string>
+    <string name="error_network_error">Network error</string>
+    <string name="settings_update_http_error">Check failed: Gitee HTTP %1$d</string>
+    <string name="settings_update_found">Found %1$s · download from Gitee</string>
+    <string name="settings_update_latest">%1$s · up to date (Gitee)</string>
+    <string name="settings_update_no_apk">%1$s · no APK available on Gitee</string>
+    <string name="settings_background">Background image</string>
+    <string name="settings_background_set">Set · fills the main screen</string>
+    <string name="settings_background_unset">Not set · default solid color</string>
+    <string name="action_change">Change</string>
+    <string name="action_choose">Choose</string>
+    <string name="settings_background_clear">Remove background</string>
+    <string name="settings_background_clear_desc">Restore the default solid background</string>
+
+    <!-- Add device: scan, remote access, providers -->
+    <string name="add_scan_prompt">Scan the pairing QR code on the PC console</string>
+    <string name="add_scan_button">Scan pairing QR code (LAN / remote)</string>
+    <string name="add_cloud_body_pair">On the PC, open Data sources → Cloud relay to generate a 6-digit pairing code and enter it on the phone; works over 4G/5G too.</string>
+    <string name="add_remote_id_pass_label">Device ID / access password (remote)</string>
+    <string name="add_remote_id_hint">9-digit device ID</string>
+    <string name="add_remote_pass_hint">Access password (6–16 characters)</string>
+    <string name="add_remote_connect">Connect with device ID</string>
+    <string name="add_local_account_hint">Account name</string>
+    <string name="provider_ms">Microsoft account</string>
+    <string name="provider_qq">QQ sign-in</string>
+    <string name="provider_wechat">WeChat sign-in</string>
+
+    <!-- Device detail: games, disks, media, fan controls -->
+    <string name="detail_game_fps">Game FPS</string>
+    <string name="detail_game_idle">Idle</string>
+    <string name="detail_recent_games">Recent games</string>
+    <string name="detail_game_fallback">Game</string>
+    <string name="detail_game_running">%1$s · in progress</string>
+    <string name="detail_game_stats">%1$d min · low %2$d / high %3$d FPS</string>
+    <string name="detail_disk_rw">Read %1$s · Write %2$s</string>
+    <string name="detail_now_playing">Now playing</string>
+    <string name="status_playing">Playing</string>
+    <string name="detail_fan_speed">Fan speed</string>
+    <string name="detail_fan_apply_pct">Apply %1$d%%</string>
+    <string name="detail_fan_curve">Curve</string>
+    <string name="detail_fan_auto">Auto</string>
+    <string name="detail_fan_curve_title">Curve (temperature → speed)</string>
+    <string name="detail_fan_curve_hint">Speed must rise with temperature and stay at or above 30%; invalid curves are rejected by the PC</string>
+    <string name="detail_fan_curve_save">Save curve and enable</string>
+
+    <!-- Capabilities: quiet hours, quick launch -->
+    <string name="cap_quiet_on_agent">On · built-in</string>
+    <string name="cap_quiet_on_task">On · scheduled task</string>
+    <string name="cap_quiet_off">Off</string>
+    <string name="app_wechat">WeChat</string>
+    <string name="app_files">Files</string>
+    <string name="cap_quick_empty">Add quick-launch items on the PC first</string>
+
+    <!-- Device list: extra hardware labels -->
+    <string name="root_cpu_clock">CPU clock</string>
+    <string name="root_gpu_clock">GPU clock</string>
+    <string name="root_gpu_fan">GPU fan</string>
+    <string name="vram">VRAM</string>
+    <string name="root_disk_temp">Disk temperature</string>
+
+    <!-- Capability errors -->
+    <string name="cap_error_invoke_failed">Invocation failed</string>
+    <string name="cap_error_not_connected">Not connected</string>
+    <string name="cap_error_no_response">The capability registry did not respond — try again</string>
+
+    <!-- Band notifications -->
+    <string name="band_channel_name">GASW alerts</string>
+    <string name="band_channel_desc">Hardware alerts (synced to Mi Band)</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_status_reconnect">Tap to reconnect</string>
+    <string name="widget_status_live">Live</string>
+    <string name="widget_label">GASW widget</string>
+    <string name="widget_cpu_load">CPU load</string>
+    <string name="widget_gpu_load">GPU load</string>
+    <string name="widget_cpu_temp">CPU temp</string>
+    <string name="widget_gpu_temp">GPU temp</string>
+
 </resources>
-
-

@@ -114,7 +114,7 @@ fun AddDeviceScreen(vm: AppViewModel) {
     fun startScan() {
         scanLauncher.launch(ScanOptions().apply {
             setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-            setPrompt("扫描 PC 控制台上的配对二维码")
+            setPrompt(context.getString(R.string.add_scan_prompt))
             setBeepEnabled(false)
             setOrientationLocked(false)
         })
@@ -146,7 +146,7 @@ fun AddDeviceScreen(vm: AppViewModel) {
 
             item(key = "scan") {
                 OutlinedButton(onClick = { startScan() }, modifier = Modifier.fillMaxWidth()) {
-                    Text("扫描配对二维码（局域网 / 远程通用）")
+                    Text(stringResource(R.string.add_scan_button))
                 }
             }
 
@@ -215,8 +215,8 @@ fun AddDeviceScreen(vm: AppViewModel) {
                     CardIntro(
                         icon = GaswIcons.Cloud,
                         tint = GaswTheme.colors.accentB,
-                        title = "远程访问（无需同一 Wi-Fi）",
-                        body = "电脑端「数据源 → 云端中继」生成 6 位配对码，手机输入即可；走 4G/5G 也能看。",
+                        title = stringResource(R.string.add_cloud_title),
+                        body = stringResource(R.string.add_cloud_body_pair),
                     )
                     Spacer(Modifier.height(16.dp))
                     FieldLabel(stringResource(R.string.field_relay))
@@ -251,23 +251,23 @@ fun AddDeviceScreen(vm: AppViewModel) {
                             color = GaswTheme.colors.text3,
                         )
                         Spacer(Modifier.height(14.dp))
-                        FieldLabel("设备 ID / 访问密码（远程）")
+                        FieldLabel(stringResource(R.string.add_remote_id_pass_label))
                         GaswTextField(
                             value = remoteIdDraft,
                             onValueChange = { remoteIdDraft = it.filter(Char::isDigit).take(9) },
-                            placeholder = "9 位设备 ID",
+                            placeholder = stringResource(R.string.add_remote_id_hint),
                             keyboardType = KeyboardType.Number,
                         )
                         Spacer(Modifier.height(8.dp))
                         GaswTextField(
                             value = remotePinDraft,
                             onValueChange = { remotePinDraft = it.take(16) },
-                            placeholder = "访问密码（6–16 位）",
+                            placeholder = stringResource(R.string.add_remote_pass_hint),
                             keyboardType = KeyboardType.Password,
                         )
                         Spacer(Modifier.height(10.dp))
                         SecondaryButton(
-                            text = "用设备 ID 连接",
+                            text = stringResource(R.string.add_remote_connect),
                             onClick = {
                                 vm.setRelayUrl(relayDraft)
                                 vm.signInRemote(remoteIdDraft, remotePinDraft)
@@ -278,7 +278,7 @@ fun AddDeviceScreen(vm: AppViewModel) {
                         GaswTextField(
                             value = localName,
                             onValueChange = { localName = it },
-                            placeholder = localAuth.name.ifBlank { "账户名" },
+                            placeholder = localAuth.name.ifBlank { context.getString(R.string.add_local_account_hint) },
                         )
                         Spacer(Modifier.height(8.dp))
                         GaswTextField(
@@ -394,7 +394,7 @@ private fun CloudContent(
         is CloudUi.Idle -> {
             val ready = providers.filter { it.ready && it.kind != "demo" && it.id != "ms" }
             if (ready.isEmpty()) {
-                PrimaryButton(text = "使用配对码 / 本地账户登录", onClick = onSignIn)
+                PrimaryButton(text = stringResource(R.string.action_sign_in), onClick = onSignIn)
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ready.forEachIndexed { index, provider ->
@@ -613,10 +613,11 @@ private fun CloudDeviceRow(device: CloudDevice, showSeparator: Boolean, onClick:
     }
 }
 
+@Composable
 private fun providerLabel(provider: AuthProvider): String = when (provider.id) {
-    "ms" -> "Microsoft 账户"
-    "qq" -> "QQ 登录"
-    "wechat" -> "微信登录"
+    "ms" -> stringResource(R.string.provider_ms)
+    "qq" -> stringResource(R.string.provider_qq)
+    "wechat" -> stringResource(R.string.provider_wechat)
     else -> provider.label
 }
 

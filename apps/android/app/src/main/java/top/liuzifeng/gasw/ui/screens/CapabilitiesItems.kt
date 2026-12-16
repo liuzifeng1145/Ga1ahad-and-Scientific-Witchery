@@ -146,9 +146,9 @@ private fun CapabilityCard(cap: CapabilityInfo, media: MediaMetrics?, onInvoke: 
         when (cap.id) {
             "quiet.hours" -> {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { onInvoke(cap.id, mapOf("enabled" to true, "channel" to "agent")) }) { Text("开启 · 内置") }
-                    TextButton(onClick = { onInvoke(cap.id, mapOf("enabled" to true, "channel" to "task")) }) { Text("开启 · 计划任务") }
-                    TextButton(onClick = { onInvoke(cap.id, mapOf("enabled" to false)) }) { Text("关闭") }
+                    TextButton(onClick = { onInvoke(cap.id, mapOf("enabled" to true, "channel" to "agent")) }) { Text(stringResource(R.string.cap_quiet_on_agent)) }
+                    TextButton(onClick = { onInvoke(cap.id, mapOf("enabled" to true, "channel" to "task")) }) { Text(stringResource(R.string.cap_quiet_on_task)) }
+                    TextButton(onClick = { onInvoke(cap.id, mapOf("enabled" to false)) }) { Text(stringResource(R.string.cap_quiet_off)) }
                 }
             }
             "process.launch" -> {
@@ -199,14 +199,14 @@ private fun QuickLaunchControls(cap: CapabilityInfo, onInvoke: (String, Map<Stri
     val colors = GaswTheme.colors
     val options = cap.params.firstOrNull { it.name == "target" }?.options.orEmpty()
     val labels = mapOf(
-        "qq" to "QQ", "wechat" to "微信", "steam" to "Steam",
-        "chrome" to "Chrome", "edge" to "Edge", "explorer" to "文件",
+        "qq" to "QQ", "wechat" to stringResource(R.string.app_wechat), "steam" to "Steam",
+        "chrome" to "Chrome", "edge" to "Edge", "explorer" to stringResource(R.string.app_files),
     )
     Column {
         Text(stringResource(R.string.cap_quick_hint), fontSize = 11.sp, color = colors.text3)
         Spacer(Modifier.height(6.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (options.isEmpty()) Text("请先在电脑端添加快捷启动项", fontSize = 11.sp, color = colors.text3)
+            if (options.isEmpty()) Text(stringResource(R.string.cap_quick_empty), fontSize = 11.sp, color = colors.text3)
             options.forEach { target ->
                 TextButton(onClick = { onInvoke(cap.id, mapOf("target" to target)) }) {
                     Text(labels[target] ?: target)

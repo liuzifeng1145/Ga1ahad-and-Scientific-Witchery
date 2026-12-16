@@ -276,11 +276,11 @@ private fun DeviceCardView(
             )
         }
         Spacer(Modifier.height(10.dp))
-        ParamLine("CPU 温度", card.cpuTemp?.let { "${it.toInt()}°C" }, "CPU 频率", card.cpuClock?.let { "${it.toInt()} MHz" })
-        ParamLine("GPU 温度", card.gpuTemp?.let { "${it.toInt()}°C" }, "GPU 频率", card.gpuClock?.let { "${it.toInt()} MHz" })
-        ParamLine("GPU 风扇", card.gpuFanRpm?.let { "${it.toInt()} RPM" }, "显存", if (card.gpuMemUsed != null && card.gpuMemTotal != null) "${card.gpuMemUsed / 1073741824} / ${card.gpuMemTotal / 1073741824} GB" else null)
-        ParamLine("磁盘温度", card.storageTemp?.let { "${it.toInt()}°C" }, "网络", card.downBps?.let { "${it / 1024} KB/s" })
-        ParamLine("功耗", card.watts?.let { "${it.toInt()} W" }, "内存", card.memUsed?.let { "${it / 1073741824} GB" })
+        ParamLine(stringResource(R.string.threshold_cpu_temp), card.cpuTemp?.let { "${it.toInt()}°C" }, stringResource(R.string.root_cpu_clock), card.cpuClock?.let { "${it.toInt()} MHz" })
+        ParamLine(stringResource(R.string.threshold_gpu_temp), card.gpuTemp?.let { "${it.toInt()}°C" }, stringResource(R.string.root_gpu_clock), card.gpuClock?.let { "${it.toInt()} MHz" })
+        ParamLine(stringResource(R.string.root_gpu_fan), card.gpuFanRpm?.let { "${it.toInt()} RPM" }, stringResource(R.string.vram), if (card.gpuMemUsed != null && card.gpuMemTotal != null) "${card.gpuMemUsed / 1073741824} / ${card.gpuMemTotal / 1073741824} GB" else null)
+        ParamLine(stringResource(R.string.root_disk_temp), card.storageTemp?.let { "${it.toInt()}°C" }, stringResource(R.string.device_kind_network), card.downBps?.let { "${it / 1024} KB/s" })
+        ParamLine(stringResource(R.string.label_power), card.watts?.let { "${it.toInt()} W" }, stringResource(R.string.ring_memory), card.memUsed?.let { "${it / 1073741824} GB" })
     }
 }
 

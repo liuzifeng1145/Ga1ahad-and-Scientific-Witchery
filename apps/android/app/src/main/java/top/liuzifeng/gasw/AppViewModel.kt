@@ -743,7 +743,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     _capabilityError.value = null
                     client.capabilities()
                 } else {
-                    _capabilityError.value = frame.info.error ?: "调用失败"
+                    _capabilityError.value = frame.info.error
+                        ?: getApplication<Application>().getString(R.string.cap_error_invoke_failed)
                 }
             }
             is Protocol.Frame.ProtocolError -> {
@@ -970,7 +971,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun loadCapabilities() {
         capabilityTimeoutJob?.cancel()
         if (!client.connected) {
-            _capabilityError.value = "未连接"
+            _capabilityError.value = getApplication<Application>().getString(R.string.cap_error_not_connected)
             return
         }
         _capabilityError.value = null
@@ -979,7 +980,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         capabilityTimeoutJob = viewModelScope.launch {
             delay(4000)
             if (_capabilities.value == null && _capabilityError.value == null) {
-                _capabilityError.value = "能力注册表无响应，请重试"
+                _capabilityError.value = getApplication<Application>().getString(R.string.cap_error_no_response)
             }
         }
     }

@@ -264,6 +264,104 @@
     <string name="device_removed">已移除</string>
     <string name="device_kind_network">网络</string>
     <string name="device_kind_storage">存储</string>
+
+    <!-- Settings: language, changelog, update check, background -->
+    <string name="settings_language">语言 / Language</string>
+    <string name="lang_name_zh_cn">简体中文</string>
+    <string name="lang_name_zh_tw">繁體中文（台灣）</string>
+    <string name="lang_name_zh_hk">繁體中文（香港）</string>
+    <string name="lang_name_en">English</string>
+    <string name="lang_name_ja">日本語</string>
+    <string name="settings_changelog">更新日志</string>
+    <string name="action_ok">好</string>
+    <string name="changelog_110_disk">· 磁盘活动时间卡（占用率 / 读写速率）</string>
+    <string name="changelog_110_storage">· 存储空间卡（IEC 单位）</string>
+    <string name="changelog_110_now_playing">· 正在播放：曲目 / 艺人 / 播放状态</string>
+    <string name="changelog_110_media">· 媒体控制：上一首 / 播放暂停 / 下一首</string>
+    <string name="changelog_110_font">· 全局使用鸿蒙黑体</string>
+    <string name="changelog_100_connect">· 首个正式版：局域网 / 配对码 / 设备 ID 三种连接</string>
+    <string name="changelog_100_theme">· 五语言、深色与浅色主题</string>
+    <string name="settings_check_update">检查更新</string>
+    <string name="settings_update_idle">Gitee 更新源 · 点击检查</string>
+    <string name="settings_update_checking">检查中…</string>
+    <string name="settings_update_check">检查</string>
+    <string name="action_download">下载</string>
+    <string name="settings_update_failed">检查失败：%1$s</string>
+    <string name="error_network_error">网络错误</string>
+    <string name="settings_update_http_error">检查失败：Gitee HTTP %1$d</string>
+    <string name="settings_update_found">发现 %1$s · 前往 Gitee 下载</string>
+    <string name="settings_update_latest">%1$s · 已是最新（Gitee 源）</string>
+    <string name="settings_update_no_apk">%1$s · Gitee 上暂无可用 APK</string>
+    <string name="settings_background">背景图</string>
+    <string name="settings_background_set">已设置 · 主界面铺满显示</string>
+    <string name="settings_background_unset">未设置 · 默认纯色</string>
+    <string name="action_change">更换</string>
+    <string name="action_choose">选择</string>
+    <string name="settings_background_clear">清除背景</string>
+    <string name="settings_background_clear_desc">恢复默认纯色背景</string>
+
+    <!-- Add device: scan, remote access, providers -->
+    <string name="add_scan_prompt">扫描 PC 控制台上的配对二维码</string>
+    <string name="add_scan_button">扫描配对二维码（局域网 / 远程通用）</string>
+    <string name="add_cloud_body_pair">电脑端「数据源 → 云端中继」生成 6 位配对码，手机输入即可；走 4G/5G 也能看。</string>
+    <string name="add_remote_id_pass_label">设备 ID / 访问密码（远程）</string>
+    <string name="add_remote_id_hint">9 位设备 ID</string>
+    <string name="add_remote_pass_hint">访问密码（6–16 位）</string>
+    <string name="add_remote_connect">用设备 ID 连接</string>
+    <string name="add_local_account_hint">账户名</string>
+    <string name="provider_ms">Microsoft 账户</string>
+    <string name="provider_qq">QQ 登录</string>
+    <string name="provider_wechat">微信登录</string>
+
+    <!-- Device detail: games, disks, media, fan controls -->
+    <string name="detail_game_fps">游戏帧率</string>
+    <string name="detail_game_idle">待机</string>
+    <string name="detail_recent_games">最近游戏</string>
+    <string name="detail_game_fallback">游戏</string>
+    <string name="detail_game_running">%1$s · 进行中</string>
+    <string name="detail_game_stats">%1$d 分钟 · 低 %2$d / 高 %3$d FPS</string>
+    <string name="detail_disk_rw">读 %1$s · 写 %2$s</string>
+    <string name="detail_now_playing">正在播放</string>
+    <string name="status_playing">播放中</string>
+    <string name="detail_fan_speed">风扇转速</string>
+    <string name="detail_fan_apply_pct">应用 %1$d%%</string>
+    <string name="detail_fan_curve">曲线</string>
+    <string name="detail_fan_auto">自动</string>
+    <string name="detail_fan_curve_title">曲线（温度 → 转速）</string>
+    <string name="detail_fan_curve_hint">转速需随温度递增且不低于 30%；非法曲线会被 PC 端拒绝</string>
+    <string name="detail_fan_curve_save">保存曲线并启用</string>
+
+    <!-- Capabilities: quiet hours, quick launch -->
+    <string name="cap_quiet_on_agent">开启 · 内置</string>
+    <string name="cap_quiet_on_task">开启 · 计划任务</string>
+    <string name="cap_quiet_off">关闭</string>
+    <string name="app_wechat">微信</string>
+    <string name="app_files">文件</string>
+    <string name="cap_quick_empty">请先在电脑端添加快捷启动项</string>
+
+    <!-- Device list: extra hardware labels -->
+    <string name="root_cpu_clock">CPU 频率</string>
+    <string name="root_gpu_clock">GPU 频率</string>
+    <string name="root_gpu_fan">GPU 风扇</string>
+    <string name="vram">显存</string>
+    <string name="root_disk_temp">磁盘温度</string>
+
+    <!-- Capability errors -->
+    <string name="cap_error_invoke_failed">调用失败</string>
+    <string name="cap_error_not_connected">未连接</string>
+    <string name="cap_error_no_response">能力注册表无响应，请重试</string>
+
+    <!-- Band notifications -->
+    <string name="band_channel_name">GASW 告警</string>
+    <string name="band_channel_desc">硬件告警（同步到小米手环）</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_status_reconnect">点击重连</string>
+    <string name="widget_status_live">实时</string>
+    <string name="widget_label">GASW 小组件</string>
+    <string name="widget_cpu_load">CPU 负载</string>
+    <string name="widget_gpu_load">GPU 负载</string>
+    <string name="widget_cpu_temp">CPU 温度</string>
+    <string name="widget_gpu_temp">GPU 温度</string>
+
 </resources>
-
-

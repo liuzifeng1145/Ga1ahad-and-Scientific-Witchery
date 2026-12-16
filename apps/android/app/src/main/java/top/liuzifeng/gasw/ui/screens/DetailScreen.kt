@@ -1127,7 +1127,7 @@ private fun PowerCard(totalPower: Float?, live: Live) {
     GaswCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("功耗", style = GaswTheme.type.caption, color = colors.text3)
+                Text(stringResource(R.string.label_power), style = GaswTheme.type.caption, color = colors.text3)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = totalPower?.let { "${it.toInt()} W" } ?: "—",
@@ -1158,7 +1158,7 @@ private fun GamePowerCard(fps: Float?, totalPower: Float?, live: Live, unusedHis
     GaswCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("游戏帧率", style = GaswTheme.type.caption, color = colors.text3)
+                Text(stringResource(R.string.detail_game_fps), style = GaswTheme.type.caption, color = colors.text3)
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         text = fps?.toInt()?.toString() ?: "—",
@@ -1168,7 +1168,7 @@ private fun GamePowerCard(fps: Float?, totalPower: Float?, live: Live, unusedHis
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        text = if (playing) "FPS" else "待机",
+                        text = if (playing) "FPS" else stringResource(R.string.detail_game_idle),
                         style = GaswTheme.type.footnote,
                         color = colors.text3,
                         modifier = Modifier.padding(bottom = 8.dp),
@@ -1179,7 +1179,7 @@ private fun GamePowerCard(fps: Float?, totalPower: Float?, live: Live, unusedHis
             }
             Spacer(Modifier.width(14.dp))
             Column(horizontalAlignment = Alignment.End) {
-                Text("功耗", style = GaswTheme.type.caption, color = colors.text3)
+                Text(stringResource(R.string.label_power), style = GaswTheme.type.caption, color = colors.text3)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = totalPower?.let { "${it.toInt()} W" } ?: "—",
@@ -1215,7 +1215,7 @@ private fun FpsSparkline(values: List<Float>, color: Color, modifier: Modifier =
 private fun GamesCard(games: List<GameSession>) {
     val colors = GaswTheme.colors
     GaswCard {
-        Text("最近游戏", style = GaswTheme.type.caption, color = colors.text3)
+        Text(stringResource(R.string.detail_recent_games), style = GaswTheme.type.caption, color = colors.text3)
         Spacer(Modifier.height(8.dp))
         games.take(8).forEachIndexed { index, game ->
             if (index > 0) {
@@ -1225,14 +1225,20 @@ private fun GamesCard(games: List<GameSession>) {
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
+                    val gameName = game.name.ifBlank { stringResource(R.string.detail_game_fallback) }
                     Text(
-                        text = game.name.ifBlank { "游戏" } + if (game.live) " · 进行中" else "",
+                        text = if (game.live) stringResource(R.string.detail_game_running, gameName) else gameName,
                         style = GaswTheme.type.body,
                         color = colors.text,
                     )
                     val minutes = ((game.end - game.start) / 60.0).toInt().coerceAtLeast(1)
                     Text(
-                        text = "${minutes} 分钟 · 低 ${game.fpsMin.toInt()} / 高 ${game.fpsMax.toInt()} FPS",
+                        text = stringResource(
+                            R.string.detail_game_stats,
+                            minutes,
+                            game.fpsMin.toInt(),
+                            game.fpsMax.toInt(),
+                        ),
                         style = GaswTheme.type.footnote,
                         color = colors.text3,
                     )
@@ -1267,7 +1273,7 @@ private fun DiskActivityCard(disks: List<StorageMetrics>) {
                         Text(d.label.ifBlank { d.id }, style = GaswTheme.type.footnote, color = colors.text)
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "读 ${fmtSpeed(d.readBps)} · 写 ${fmtSpeed(d.writeBps)}",
+                            stringResource(R.string.detail_disk_rw, fmtSpeed(d.readBps), fmtSpeed(d.writeBps)),
                             style = GaswTheme.type.caption, color = colors.text3,
                         )
                         Spacer(Modifier.height(4.dp))
@@ -1359,9 +1365,9 @@ private fun DeviceHotplugCard(events: List<DeviceEvent>) {
                 )
                 Text(
                     when (e.kind) {
-                        "network" -> "网络"
+                        "network" -> stringResource(R.string.device_kind_network)
                         "usb" -> "USB"
-                        else -> "存储"
+                        else -> stringResource(R.string.device_kind_storage)
                     },
                     style = GaswTheme.type.caption,
                     color = colors.text3,
@@ -1377,12 +1383,12 @@ internal fun MediaCard(media: top.liuzifeng.gasw.data.MediaMetrics, onCommand: (
     GaswCard {
         Column {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("正在播放", style = GaswTheme.type.caption, color = colors.text3)
+                Text(stringResource(R.string.detail_now_playing), style = GaswTheme.type.caption, color = colors.text3)
                 Spacer(Modifier.weight(1f))
                 Text(
                     when (media.status) {
-                        "Playing" -> "播放中"
-                        "Paused" -> "已暂停"
+                        "Playing" -> stringResource(R.string.status_playing)
+                        "Paused" -> stringResource(R.string.status_paused)
                         else -> media.status
                     },
                     style = GaswTheme.type.caption,
@@ -1429,7 +1435,7 @@ private fun FanSliderCard(live: Live, onFan: (Int) -> Unit, onCurve: (Boolean) -
     GaswCard {
         Column {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("风扇转速", style = GaswTheme.type.caption, color = colors.text3)
+                Text(stringResource(R.string.detail_fan_speed), style = GaswTheme.type.caption, color = colors.text3)
                 Spacer(Modifier.weight(1f))
                 Text(
                     buildString {
@@ -1451,9 +1457,9 @@ private fun FanSliderCard(live: Live, onFan: (Int) -> Unit, onCurve: (Boolean) -
                 Text("${pct.toInt()}%", style = GaswTheme.type.footnote, color = colors.text)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FanBtn("应用 ${pct.toInt()}%") { onFan(pct.toInt()) }
-                FanBtn("曲线") { onCurve(true) }
-                FanBtn("自动") { onAuto() }
+                FanBtn(stringResource(R.string.detail_fan_apply_pct, pct.toInt())) { onFan(pct.toInt()) }
+                FanBtn(stringResource(R.string.detail_fan_curve)) { onCurve(true) }
+                FanBtn(stringResource(R.string.detail_fan_auto)) { onAuto() }
             }
             Spacer(Modifier.height(10.dp))
             CurveEditorRow(onSave = onCurvePoints)
@@ -1483,9 +1489,9 @@ private fun CurveEditorRow(onSave: (List<Int>) -> Unit) {
     val temps = listOf(35, 45, 55, 65)
     val pcts = remember { mutableStateListOf(40, 55, 75, 100) }
     Column {
-        Text("曲线（温度 → 转速）", style = GaswTheme.type.caption, color = colors.text3)
+        Text(stringResource(R.string.detail_fan_curve_title), style = GaswTheme.type.caption, color = colors.text3)
         Text(
-            "转速需随温度递增且不低于 30%；非法曲线会被 PC 端拒绝",
+            stringResource(R.string.detail_fan_curve_hint),
             style = GaswTheme.type.caption, color = colors.text3,
         )
         Spacer(Modifier.height(6.dp))
@@ -1501,6 +1507,6 @@ private fun CurveEditorRow(onSave: (List<Int>) -> Unit) {
                 }
             }
         }
-        Row { FanBtn("保存曲线并启用") { onSave(pcts.toList()) } }
+        Row { FanBtn(stringResource(R.string.detail_fan_curve_save)) { onSave(pcts.toList()) } }
     }
 }
