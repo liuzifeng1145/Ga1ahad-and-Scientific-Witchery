@@ -117,3 +117,12 @@ dotnet build apps\windows-winui\Gasw.WinUI.csproj -c Release -p:Platform=x64 ^
 产物：`apps/windows-winui/AppPackages/Gasw.WinUI_0.5.0.0_x64_Test/Gasw.WinUI_0.5.0.0_x64.msix`（27.44 MB，已签名）。本机 `Add-AppxPackage` → Status Ok → AppsFolder 启动 → 窗口正常并连接 Agent 8902。
 
 **商店提审前**：`Package.appxmanifest` 的 `Identity Name="Gasw.WinUI"` / `Publisher="CN=GASW"` 与开发自签证书只能用于本地测试；必须换成 Partner Center 保留名称后的真实 Identity 与 Publisher 证书重新打包/签名（否则商店会因身份/签名不匹配拒绝）。当前最终包：`C:\Users\liuzi\Downloads\GASW-0.5-final\GASW.WinUI-0.5.0.0-x64-signed.msix`。
+
+
+## 0.5 最终 Store 候选包
+
+- 文件：`C:\Users\liuzi\Downloads\GASW-0.5-final\GASW.WinUI-0.5.0.0-x64-store-candidate.msix`（59.63 MB，SHA-256 `999E33772E1EC704FE5A0C5FCB132057EB8EC37BC8A124A1C42ACAAFB2F7A947`）
+- 构建参数：`-p:WindowsPackageType=MSIX -p:SelfContained=true -p:GenerateAppxPackageOnBuild=true`（.NET 8 自包含进包；WindowsAppSDK 仍 framework-dependent；MSIX 条件下自动 `WindowsAppSDKSelfContained=false`）
+- 为什么 `SelfContained=true`：framework-dependent .NET 包在干净机器无 .NET 8 时会启动失败；Store 不替应用安装 .NET。候选包已含 coreclr/hostfxr，并实测安装 + 启动成功。
+- 仍需替换 Identity/Publisher 后才能提审（详见最终 README）；CN=GASW 开发证书签名不可直接上传。
+- 未完成：干净 Win11 虚拟机 / WACK / VCLibs 依赖验证。
