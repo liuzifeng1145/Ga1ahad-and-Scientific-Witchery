@@ -36,6 +36,10 @@ public sealed partial class SourcesPage : Page
                         var st = Str(it, "state");
                         var detail = Str(it, "detail");
                         var count = it.TryGetProperty("sensors", out var sc) && sc.TryGetInt32(out var n) ? n : 0;
+                        var parts = new List<string>();
+                        if (st.Length > 0) parts.Add(st);
+                        if (detail.Length > 0) parts.Add(detail);
+                        parts.Add(Loc.F("Sources.ReadingCount", count));
                         SourceList.Children.Add(new Border
                         {
                             Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
@@ -47,7 +51,7 @@ public sealed partial class SourcesPage : Page
                                 Children =
                                 {
                                     new TextBlock { Text = name, FontSize = 15, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold },
-                                    new TextBlock { Text = $"{st} · {detail} · {count} 个读数", FontSize = 12, Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"] },
+                                    new TextBlock { Text = string.Join(" · ", parts), FontSize = 12, Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"] },
                                 },
                             },
                         });
@@ -66,11 +70,11 @@ public sealed partial class SourcesPage : Page
                 : "";
             PairEndpoints.Text = eps;
         }
-        else { PairPin.Text = "PIN —"; PairEndpoints.Text = "Agent 未连接"; }
+        else { PairPin.Text = "PIN —"; PairEndpoints.Text = Loc.T("Common.AgentOffline"); }
 
         var relay = await AgentClient.Shared.GetAsync("api/relay/status");
         if (relay is not null) { RelayState.Text = Str(relay.Value, "state") + " · " + Str(relay.Value, "detail"); RelayDetail.Text = Str(relay.Value, "relayUrl"); }
-        else { RelayState.Text = "Agent 未连接"; RelayDetail.Text = ""; }
+        else { RelayState.Text = Loc.T("Common.AgentOffline"); RelayDetail.Text = ""; }
     }
 
     private static string Str(JsonElement e, string name) =>

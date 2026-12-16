@@ -2,6 +2,7 @@
     x:Class="Gasw.WinUI.Pages.SensorsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Gasw.WinUI.Services"
     Background="Transparent">
     <Grid Margin="28,8,28,24">
         <Grid.RowDefinitions>
@@ -14,10 +15,10 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Spacing="4">
-                <TextBlock Text="传感器" FontSize="26" FontWeight="SemiBold" />
-                <TextBlock x:Name="SensorCount" Text="共 0 项 · 来自 AIDA64 / HWiNFO / 内置引擎" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{loc:Loc Key=Nav.Sensors}" FontSize="26" FontWeight="SemiBold" />
+                <TextBlock x:Name="SensorCount" Text="{loc:Loc Key=Sensors.CountInitial}" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
-            <TextBox x:Name="SearchBox" Grid.Column="1" PlaceholderText="搜索传感器…" Width="240" VerticalAlignment="Center" TextChanged="Search_Changed" />
+            <TextBox x:Name="SearchBox" Grid.Column="1" PlaceholderText="{loc:Loc Key=Sensors.SearchPlaceholder}" Width="240" VerticalAlignment="Center" TextChanged="Search_Changed" />
         </Grid>
         <ScrollViewer Grid.Row="1">
             <StackPanel x:Name="SensorList" Spacing="6" />

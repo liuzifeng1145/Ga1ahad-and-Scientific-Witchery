@@ -2,6 +2,7 @@
     x:Class="Gasw.WinUI.Pages.QuickLaunchPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Gasw.WinUI.Services"
     Background="Transparent">
     <ScrollViewer>
         <StackPanel Margin="28,8,28,32" Spacing="14">
@@ -11,12 +12,12 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Spacing="4">
-                    <TextBlock Text="快捷启动" FontSize="26" FontWeight="SemiBold" />
-                    <TextBlock Text="与 Agent 的 quickLaunch 配置同步；点击即通过 process.launch 能力启动" FontSize="13"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{loc:Loc Key=Nav.QuickLaunch}" FontSize="26" FontWeight="SemiBold" />
+                    <TextBlock Text="{loc:Loc Key=QuickLaunch.Subtitle}" FontSize="13"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                 </StackPanel>
                 <Button Grid.Column="1" Click="Refresh_Click" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Refresh" /><TextBlock Text="刷新" /></StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Refresh" /><TextBlock Text="{loc:Loc Key=Common.Refresh}" /></StackPanel>
                 </Button>
             </Grid>
             <Grid ColumnSpacing="8">
@@ -25,14 +26,14 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBox x:Name="NewName" PlaceholderText="名称，例如 网易云" Grid.Column="0" />
-                <TextBox x:Name="NewPath" PlaceholderText="程序路径，例如 C:\\Program Files\\...\\app.exe" Grid.Column="1" />
-                <Button Content="添加" Grid.Column="2" Click="Add_Click" />
+                <TextBox x:Name="NewName" PlaceholderText="{loc:Loc Key=QuickLaunch.NamePlaceholder}" Grid.Column="0" />
+                <TextBox x:Name="NewPath" PlaceholderText="{loc:Loc Key=QuickLaunch.PathPlaceholder}" Grid.Column="1" />
+                <Button Content="{loc:Loc Key=Common.Add}" Grid.Column="2" Click="Add_Click" />
             </Grid>
-            <InfoBar x:Name="QuickInfo" IsOpen="False" IsClosable="False" Severity="Warning" Title="未连接 Agent" Message="请先启动 GASW.Agent。" />
+            <InfoBar x:Name="QuickInfo" IsOpen="False" IsClosable="False" Severity="Warning" Title="{loc:Loc Key=Common.AgentOffline}" Message="{loc:Loc Key=Common.StartAgent}" />
             <StackPanel x:Name="QuickList" Spacing="8" />
-            <TextBlock Text="在 Web 控制台或 Agent 配置中添加/删除快捷项，WinUI 原生版会自动同步同一份列表。"
-                       FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+            <TextBlock Text="{loc:Loc Key=QuickLaunch.Footer}"
+                       FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
         </StackPanel>
     </ScrollViewer>
 </Page>

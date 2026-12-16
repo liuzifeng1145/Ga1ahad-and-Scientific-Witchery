@@ -97,9 +97,10 @@ GASW 原本是 **Excαlibur 的 2.0 设想**：从硬件观测转向「类智能
 - [ ] 能力 / 场景 / 自动化三条线闭环
 - [ ] 手机端底部导航：设备 / 能力 / 设置，「能力」固定放在「设备」与「设置」之间
 - [~] Windows 双版本 + 两套 UI 方案：UI A 官网标准版（现有 WebView2 控制台，主下载）+ UI B Microsoft Store 专用版（WinUI 3 原生界面 / MSIX）；共用 Agent / 能力 / 中继，0.5 起正式加版本与 UI 备注，不替换
-- [~] WinUI 3 版 PC 客户端：Windows 原生界面（Windows App SDK 2.7.2 / WinUI 3），已可编译运行，概览 / 能力 / 快捷启动 / 设置接入 Agent；MSIX / 商店打包待做，详见 [docs/WINUI.md](docs/WINUI.md)
-- [ ] 透明主题：GASW / OLED / 自定义主题支持半透明面板，并与自定义背景图联动（PC 控制台优先，Android 跟随）
-- [ ] 本地化大修复：Android 五语言零硬编码、PC 控制台 / 安装器 / 通知 / 中继提示完整本地化，详见 [docs/LOCALIZATION.md](docs/LOCALIZATION.md)
+- [~] WinUI 3 版 PC 客户端：Windows 原生界面（Windows App SDK 2.7.2 / WinUI 3），完整功能页（概览 / 传感器 / 进程 / 历史 / 数据源 / 能力 / 快捷启动 / 设置）；WinUI 专属外观（Mica/Acrylic 毛玻璃、自定义背景图、强调色、面板不透明度）统一收进「外观」；MSIX / 商店打包待做，详见 [docs/WINUI.md](docs/WINUI.md)
+- [ ] 透明主题：GASW / OLED / 自定义主题支持半透明面板，并与自定义背景图联动（PC 控制台优先，Android 跟随；WinUI 用 Mica/Acrylic + 背景图）
+- [ ] 历史页升级：时间轴统一 1h / 6h / 24h；负载栏含 CPU/GPU 占用率 + 内存占用率并更名「硬件占用率」+ 文字备注；CPU / GPU 温度独立曲线叠加；网络吞吐独立成栏；新增外部设备监测（只显示当前接入的存储 / USB / 蓝牙 / 手柄，未接入不显示）
+- [ ] 本地化大修复：Web 控制台、Android、WinUI 3 三端统一五语言（zh-CN / zh-TW / zh-HK / en / ja），零硬编码漏网；WinUI 语言选择放在「外观」；详见 [docs/LOCALIZATION.md](docs/LOCALIZATION.md)
 - [ ] 手机端默认自动接入能力注册表，不再出现「卡加载」
 - [ ] 多机切换与聚合看板
 - [ ] 中继从「隧道」升级为「总线」：房间列表、批量下发、在线状态

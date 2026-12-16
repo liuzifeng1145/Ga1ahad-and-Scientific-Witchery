@@ -2,6 +2,7 @@
     x:Class="Gasw.WinUI.Pages.HistoryPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Gasw.WinUI.Services"
     Background="Transparent">
     <Grid Margin="28,8,28,24">
         <Grid.RowDefinitions>
@@ -15,14 +16,14 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Spacing="4">
-                <TextBlock Text="历史" FontSize="26" FontWeight="SemiBold" />
-                <TextBlock x:Name="HistorySub" Text="CPU / GPU / 内存 / 温度趋势" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{loc:Loc Key=Nav.History}" FontSize="26" FontWeight="SemiBold" />
+                <TextBlock x:Name="HistorySub" Text="{loc:Loc Key=History.Subtitle}" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
-            <ComboBox x:Name="RangeBox" Grid.Column="1" Width="140" VerticalAlignment="Center" SelectionChanged="Range_Changed">
-                <ComboBoxItem Content="最近 1 分钟" Tag="60" />
-                <ComboBoxItem Content="最近 5 分钟" Tag="300" IsSelected="True" />
-                <ComboBoxItem Content="最近 15 分钟" Tag="900" />
-                <ComboBoxItem Content="最近 1 小时" Tag="3600" />
+            <ComboBox x:Name="RangeBox" Grid.Column="1" Width="160" VerticalAlignment="Center" SelectionChanged="Range_Changed">
+                <ComboBoxItem Content="{loc:Loc Key=History.Range1m}" Tag="60" />
+                <ComboBoxItem Content="{loc:Loc Key=History.Range5m}" Tag="300" IsSelected="True" />
+                <ComboBoxItem Content="{loc:Loc Key=History.Range15m}" Tag="900" />
+                <ComboBoxItem Content="{loc:Loc Key=History.Range1h}" Tag="3600" />
             </ComboBox>
         </Grid>
         <Border Grid.Row="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
@@ -30,9 +31,18 @@
             <StackPanel Spacing="8">
                 <Canvas x:Name="ChartCanvas" Height="220" SizeChanged="Chart_SizeChanged" />
                 <StackPanel Orientation="Horizontal" Spacing="18">
-                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"><Run Foreground="#5eead4">●</Run> CPU</TextBlock>
-                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"><Run Foreground="#7dd3fc">●</Run> GPU</TextBlock>
-                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"><Run Foreground="#e7c27a">●</Run> 内存</TextBlock>
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Foreground="#5eead4" FontSize="12" Text="●" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" Text="{loc:Loc Key=History.LegendCpu}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Foreground="#7dd3fc" FontSize="12" Text="●" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" Text="{loc:Loc Key=History.LegendGpu}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Foreground="#e7c27a" FontSize="12" Text="●" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" Text="{loc:Loc Key=History.LegendMem}" />
+                    </StackPanel>
                 </StackPanel>
             </StackPanel>
         </Border>

@@ -26,7 +26,7 @@ public sealed partial class ProcessesPage : Page
         try
         {
             var state = await AgentClient.Shared.GetAsync("api/state");
-            if (state is null) { ProcCount.Text = "Agent 未连接"; return; }
+            if (state is null) { ProcCount.Text = Loc.T("Common.AgentOffline"); return; }
             var procs = state.Value.GetProperty("tick").GetProperty("processes").EnumerateArray()
                 .Select(p => new
                 {
@@ -36,7 +36,7 @@ public sealed partial class ProcessesPage : Page
                     Mem = p.TryGetProperty("mem", out var m) && m.TryGetDouble(out var mv) ? mv : 0,
                 })
                 .OrderByDescending(p => p.Cpu).ThenByDescending(p => p.Mem).Take(20).ToList();
-            ProcCount.Text = $"顶部 {procs.Count} 个进程 · 按 CPU 排序 · 实时刷新";
+            ProcCount.Text = Loc.F("Processes.Count", procs.Count);
             ProcList.Children.Clear();
             foreach (var p in procs)
             {

@@ -55,9 +55,11 @@ GASW 最早并不是一个从零开始的新产品，而是 **Excαlibur 的 2.0
 0.4 从控制台字体限制解除开始，同时包含 0.3 系列的全部能力与修复。
 
 - **控制台字体解除限制**：前端 / 后端 / HTTP 请求体三层 12 MB / 1 MB 限制全部移除，实测 13 MB 字体可上传
-- **Windows 双版本 + 两套 UI 方案（0.5 进行中）**：WinUI 3 原生客户端已可编译运行，详见 [docs/WINUI.md](docs/WINUI.md)；：UI A 官网标准版（WebView2 控制台，主下载）+ UI B Microsoft Store 专用版（WinUI 3 原生界面 / MSIX）；共用 Agent / 能力 / 中继，并行维护、不替换，详见 [docs/WINDOWS-EDITIONS.md](docs/WINDOWS-EDITIONS.md)
+- **Windows 双版本 + 两套 UI 方案（0.5 进行中）**：WinUI 3 原生客户端已可编译运行，完整页面（概览 / 传感器 / 进程 / 历史 / 数据源 / 能力 / 快捷启动 / 设置），详见 [docs/WINUI.md](docs/WINUI.md)；UI A 官网标准版（WebView2 控制台，主下载）+ UI B Microsoft Store 专用版（WinUI 3 原生界面 / MSIX）；共用 Agent / 能力 / 中继，并行维护、不替换，详见 [docs/WINDOWS-EDITIONS.md](docs/WINDOWS-EDITIONS.md)
+- **WinUI 专属外观**：Mica / Acrylic 毛玻璃、自定义背景图、强调色、面板不透明度，统一收进「外观」；与 Web 版外观自定义分开调
 - **手机端能力栏（0.5 计划）**：底部导航改为 设备 / 能力 / 设置，「能力」固定在「设备」与「设置」之间
-- **本地化大修复（0.5 计划）**：Android 五语言零硬编码，PC 控制台 / 安装器 / 通知 / 中继提示完整本地化，详见 [docs/LOCALIZATION.md](docs/LOCALIZATION.md)
+- **本地化大修复（0.5 进行中）**：Web 控制台、Android、WinUI 3 三端统一五语言（zh-CN / zh-TW / zh-HK / en / ja），清理漏网硬编码；WinUI 语言选择在「外观」，共用 Agent `lang`，详见 [docs/LOCALIZATION.md](docs/LOCALIZATION.md)
+- **历史页升级（0.5）**：时间轴统一 1h / 6h / 24h；硬件占用率（CPU/GPU 负载 + 内存占用率）与温度（CPU/GPU 独立曲线）、网络吞吐（独立）分栏；新增外部设备监测（只显示当前接入的存储 / USB / 蓝牙 / 手柄）
 - **透明主题（0.5 计划）**：主题面板半透明化，与自定义背景图联动，PC 控制台与 Android 同步
 - **快捷启动完全自定义**：默认空列表，PC 添加/删除任意程序，手机能力页动态同步
 - **快捷启动持久化**：修复 Agent 重启后配置丢失，`quickLaunch` 写入 `config.json`

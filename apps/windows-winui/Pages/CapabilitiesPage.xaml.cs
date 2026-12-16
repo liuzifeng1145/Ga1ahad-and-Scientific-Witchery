@@ -32,19 +32,30 @@ public sealed partial class CapabilitiesPage : Page
         var panel = new StackPanel { Spacing = 6 };
         var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         head.Children.Add(new TextBlock { Text = S(c, "name"), FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+
+        // Known Agent enum values (ready / planned, low / medium / high) are UI state; the
+        // capability's own name / description / group / target text is Agent data and stays as-is.
+        var stateText = CapState(S(c, "state"));
+        var riskText = CapRisk(S(c, "risk"));
         head.Children.Add(new Border
         {
             Background = (Brush)Application.Current.Resources["AccentFillColorTertiaryBrush"],
             CornerRadius = new CornerRadius(10), Padding = new Thickness(8, 2, 8, 2),
-            Child = new TextBlock { Text = S(c, "state") + " · 风险 " + S(c, "risk"), FontSize = 11 },
+            Child = new TextBlock { Text = Loc.F("Capabilities.Chip", stateText, riskText), FontSize = 11 },
         });
         panel.Children.Add(head);
-        panel.Children.Add(new TextBlock { Text = $"{id} · {S(c, "group")} · 目标 {S(c, "target")}", FontSize = 12, Foreground = Secondary() });
+
+        var meta = new List<string>();
+        if (id.Length > 0) meta.Add(id);
+        var group = S(c, "group");
+        if (group.Length > 0) meta.Add(group);
+        var target = S(c, "target");
+        if (target.Length > 0) meta.Add(Loc.F("Capabilities.TargetValue", target));
+        panel.Children.Add(new TextBlock { Text = string.Join(" · ", meta), FontSize = 12, Foreground = Secondary() });
         panel.Children.Add(new TextBlock { Text = S(c, "description"), FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = Secondary() });
 
         var controls = new Dictionary<string, Func<object?>>();
         var values = new Dictionary<string, Control>();
-        string? enumKey = null, enumTarget = null;
 
         if (c.TryGetProperty("params", out var ps) && ps.ValueKind == JsonValueKind.Array)
         {
@@ -72,7 +83,7 @@ public sealed partial class CapabilitiesPage : Page
                 }
                 else if (ptype is "int" or "number")
                 {
-                    var tb = new TextBox { PlaceholderText = p.TryGetProperty("default", out var d) ? d.ToString() : "数值", MinWidth = 180 };
+                    var tb = new TextBox { PlaceholderText = p.TryGetProperty("default", out var d) ? d.ToString() : Loc.T("Capabilities.NumericPlaceholder"), MinWidth = 180 };
                     if (p.TryGetProperty("default", out var dv) && dv.ValueKind == JsonValueKind.Number) tb.Text = dv.GetDouble().ToString("0.##");
                     row.Children.Add(tb);
                     controls[pname] = () => double.TryParse(tb.Text, out var n) ? n : 0d;
@@ -89,15 +100,15 @@ public sealed partial class CapabilitiesPage : Page
         }
 
         var footer = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Margin = new Thickness(0, 8, 0, 0) };
-        var invoke = new Button { Content = "调用能力" };
+        var invoke = new Button { Content = Loc.T("Capabilities.Invoke") };
         var result = new TextBlock { Text = "", FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Foreground = Secondary() };
         invoke.Click += async (_, _) =>
         {
-            invoke.IsEnabled = false; result.Text = "调用中…";
+            invoke.IsEnabled = false; result.Text = Loc.T("Capabilities.Invoking");
             var p = new Dictionary<string, object?>();
             foreach (var kv in controls) p[kv.Key] = kv.Value();
             var ok = await AgentClient.Shared.InvokeAsync(id, p);
-            result.Text = ok ? "调用成功" : "调用失败";
+            result.Text = Loc.T(ok ? "Capabilities.InvokeOk" : "Capabilities.InvokeFail");
             invoke.IsEnabled = true;
         };
         footer.Children.Add(invoke);
@@ -112,6 +123,21 @@ public sealed partial class CapabilitiesPage : Page
             Child = panel,
         };
     }
+
+    private static string CapState(string raw) => raw switch
+    {
+        "ready" => Loc.T("Capabilities.StateReady"),
+        "planned" => Loc.T("Capabilities.StatePlanned"),
+        _ => raw,
+    };
+
+    private static string CapRisk(string raw) => raw switch
+    {
+        "low" => Loc.T("Capabilities.RiskLow"),
+        "medium" => Loc.T("Capabilities.RiskMedium"),
+        "high" => Loc.T("Capabilities.RiskHigh"),
+        _ => raw,
+    };
 
     private static Brush Secondary() => (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"];
 

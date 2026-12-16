@@ -225,16 +225,37 @@
         <button class="chip-btn" data-range="86400">24 小时</button>
       </div>
       <div class="card chart-card">
-        <header class="card-head"><h3>CPU / GPU 负载</h3><em id="histRange">—</em></header>
+        <header class="card-head"><h3>硬件占用率</h3><em id="histRange">—</em></header>
         <div class="chart" id="chartLoad"></div>
+        <div class="legend">
+          <span><i style="background:var(--cpu)"></i>CPU 负载</span>
+          <span><i style="background:var(--gpu)"></i>GPU 负载</span>
+          <span><i style="background:var(--mem)"></i>内存占用率</span>
+        </div>
+        <p class="chart-note">CPU、GPU 为占用率；内存为占用率而非容量；三条曲线用颜色与文字区分。</p>
       </div>
       <div class="card chart-card">
-        <header class="card-head"><h3>温度</h3></header>
+        <header class="card-head"><h3>温度</h3><em>CPU / GPU 独立</em></header>
         <div class="chart" id="chartTemp"></div>
+        <div class="legend">
+          <span><i style="background:var(--temp)"></i>CPU 温度</span>
+          <span><i style="background:var(--gpu)"></i>GPU 温度</span>
+        </div>
+        <p class="chart-note">CPU 温度与 GPU 温度独立叠加，不合并、不平均；无读数的设备不绘制。</p>
       </div>
       <div class="card chart-card">
-        <header class="card-head"><h3>网络吞吐</h3></header>
+        <header class="card-head"><h3>网络吞吐</h3><em>独立统计</em></header>
         <div class="chart" id="chartNet"></div>
+        <div class="legend">
+          <span><i style="background:var(--net-down)"></i>下载</span>
+          <span><i style="background:var(--net-up)"></i>上传</span>
+        </div>
+        <p class="chart-note">下载与上传按所选时间窗独立统计，与负载、温度无关。</p>
+      </div>
+      <div class="card chart-card">
+        <header class="card-head"><h3>外部设备监测</h3><em>仅显示当前接入</em></header>
+        <div class="ext-devices" id="extDevices"></div>
+        <p class="chart-note">只显示当前正常接入的设备（外部存储 / USB / 蓝牙 / 手柄）；拔出或断连后自动消失。</p>
       </div>
     </section>
 

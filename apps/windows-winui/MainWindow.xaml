@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:loc="using:Gasw.WinUI.Services"
     mc:Ignorable="d"
     Title="GASW · WinUI">
 
@@ -20,10 +21,10 @@
                 <Image Source="Assets/AppIcon.png" Width="22" Height="22" />
                 <TextBlock Text="GASW" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
                 <Border Background="{ThemeResource AccentFillColorTertiaryBrush}" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
-                    <TextBlock Text="WinUI 3 · 原生版" FontSize="11" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                    <TextBlock x:Name="TitleBadge" Text="{loc:Loc Key=Main.NativeBadge}" FontSize="11" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
                 </Border>
             </StackPanel>
-            <TextBlock x:Name="TitleStatus" Text="本地 Agent · 127.0.0.1:8901" FontSize="11"
+            <TextBlock x:Name="TitleStatus" Text="{loc:Loc Key=Main.AgentStatusShort}" FontSize="11"
                        Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right"
                        VerticalAlignment="Center" Margin="0,0,150,0" />
         </Grid>
@@ -37,30 +38,30 @@
                         IsPaneToggleButtonVisible="True"
                         SelectionChanged="Nav_SelectionChanged">
             <NavigationView.MenuItems>
-                <NavigationViewItem x:Name="NavOverview" Content="概览" Tag="overview">
+                <NavigationViewItem x:Name="NavOverview" Content="{loc:Loc Key=Nav.Overview}" Tag="overview">
                     <NavigationViewItem.Icon><SymbolIcon Symbol="Home" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NavSensors" Content="传感器" Tag="sensors">
+                <NavigationViewItem x:Name="NavSensors" Content="{loc:Loc Key=Nav.Sensors}" Tag="sensors">
                     <NavigationViewItem.Icon><SymbolIcon Symbol="Find" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NavProcesses" Content="进程" Tag="processes">
+                <NavigationViewItem x:Name="NavProcesses" Content="{loc:Loc Key=Nav.Processes}" Tag="processes">
                     <NavigationViewItem.Icon><SymbolIcon Symbol="Document" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NavHistory" Content="历史" Tag="history">
+                <NavigationViewItem x:Name="NavHistory" Content="{loc:Loc Key=Nav.History}" Tag="history">
                     <NavigationViewItem.Icon><SymbolIcon Symbol="Clock" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NavSources" Content="数据源" Tag="sources">
+                <NavigationViewItem x:Name="NavSources" Content="{loc:Loc Key=Nav.Sources}" Tag="sources">
                     <NavigationViewItem.Icon><SymbolIcon Symbol="Globe" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NavCapabilities" Content="能力" Tag="capabilities">
+                <NavigationViewItem x:Name="NavCapabilities" Content="{loc:Loc Key=Nav.Capabilities}" Tag="capabilities">
                     <NavigationViewItem.Icon><SymbolIcon Symbol="List" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NavQuick" Content="快捷启动" Tag="quick">
+                <NavigationViewItem x:Name="NavQuick" Content="{loc:Loc Key=Nav.QuickLaunch}" Tag="quick">
                     <NavigationViewItem.Icon><SymbolIcon Symbol="Play" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
-                <NavigationViewItem x:Name="NavSettings" Content="设置" Tag="settings">
+                <NavigationViewItem x:Name="NavSettings" Content="{loc:Loc Key=Nav.Settings}" Tag="settings">
                     <NavigationViewItem.Icon><SymbolIcon Symbol="Setting" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.FooterMenuItems>

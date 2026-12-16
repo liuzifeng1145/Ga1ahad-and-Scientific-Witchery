@@ -24,7 +24,7 @@ public sealed partial class SensorsPage : Page
     private async Task LoadAsync()
     {
         var state = await AgentClient.Shared.GetAsync("api/state");
-        if (state is null) { SensorCount.Text = "Agent 未连接"; return; }
+        if (state is null) { SensorCount.Text = Loc.T("Common.AgentOffline"); return; }
         var root = state.Value;
         if (!_loadedMeta)
         {
@@ -51,7 +51,7 @@ public sealed partial class SensorsPage : Page
     {
         var q = SearchBox.Text?.Trim() ?? "";
         var rows = _meta.Where(m => q.Length == 0 || m.Name.Contains(q, StringComparison.OrdinalIgnoreCase) || m.Id.Contains(q, StringComparison.OrdinalIgnoreCase)).Take(80).ToList();
-        SensorCount.Text = $"共 {_meta.Count} 项 · 显示 {rows.Count} 项 · 来自 AIDA64 / HWiNFO / 内置引擎";
+        SensorCount.Text = Loc.F("Sensors.Count", _meta.Count, rows.Count);
         SensorList.Children.Clear();
         foreach (var m in rows)
         {

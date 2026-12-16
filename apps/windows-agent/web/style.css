@@ -773,3 +773,11 @@ body.has-bg .card, body.has-bg .panel { backdrop-filter: blur(10px); }
 .quick-add input{flex:1;min-width:130px;background:var(--fill);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:7px 10px;font:inherit;font-size:12px}
 .quick-hint{margin-top:8px;font-size:11px;color:var(--text-3)}
 .quick-del{border:0;background:transparent;color:var(--text-3);cursor:pointer;margin-left:-4px}
+
+/* ---------------- history: legends, notes, external devices ---------------- */
+.chart-note { font-size: 11.5px; color: var(--text-3); margin: 6px 0 4px; line-height: 1.6; }
+.ext-devices { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.ext-device { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: var(--fill); border: 1px solid var(--stroke); min-width: 0; }
+.ext-kind { font-size: 11px; padding: 2px 7px; border-radius: 10px; background: rgba(94,234,212,.14); color: var(--cpu); white-space: nowrap; flex: none; }
+.ext-device b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ext-device small { margin-left: auto; color: var(--text-3); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; flex: none; }

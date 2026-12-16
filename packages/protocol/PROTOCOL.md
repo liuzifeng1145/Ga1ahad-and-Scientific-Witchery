@@ -129,7 +129,11 @@ without a second round trip.
 }
 ```
 
+* Windows: `1h` (3600) step 5s, `6h` (21600) step 20s, `24h` (86400) step 60s; coarser requested steps are honored, step is capped to window; `seconds > 86400` clamps to 24h. Relay ring resolution is the floor.
 * `hist` — trailing window (≤ `retention.liveSec`) at `step` seconds; arrays share one time base ending at `ts`.
+* `hist.tempCpu` / `hist.tempGpu` — CPU and GPU temperature, independent series; never merged/averaged together. Legacy `hist.temp` = CPU temperature. `0` (Agent) / `null` (relay) means unavailable.
+* `hist.memPct` — memory occupancy 0–100 (`memory.used / memory.total * 100`); `hist.mem` stays raw bytes for compatibility.
+* `metrics.externalDevices` — currently connected external devices only: `{kind: storage|usb|bluetooth|gamepad, name, detail, id}`. Absent/unplugged devices are omitted. Present in every tick and forwarded by the relay; not stored in history.
 * `processes` — top ≤ 10 by CPU, `cpu` in percent of total machine, `mem` in bytes.
 
 ### 3.4 `history`

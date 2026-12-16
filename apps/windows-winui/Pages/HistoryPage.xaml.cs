@@ -35,10 +35,10 @@ public sealed partial class HistoryPage : Page
     private async Task LoadAsync()
     {
         var h = await AgentClient.Shared.GetAsync($"api/history?seconds={_seconds}");
-        if (h is null) { HistorySub.Text = "Agent 未连接"; return; }
+        if (h is null) { HistorySub.Text = Loc.T("Common.AgentOffline"); return; }
         _series = h.Value.TryGetProperty("series", out var s) ? s.Clone() : null;
         var step = h.Value.TryGetProperty("step", out var st) ? st.GetInt32() : 0;
-        HistorySub.Text = $"步长 {step}s · 数据点 {Count("cpu")} · 实时刷新";
+        HistorySub.Text = Loc.F("History.Step", step, Count("cpu"));
         Draw();
         Stats();
     }
@@ -93,19 +93,27 @@ public sealed partial class HistoryPage : Page
     {
         HistoryStats.Children.Clear();
         if (_series is not { } s) return;
-        foreach (var (key, label) in new[] { ("cpu", "CPU 负载"), ("gpu", "GPU 负载"), ("mem", "内存占用") })
+        foreach (var (key, label) in new[] { ("cpu", Loc.T("History.CpuLoad")), ("gpu", Loc.T("History.GpuLoad")), ("mem", Loc.T("History.MemUsage")) })
         {
             if (!s.TryGetProperty(key, out var arr) || arr.ValueKind != JsonValueKind.Array) continue;
             var vals = arr.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.Number).Select(v => v.GetDouble()).ToList();
             if (vals.Count == 0) continue;
-            var unit = key == "mem" ? 1 / 1073741824.0 : 1;
+            var unit = key == "mem" ? " (GiB)" : "";
             if (key == "mem") vals = vals.Select(v => v / 1073741824.0).ToList();
+            var text = Loc.F(
+                "History.Stats",
+                label,
+                unit,
+                vals[^1].ToString("0.#"),
+                vals.Average().ToString("0.#"),
+                vals.Max().ToString("0.#"),
+                vals.Min().ToString("0.#"));
             HistoryStats.Children.Add(new Border
             {
                 Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
                 BorderBrush = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
                 BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(14, 10, 14, 10),
-                Child = new TextBlock { Text = $"{label}{(key == "mem" ? " (GiB)" : "")}   当前 {vals[^1]:0.#}   平均 {vals.Average():0.#}   最高 {vals.Max():0.#}   最低 {vals.Min():0.#}", FontSize = 13 },
+                Child = new TextBlock { Text = text, FontSize = 13 },
             });
         }
     }

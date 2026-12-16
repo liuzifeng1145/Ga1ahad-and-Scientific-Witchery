@@ -272,8 +272,10 @@ function applySnapshot(snap) {
 
 function applyTick(tick) {
   state.tick = tick;
+  if (tick.metrics?.memory?.total) state.memTotal = tick.metrics.memory.total;
   state.serverTs = tick.ts;
   if (tick.hist) state.hist = tick.hist;
+  if (state.view === 'history') renderExternalDevices();
   if (tick.processes) state.processes = tick.processes;
   const fpsNow = tick.metrics?.game?.fps;
   state.fpsHistory.push(Number.isFinite(fpsNow) ? fpsNow : 0);
@@ -650,19 +652,41 @@ function renderHistory(series, step, from, to) {
   if (!series) return;
   const rangeLabel = state.range === 3600 ? '最近 1 小时' : state.range === 21600 ? '最近 6 小时' : '最近 24 小时';
   $('#histRange').textContent = `${rangeLabel} · ${step}s 采样`;
+  // 硬件占用率：CPU / GPU 负载 + 内存占用率（百分比），颜色与文字双重区分
   areaChart($('#chartLoad'), [
     { values: series.cpu || [], color: SERIES_COLOR.cpu },
     { values: series.gpu || [], color: SERIES_COLOR.gpu },
-  ], { max: 100, format: v => v + '%' });
-  areaChart($('#chartTemp'), [
-    { values: series.temp || [], color: SERIES_COLOR.temp },
-  ], { max: 100, format: v => v + '°', empty: '暂无温度数据 · 开启 AIDA64 / HWiNFO 共享内存后出现' });
+    { values: (series.memPct || []).length ? series.memPct : (series.mem || []).map(v => state.memTotal ? Math.min(100, v / state.memTotal * 100) : 0), color: SERIES_COLOR.mem },
+  ], { max: 100, format: v => Math.round(v) + '%' });
+  // 温度：CPU / GPU 独立叠加；0 表示该传感器无读数，不画假 0 线
+  const cpuT = (series.tempCpu || []).some(v => v > 0) ? (series.tempCpu || []) : [];
+  const gpuT = (series.tempGpu || []).some(v => v > 0) ? (series.tempGpu || []) : [];
+  const tempSeries = [];
+  if (cpuT.length) tempSeries.push({ values: cpuT, color: SERIES_COLOR.temp });
+  if (gpuT.length) tempSeries.push({ values: gpuT, color: SERIES_COLOR.gpu });
+  areaChart($('#chartTemp'), tempSeries, { max: 100, format: v => Math.round(v) + '°', empty: '暂无温度数据 · 开启 AIDA64 / HWiNFO 共享内存后出现' });
+  // 网络吞吐：完全独立的下载 / 上传序列
   const down = series.netDown || [], up = series.netUp || [];
   const peak = Math.max(...down, ...up, 1);
   areaChart($('#chartNet'), [
     { values: down, color: SERIES_COLOR.down },
     { values: up, color: SERIES_COLOR.up },
-  ], { max: peak, format: v => fmt.bps(v).replace('/s', '') });
+  ], { max: peak, format: v => fmt.bps(v).replace('/s', ''), empty: '暂无网络历史数据' });
+  renderExternalDevices();
+}
+
+/* 外部设备监测：只显示当前正常接入的设备，未接入 / 拔出 / 断连不显示 */
+const EXT_KIND_LABEL = { storage: '外部存储', usb: 'USB 设备', bluetooth: '蓝牙设备', gamepad: '手柄' };
+function extEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function renderExternalDevices() {
+  const box = $('#extDevices');
+  if (!box) return;
+  const list = state.tick?.metrics?.externalDevices || [];
+  if (!list.length) {
+    box.innerHTML = '<div class="chart-empty">当前没有已接入的外部设备</div>';
+    return;
+  }
+  box.innerHTML = list.map(d => `<div class="ext-device"><span class="ext-kind">${EXT_KIND_LABEL[d.kind] || extEsc(d.kind)}</span><b>${extEsc(d.name)}</b><small>${extEsc(d.detail || '')}</small></div>`).join('');
 }
 
 /* ------------------------------------------------------------------ sources */

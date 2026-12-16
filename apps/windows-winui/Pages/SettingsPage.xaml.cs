@@ -18,8 +18,41 @@ public sealed partial class SettingsPage : Page
     public SettingsPage()
     {
         InitializeComponent();
-        ThemeSystem.IsChecked = true;
+        RestoreThemeSelection();
+        SelectByTag(LanguageBox, Loc.CurrentTag);
         Loaded += async (_, _) => { await LoadAsync(); _loaded = true; };
+    }
+
+    private static string Host => AgentClient.Shared.BaseUrl.Replace("http://", "").TrimEnd('/');
+
+    /// <summary>
+    /// Keep the theme the user picked before the page was rebuilt. Changing language rebuilds
+    /// the current page; without this, the radio buttons would reset the window to "System".
+    /// On first construction (or when App.MainWindow is not assigned yet) the theme is the default.
+    /// </summary>
+    private void RestoreThemeSelection()
+    {
+        var theme = (App.MainWindow?.Content as FrameworkElement)?.RequestedTheme ?? ElementTheme.Default;
+        if (theme == ElementTheme.Light) ThemeLight.IsChecked = true;
+        else if (theme == ElementTheme.Dark) ThemeDark.IsChecked = true;
+        else ThemeSystem.IsChecked = true;
+    }
+
+    private async void Language_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loaded) return;
+        if (LanguageBox.SelectedItem is not ComboBoxItem { Tag: string tag } || tag == Loc.CurrentTag) return;
+        await App.ChangeLanguageAsync(tag);
+    }
+
+    /// <summary>
+    /// Called after POST /api/settings {lang} finishes, which may be after the language change
+    /// already rebuilt this page. Shows whether the choice reached the Agent or only applies
+    /// to this session (Agent offline).
+    /// </summary>
+    public void ShowLanguageSaveState(bool saved)
+    {
+        LanguageHint.Text = Loc.T(saved ? "Settings.LanguageSaved" : "Settings.LanguageOffline");
     }
 
     private void LoadAppearance()
@@ -29,7 +62,9 @@ public sealed partial class SettingsPage : Page
         SelectByTag(GlassBox, a.Glass);
         OpacitySlider.Value = Math.Clamp(a.CardOpacity * 100, 35, 100);
         OpacityLabel.Text = $"{OpacitySlider.Value:0}%";
-        BgLabel.Text = string.IsNullOrWhiteSpace(a.BackgroundPath) ? "当前：无（使用 Mica/Acrylic）" : "当前：" + a.BackgroundPath;
+        BgLabel.Text = string.IsNullOrWhiteSpace(a.BackgroundPath)
+            ? Loc.T("Settings.CurrentNone")
+            : Loc.F("Settings.CurrentPath", a.BackgroundPath);
     }
 
     private void Appearance_Changed(object sender, SelectionChangedEventArgs e)
@@ -67,9 +102,9 @@ public sealed partial class SettingsPage : Page
             Appearance.Current.BackgroundPath = dest;
             Appearance.Save();
             App.ApplyAppearance();
-            BgLabel.Text = "当前：" + dest;
+            BgLabel.Text = Loc.F("Settings.CurrentPath", dest);
         }
-        catch (Exception ex) { BgLabel.Text = "选择失败：" + ex.Message; }
+        catch (Exception ex) { BgLabel.Text = Loc.F("Settings.BgPickFailed", ex.Message); }
     }
 
     private void ClearBg_Click(object sender, RoutedEventArgs e)
@@ -77,16 +112,19 @@ public sealed partial class SettingsPage : Page
         Appearance.Current.BackgroundPath = "";
         Appearance.Save();
         App.ApplyAppearance();
-        BgLabel.Text = "当前：无（使用 Mica/Acrylic）";
+        BgLabel.Text = Loc.T("Settings.CurrentNone");
     }
 
     private async Task LoadAsync()
     {
+        // Appearance and language are local/WinUI concerns; load them even when the Agent is offline.
+        LoadAppearance();
         var st = await AgentClient.Shared.GetAsync("api/settings");
         if (st is null)
         {
-            AgentLine.Text = AgentClient.Shared.BaseUrl.Replace("http://", "").TrimEnd('/') + " · 未连接（请先启动 GASW.Agent）";
-            RelayLine.Text = "中继：—";
+            AgentLine.Text = Loc.F("Settings.AgentOfflineLine", Host);
+            RelayLine.Text = Loc.T("Settings.RelayDash");
+            RenderThresholds(null);
             return;
         }
         var s = st.Value;
@@ -104,18 +142,21 @@ public sealed partial class SettingsPage : Page
         if (state is not null)
         {
             var device = state.Value.GetProperty("snapshot").GetProperty("device");
-            AgentLine.Text = $"{AgentClient.Shared.BaseUrl.Replace("http://", "").TrimEnd('/')} · Agent {S(device, "agentVersion")} · {S(device, "name")} · {S(device, "os")}";
+            AgentLine.Text = $"{Host} · Agent {S(device, "agentVersion")} · {S(device, "name")} · {S(device, "os")}";
         }
-        LoadAppearance();
         RenderCurveEditor(S(s, "fanCurve", ""));
         FanSlider.Value = Math.Clamp(D(s, "fanPercent", 50), 30, 100);
-        FanStateLine.Text = $"当前：手动 {D(s, "fanPercent", 50):0}% · 曲线 {(S(s, "fanCurve", "").Length > 0 ? "已配置" : "未配置")} · 预设 {S(s, "fanProfile", "—")}";
-        FanPresetHint.Text = B(s, "afterburnerInstalled") ? "已检测到 Afterburner" : "未检测到 Afterburner（预设不可用）";
+        FanStateLine.Text = Loc.F(
+            "Settings.FanState",
+            $"{D(s, "fanPercent", 50):0}",
+            Loc.T(S(s, "fanCurve", "").Length > 0 ? "Settings.CurveConfigured" : "Settings.CurveNotConfigured"),
+            S(s, "fanProfile", "—"));
+        FanPresetHint.Text = Loc.T(B(s, "afterburnerInstalled") ? "Settings.AfterburnerDetected" : "Settings.AfterburnerMissing");
         RenderThresholds(state);
         var relay = await AgentClient.Shared.GetAsync("api/relay/status");
         RelayLine.Text = relay is not null
-            ? $"中继：{S(relay.Value, "state")} · {S(relay.Value, "detail")} · {S(relay.Value, "relayUrl")}"
-            : "中继：未连接";
+            ? Loc.F("Settings.RelayLine", S(relay.Value, "state"), S(relay.Value, "detail"), S(relay.Value, "relayUrl"))
+            : Loc.T("Settings.RelayOffline");
     }
 
 
@@ -132,11 +173,11 @@ public sealed partial class SettingsPage : Page
         _curveReady = true;
         _curveT.Clear(); _curveP.Clear(); CurvePanel.Children.Clear();
         var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
-        head.Children.Add(new TextBlock { Text = "温度 °C", Width = 60, FontSize = 11, Foreground = Secondary() });
+        head.Children.Add(new TextBlock { Text = Loc.T("Settings.TempAxis"), Width = 60, FontSize = 11, Foreground = Secondary() });
         foreach (var pt in pts) head.Children.Add(new TextBlock { Text = pt[0].ToString(), Width = 72, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, Foreground = Secondary() });
         CurvePanel.Children.Add(head);
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
-        row.Children.Add(new TextBlock { Text = "转速 %", Width = 60, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Foreground = Secondary() });
+        row.Children.Add(new TextBlock { Text = Loc.T("Settings.SpeedAxis"), Width = 60, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Foreground = Secondary() });
         foreach (var pt in pts)
         {
             var t = new TextBox { Width = 72, Text = pt[0].ToString(), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center };
@@ -145,7 +186,7 @@ public sealed partial class SettingsPage : Page
         }
         CurvePanel.Children.Add(row);
         var row2 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
-        row2.Children.Add(new TextBlock { Text = "转速 %", Width = 60, FontSize = 11, Foreground = Secondary() });
+        row2.Children.Add(new TextBlock { Text = Loc.T("Settings.SpeedAxis"), Width = 60, FontSize = 11, Foreground = Secondary() });
         foreach (var pt in pts)
         {
             var p = new TextBox { Width = 72, Text = pt[1].ToString(), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center };
@@ -163,13 +204,13 @@ public sealed partial class SettingsPage : Page
                 pts.Add(new[] { Math.Clamp(t, 20, 100), Math.Clamp(p, 30, 100) });
         pts = pts.OrderBy(x => x[0]).ToList();
         var r = await AgentClient.Shared.PostAsync("api/fan", new { curve = true, points = pts });
-        CurveHint.Text = r is not null ? "已保存并启用" : "保存失败";
+        CurveHint.Text = Loc.T(r is not null ? "Settings.CurveSaved" : "Settings.CurveSaveFailed");
     }
 
     private void ResetCurve_Click(object sender, RoutedEventArgs e)
     {
         for (var i = 0; i < _curveT.Count && i < DefaultCurve.Length; i++) { _curveT[i].Text = DefaultCurve[i][0].ToString(); _curveP[i].Text = DefaultCurve[i][1].ToString(); }
-        CurveHint.Text = "已填入默认曲线，点击“保存并启用曲线”生效";
+        CurveHint.Text = Loc.T("Settings.CurveDefaultsFilled");
     }
 
     private void FanSlider_Changed(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
@@ -180,21 +221,21 @@ public sealed partial class SettingsPage : Page
     private async void ManualFan_Click(object sender, RoutedEventArgs e)
     {
         var r = await AgentClient.Shared.PostAsync("api/fan", new { percent = (int)FanSlider.Value });
-        CurveHint.Text = r is not null ? $"已设为手动 {FanSlider.Value:0}%" : "设置失败";
+        CurveHint.Text = r is not null ? Loc.F("Settings.ManualSet", $"{FanSlider.Value:0}") : Loc.T("Settings.ManualSetFailed");
         await LoadAsync();
     }
 
     private async void CurveFan_Click(object sender, RoutedEventArgs e)
     {
         var r = await AgentClient.Shared.PostAsync("api/fan", new { curve = true });
-        CurveHint.Text = r is not null ? "曲线已启用（按温度自动）" : "启用失败";
+        CurveHint.Text = Loc.T(r is not null ? "Settings.CurveEnabled" : "Settings.CurveEnableFailed");
         await LoadAsync();
     }
 
     private async void AutoFan_Click(object sender, RoutedEventArgs e)
     {
         var r = await AgentClient.Shared.PostAsync("api/fan", new { auto = true });
-        CurveHint.Text = r is not null ? "已交回固件控制" : "恢复失败";
+        CurveHint.Text = Loc.T(r is not null ? "Settings.FirmwareControl" : "Settings.FirmwareFailed");
         await LoadAsync();
     }
 
@@ -202,13 +243,13 @@ public sealed partial class SettingsPage : Page
     {
         if (sender is not Button { Tag: string tag } || !int.TryParse(tag, out var n)) return;
         var r = await AgentClient.Shared.PostAsync("api/fan", new { profile = n });
-        FanPresetHint.Text = r is null ? "切换失败（可能未安装 Afterburner）" : $"已切换到预设 {n}";
+        FanPresetHint.Text = r is null ? Loc.T("Settings.PresetFailed") : Loc.F("Settings.PresetSwitched", n);
     }
 
     private void RenderThresholds(JsonElement? state)
     {
         ThresholdList.Children.Clear();
-        if (state is null) { ThresholdList.Children.Add(new TextBlock { Text = "Agent 未连接", FontSize = 12, Foreground = Secondary() }); return; }
+        if (state is null) { ThresholdList.Children.Add(new TextBlock { Text = Loc.T("Common.AgentOffline"), FontSize = 12, Foreground = Secondary() }); return; }
         try
         {
             var snap = state.Value.GetProperty("snapshot");
@@ -219,31 +260,38 @@ public sealed partial class SettingsPage : Page
                 foreach (var t in th.EnumerateArray())
                 {
                     var key = S(t, "key");
-                    var label = key == "cpu.temp" ? "CPU 温度" : key == "gpu.temp" ? "GPU 温度" : key;
+                    var label = key == "cpu.temp" ? Loc.T("Settings.CpuTemp") : key == "gpu.temp" ? Loc.T("Settings.GpuTemp") : key;
                     var cur = key.StartsWith("gpu") ? gpuTemp : cpuTemp;
-                    ThresholdList.Children.Add(new TextBlock { Text = $"{label} · 预警 {D(t, "warn", 85):0} °C · 危险 {D(t, "crit", 95):0} °C · 当前 {cur:0} °C", FontSize = 13, Foreground = Secondary() });
+                    ThresholdList.Children.Add(new TextBlock
+                    {
+                        Text = Loc.F("Settings.ThresholdLine", label, $"{D(t, "warn", 85):0}", $"{D(t, "crit", 95):0}", $"{cur:0}"),
+                        FontSize = 13,
+                        Foreground = Secondary(),
+                    });
                 }
         }
-        catch { ThresholdList.Children.Add(new TextBlock { Text = "阈值读取失败", FontSize = 12, Foreground = Secondary() }); }
+        catch { ThresholdList.Children.Add(new TextBlock { Text = Loc.T("Settings.ThresholdReadFailed"), FontSize = 12, Foreground = Secondary() }); }
     }
 
     private async void CheckUpdate_Click(object sender, RoutedEventArgs e)
     {
-        UpdateLine.Text = "检查中…";
+        UpdateLine.Text = Loc.T("Settings.Checking");
         var u = await AgentClient.Shared.GetAsync("api/update");
-        if (u is null) { UpdateLine.Text = "检查失败：Agent 未连接"; return; }
+        if (u is null) { UpdateLine.Text = Loc.T("Settings.CheckFailed"); return; }
         var current = S(u.Value, "current", "?");
         var latest = S(u.Value, "latest", "?");
         var available = u.Value.TryGetProperty("available", out var av) && av.ValueKind == JsonValueKind.True;
-        UpdateLine.Text = available ? $"发现新版本 {latest}（当前 {current}）" : $"当前 {current}，Gitee 最新 {latest}，无需更新";
+        UpdateLine.Text = available
+            ? Loc.F("Settings.UpdateAvailable", latest, current)
+            : Loc.F("Settings.UpdateLatest", current, latest);
         InstallUpdateBtn.IsEnabled = available;
     }
 
     private async void InstallUpdate_Click(object sender, RoutedEventArgs e)
     {
-        UpdateLine.Text = "下载并安装中…";
+        UpdateLine.Text = Loc.T("Settings.Downloading");
         var r = await AgentClient.Shared.PostAsync("api/update/install", new { });
-        UpdateLine.Text = r is null ? "安装请求失败" : "已提交下载安装，请留意安装器窗口";
+        UpdateLine.Text = Loc.T(r is null ? "Settings.InstallFailed" : "Settings.InstallSubmitted");
     }
 
     private static Brush Secondary() => (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"];
@@ -256,7 +304,7 @@ public sealed partial class SettingsPage : Page
 
     private async void SaveExactSample_Click(object sender, RoutedEventArgs e)
     {
-        if (!int.TryParse(SampleExact.Text.Trim(), out var ms)) { UpdateLine.Text = "采样值需为整数"; return; }
+        if (!int.TryParse(SampleExact.Text.Trim(), out var ms)) { UpdateLine.Text = Loc.T("Settings.SampleInteger"); return; }
         ms = Math.Clamp(ms, 200, 10000);
         await AgentClient.Shared.PostAsync("api/settings", new { sampleMs = ms });
         await LoadAsync();

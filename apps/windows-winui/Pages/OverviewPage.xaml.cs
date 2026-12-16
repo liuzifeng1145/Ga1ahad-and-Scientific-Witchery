@@ -13,6 +13,7 @@ public sealed partial class OverviewPage : Page
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly List<string> _quickNames = new();
     private bool _busy;
+    private bool _mediaPlaying;
 
     public OverviewPage()
     {
@@ -35,8 +36,8 @@ public sealed partial class OverviewPage : Page
             if (state is null)
             {
                 OfflineBar.IsOpen = true;
-                StatusText.Text = "未连接";
-                DeviceName.Text = "等待 GASW Agent…";
+                StatusText.Text = Loc.T("Overview.StatusOffline");
+                DeviceName.Text = Loc.T("Overview.WaitingAgent");
                 return;
             }
             OfflineBar.IsOpen = false;
@@ -48,8 +49,8 @@ public sealed partial class OverviewPage : Page
 
             DeviceName.Text = Str(device, "name", "GASW");
             DeviceSub.Text = $"{Str(device, "os", "Windows")} · {Str(device, "cpuModel", "")} · {Str(device, "gpuModel", "")}";
-            StatusText.Text = "实时 · Agent " + Str(device, "agentVersion", "?");
-            UptimeText.Text = "运行时间 " + FormatUptime(Double(tick, "uptimeSec", 0));
+            StatusText.Text = Loc.F("Overview.StatusLive", Str(device, "agentVersion", "?"));
+            UptimeText.Text = Loc.F("Overview.Uptime", FormatUptime(Double(tick, "uptimeSec", 0)));
 
             var cpu = metrics.GetProperty("cpu");
             var gpu = metrics.GetProperty("gpu");
@@ -61,18 +62,14 @@ public sealed partial class OverviewPage : Page
             var used = Double(mem, "used", 0);
             var total = Double(mem, "total", 0);
             MemText.Text = FmtBytes(used);
-            MemSubText.Text = total > 0 ? $"{used / total * 100:0}% · 总计 {FmtBytes(total)}" : "—";
+            MemSubText.Text = total > 0
+                ? Loc.F("Overview.MemSub", $"{used / total * 100:0}", FmtBytes(total))
+                : "—";
             TempText.Text = Double(cpu, "temp", 0).ToString("0") + " °C";
-            TempSubText.Text = $"GPU {Double(gpu, "temp", 0):0} °C · 热点 {Double(gpu, "hotspot", 0):0} °C";
+            TempSubText.Text = Loc.F("Overview.TempSub", $"{Double(gpu, "temp", 0):0}", $"{Double(gpu, "hotspot", 0):0}");
 
             RenderDetails(metrics, tick);
-
-            if (metrics.TryGetProperty("media", out var media))
-            {
-                var title = Str(media, "title", "");
-                MediaTitle.Text = string.IsNullOrWhiteSpace(title) ? "未在播放" : title;
-                MediaArtist.Text = Str(media, "artist", "") + (Str(media, "status", "") is { Length: > 0 } st ? " · " + st : "");
-            }
+            UpdateMediaCard(metrics);
 
             var quick = await AgentClient.Shared.GetAsync("api/quicklaunch");
             if (quick is not null && quick.Value.TryGetProperty("apps", out var apps) && apps.ValueKind == JsonValueKind.Array)
@@ -85,7 +82,9 @@ public sealed partial class OverviewPage : Page
                     QuickPanel.Children.Clear();
                     foreach (var name in names) QuickPanel.Children.Add(MakeQuickButton(name));
                 }
-                QuickSummary.Text = names.Count > 0 ? $"已配置 {names.Count} 项，点击直接启动" : "PC 尚未配置快捷启动";
+                QuickSummary.Text = names.Count > 0
+                    ? Loc.F("Overview.QuickConfigured", names.Count)
+                    : Loc.T("Overview.QuickNotConfigured");
             }
         }
         catch { OfflineBar.IsOpen = true; }
@@ -105,48 +104,54 @@ public sealed partial class OverviewPage : Page
         var power = metrics.TryGetProperty("power", out var pw) ? pw : default;
 
         var vram = (Double(gpu, "memUsed", 0) / 1024).ToString("0") + " MB / " + (Double(gpu, "memTotal", 0) / 1073741824).ToString("0.0") + " GB";
-        var r1 = Row(); r1.Children.Add(Card("处理器", Stack(
-            Big(Double(cpu, "load", 0).ToString("0") + "%", "负载", "Intel / AMD 处理器"),
+        var r1 = Row(); r1.Children.Add(Card(Loc.T("Overview.Processor"), Stack(
+            Big(Double(cpu, "load", 0).ToString("0") + "%", Loc.T("Overview.Load"), Loc.T("Overview.CpuModelSub")),
             Mini(hist, "cpu", "#5eead4"),
-            Line("温度", Double(cpu, "temp", 0).ToString("0") + " °C", "频率", Double(cpu, "clock", 0).ToString("0") + " MHz"),
-            Line("功耗", Double(cpu, "power", 0).ToString("0.0") + " W", "电压", Double(cpu, "voltage", 0).ToString("0.000") + " V"))));
-        r1.Children.Add(Card("显卡", Stack(
-            Big(Double(gpu, "load", 0).ToString("0") + "%", "负载", Str(gpu, "name", "GPU")),
+            Line(Loc.T("Overview.Temp"), Double(cpu, "temp", 0).ToString("0") + " °C", Loc.T("Overview.Freq"), Double(cpu, "clock", 0).ToString("0") + " MHz"),
+            Line(Loc.T("Overview.Power"), Double(cpu, "power", 0).ToString("0.0") + " W", Loc.T("Overview.Voltage"), Double(cpu, "voltage", 0).ToString("0.000") + " V"))));
+        r1.Children.Add(Card(Loc.T("Overview.Gpu"), Stack(
+            Big(Double(gpu, "load", 0).ToString("0") + "%", Loc.T("Overview.Load"), Str(gpu, "name", "GPU")),
             Mini(hist, "gpu", "#7dd3fc"),
-            Line("温度", Double(gpu, "temp", 0).ToString("0") + " °C", "热点", Double(gpu, "hotspot", 0).ToString("0") + " °C"),
-            Line("功耗", Double(gpu, "power", 0).ToString("0.0") + " W", "频率", Double(gpu, "clock", 0).ToString("0") + " MHz"),
-            Line("显存", vram, "风扇", Double(gpu, "fanPercent", 0).ToString("0") + "%"))));
+            Line(Loc.T("Overview.Temp"), Double(gpu, "temp", 0).ToString("0") + " °C", Loc.T("Overview.Hotspot"), Double(gpu, "hotspot", 0).ToString("0") + " °C"),
+            Line(Loc.T("Overview.Power"), Double(gpu, "power", 0).ToString("0.0") + " W", Loc.T("Overview.Freq"), Double(gpu, "clock", 0).ToString("0") + " MHz"),
+            Line(Loc.T("Overview.Vram"), vram, Loc.T("Overview.Fan"), Double(gpu, "fanPercent", 0).ToString("0") + "%"))));
         Column(r1); DetailPanel.Children.Add(r1);
 
         var r2 = Row();
-        r2.Children.Add(Card("功耗", Stack(
-            Big(Double(powerTotals, "estimate", 0).ToString("0") + " W", "整机估算", "CPU + GPU + 平台估算"),
+        r2.Children.Add(Card(Loc.T("Overview.Power"), Stack(
+            Big(Double(powerTotals, "estimate", 0).ToString("0") + " W", Loc.T("Overview.SystemEstimate"), Loc.T("Overview.SystemEstimateSub")),
             Line("CPU", Double(powerTotals, "cpu", 0).ToString("0.0") + " W", "GPU", Double(powerTotals, "gpu", 0).ToString("0.0") + " W"),
-            Line("供电", power.ValueKind == JsonValueKind.Object && power.TryGetProperty("plugged", out var pg) && pg.ValueKind == JsonValueKind.True ? "交流电" : "电池", "PSU", powerTotals.ValueKind == JsonValueKind.Object && powerTotals.TryGetProperty("psu", out var psu) && psu.ValueKind == JsonValueKind.Number ? psu.GetDouble().ToString("0") + " W" : "—"))));
+            Line(Loc.T("Overview.PowerSupply"), power.ValueKind == JsonValueKind.Object && power.TryGetProperty("plugged", out var pg) && pg.ValueKind == JsonValueKind.True ? Loc.T("Overview.Ac") : Loc.T("Overview.Battery"), "PSU", powerTotals.ValueKind == JsonValueKind.Object && powerTotals.TryGetProperty("psu", out var psu) && psu.ValueKind == JsonValueKind.Number ? psu.GetDouble().ToString("0") + " W" : "—"))));
         var used = Double(mem, "used", 0); var total = Double(mem, "total", 0);
         var mp = Stack(
-            Big(FmtBytes(used), $"{((total > 0 ? used / total * 100 : 0)):0}% 已用", $"总计 {FmtBytes(total)}"),
+            Big(FmtBytes(used), Loc.F("Overview.MemUsed", $"{(total > 0 ? used / total * 100 : 0):0}"), Loc.F("Overview.MemTotal", FmtBytes(total))),
             Bar(total > 0 ? used / total * 100 : 0),
-            Line("缓存", FmtBytes(Double(mem, "cached", 0)), "频率", Double(mem, "speed", 0).ToString("0") + " MT/s"));
+            Line(Loc.T("Overview.MemCache"), FmtBytes(Double(mem, "cached", 0)), Loc.T("Overview.Speed"), Double(mem, "speed", 0).ToString("0") + " MT/s"));
         if (mem.TryGetProperty("slots", out var slots) && slots.ValueKind == JsonValueKind.Array)
             foreach (var sl in slots.EnumerateArray())
                 mp.Children.Add(new TextBlock { Text = $"{Str(sl, "name", "")} · {FmtBytes(Double(sl, "size", 0))} · {Str(sl, "type", "")} · {Str(sl, "vendor", "")}", FontSize = 11, Foreground = Muted() });
-        r2.Children.Add(Card("内存", mp));
+        r2.Children.Add(Card(Loc.T("Overview.Mem"), mp));
         Column(r2); DetailPanel.Children.Add(r2);
 
         var r3 = Row();
-        r3.Children.Add(Card("网络", Stack(
-            Big(FmtRate(Double(net, "downBps", 0)), "↓ 下载", "↑ 上传 " + FmtRate(Double(net, "upBps", 0))),
-            Line("网卡", Str(net, "ifaceName", "—"), "IP", Str(net, "ifaceIp", "—")),
-            Line("类型", Str(net, "ifaceType", "—"), "速率", Double(net, "linkMbps", 0) > 0 ? Double(net, "linkMbps", 0).ToString("0") + " Mbps" : "—"))));
+        r3.Children.Add(Card(Loc.T("Overview.Network"), Stack(
+            Big(FmtRate(Double(net, "downBps", 0)), Loc.T("Overview.DownLabel"), Loc.F("Overview.UploadSub", FmtRate(Double(net, "upBps", 0)))),
+            Line(Loc.T("Overview.Nic"), Str(net, "ifaceName", "—"), "IP", Str(net, "ifaceIp", "—")),
+            Line(Loc.T("Overview.Type"), Str(net, "ifaceType", "—"), Loc.T("Overview.LinkSpeed"), Double(net, "linkMbps", 0) > 0 ? Double(net, "linkMbps", 0).ToString("0") + " Mbps" : "—"))));
         var dp = Stack();
         if (metrics.TryGetProperty("storage", out var st1) && st1.ValueKind == JsonValueKind.Array)
             foreach (var d in st1.EnumerateArray())
             {
-                dp.Children.Add(new TextBlock { Text = $"{Str(d, "id", "")} {Str(d, "label", "").Trim()} · 读 {FmtRate(Double(d, "readBps", 0))} / 写 {FmtRate(Double(d, "writeBps", 0))} · 活动 {Double(d, "busy", 0):0}%", FontSize = 12, Foreground = Muted(), TextTrimming = TextTrimming.CharacterEllipsis });
+                dp.Children.Add(new TextBlock
+                {
+                    Text = Loc.F("Overview.DiskReadWriteActivity", DriveName(d), FmtRate(Double(d, "readBps", 0)), FmtRate(Double(d, "writeBps", 0)), $"{Double(d, "busy", 0):0}"),
+                    FontSize = 12,
+                    Foreground = Muted(),
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                });
                 dp.Children.Add(Bar(Double(d, "busy", 0)));
             }
-        r3.Children.Add(Card("磁盘活动时间", dp));
+        r3.Children.Add(Card(Loc.T("Overview.DiskActivityTitle"), dp));
         Column(r3); DetailPanel.Children.Add(r3);
 
         var r4 = Row();
@@ -155,17 +160,73 @@ public sealed partial class OverviewPage : Page
             foreach (var d in st2.EnumerateArray())
             {
                 var u = Double(d, "used", 0); var t = Double(d, "total", 0);
-                sp.Children.Add(new TextBlock { Text = $"{Str(d, "id", "")} {Str(d, "label", "").Trim()} · {FmtBytes(u)} / {FmtBytes(t)} · 可用 {FmtBytes(Double(d, "free", 0))} · {Double(d, "temp", 0):0} °C", FontSize = 12, Foreground = Muted(), TextTrimming = TextTrimming.CharacterEllipsis });
+                sp.Children.Add(new TextBlock
+                {
+                    Text = Loc.F("Overview.StorageLine", DriveName(d), FmtBytes(u), FmtBytes(t), FmtBytes(Double(d, "free", 0)), $"{Double(d, "temp", 0):0}"),
+                    FontSize = 12,
+                    Foreground = Muted(),
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                });
                 sp.Children.Add(Bar(t > 0 ? u / t * 100 : 0));
             }
-        r4.Children.Add(Card("存储空间", sp));
+        r4.Children.Add(Card(Loc.T("Overview.StorageSpace"), sp));
         var fp = Stack();
         if (metrics.TryGetProperty("fans", out var fans) && fans.ValueKind == JsonValueKind.Array)
             foreach (var f in fans.EnumerateArray())
-                fp.Children.Add(Line(Str(f, "name", "风扇"), Double(f, "rpm", 0).ToString("0") + " RPM", "GPU 占空比", Double(gpu, "fanPercent", 0).ToString("0") + "%"));
-        fp.Children.Add(Line("供电", power.ValueKind == JsonValueKind.Object && power.TryGetProperty("plugged", out var pl) && pl.ValueKind == JsonValueKind.True ? "交流电 · 已接通" : "电池供电", "电池", power.ValueKind == JsonValueKind.Object && power.TryGetProperty("batteryPercent", out var bp) && bp.ValueKind == JsonValueKind.Number ? bp.GetDouble().ToString("0") + "%" : "—"));
-        r4.Children.Add(Card("风扇与供电", fp));
+                fp.Children.Add(Line(Str(f, "name", Loc.T("Overview.Fan")), Double(f, "rpm", 0).ToString("0") + " RPM", Loc.T("Overview.GpuDuty"), Double(gpu, "fanPercent", 0).ToString("0") + "%"));
+        fp.Children.Add(Line(Loc.T("Overview.PowerSupply"), power.ValueKind == JsonValueKind.Object && power.TryGetProperty("plugged", out var pl) && pl.ValueKind == JsonValueKind.True ? Loc.T("Overview.AcPlugged") : Loc.T("Overview.BatteryPower"), Loc.T("Overview.Battery"), power.ValueKind == JsonValueKind.Object && power.TryGetProperty("batteryPercent", out var bp) && bp.ValueKind == JsonValueKind.Number ? bp.GetDouble().ToString("0") + "%" : "—"));
+        r4.Children.Add(Card(Loc.T("Overview.FansPower"), fp));
         Column(r4); DetailPanel.Children.Add(r4);
+    }
+
+    /// <summary>
+    /// Render the media card from Agent metrics.media. The Agent reports status as the Windows
+    /// SMTC enum (Playing / Paused / Stopped / Unknown / ...), so it is mapped onto localized
+    /// state labels and the main button becomes Pause while playing. Called on every refresh,
+    /// including when media disappears, so stale "playing" text can never stick around.
+    /// </summary>
+    private void UpdateMediaCard(JsonElement metrics)
+    {
+        var hasMedia = metrics.TryGetProperty("media", out var media) && media.ValueKind == JsonValueKind.Object;
+        var rawTitle = hasMedia ? Str(media, "title", "").Trim() : "";
+        var rawArtist = hasMedia ? Str(media, "artist", "").Trim() : "";
+        var rawStatus = hasMedia ? Str(media, "status", "").Trim().ToLowerInvariant() : "";
+        var playing = rawStatus is "playing" or "play";
+        var paused = rawStatus is "paused" or "pause";
+        var active = playing || paused;
+
+        _mediaPlaying = playing;
+        if (MediaPlayButton.Content is SymbolIcon icon)
+            icon.Symbol = playing ? Symbol.Pause : Symbol.Play;
+
+        var stateLabel = playing
+            ? Loc.T("Overview.MediaPlaying")
+            : paused
+                ? Loc.T("Overview.MediaPaused")
+                : Loc.T("Overview.MediaStopped");
+
+        // Never claim "not playing" while the Agent reports playback: if the session has no title
+        // yet, show the localized playback state itself instead of falling back to the idle text.
+        MediaTitle.Text = rawTitle.Length > 0
+            ? rawTitle
+            : active
+                ? stateLabel
+                : Loc.T("Overview.NotPlaying");
+
+        // Artist line: "artist · localized state". When the title itself is the state label
+        // (title missing), don't repeat the state; fall back to "—" if there is nothing else.
+        var parts = new List<string>();
+        if (rawArtist.Length > 0) parts.Add(rawArtist);
+        if (hasMedia && rawTitle.Length > 0) parts.Add(stateLabel);
+        MediaArtist.Text = parts.Count > 0 ? string.Join(" · ", parts) : "—";
+    }
+
+    /// <summary>Drive label for the disk/storage rows: "C: 64WinXP"; falls back to the id alone when the volume has no label.</summary>
+    private static string DriveName(JsonElement d)
+    {
+        var id = Str(d, "id", "");
+        var label = Str(d, "label", "").Trim();
+        return label.Length == 0 ? id : $"{id} {label}";
     }
 
     private static Grid Row() { var g = new Grid { ColumnSpacing = 12 }; g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); return g; }
@@ -207,10 +268,36 @@ public sealed partial class OverviewPage : Page
     private static string FormatUptime(double sec)
     {
         var t = TimeSpan.FromSeconds(sec);
-        return t.TotalHours >= 1 ? $"{(int)t.TotalHours} 小时 {t.Minutes} 分" : $"{t.Minutes} 分 {t.Seconds} 秒";
+        return t.TotalHours >= 1
+            ? Loc.F("Overview.UptimeHM", (int)t.TotalHours, t.Minutes)
+            : Loc.F("Overview.UptimeMS", t.Minutes, t.Seconds);
     }
 
-    private async void MediaPlay_Click(object sender, RoutedEventArgs e) => await AgentClient.Shared.InvokeAsync("media.transport", new() { ["action"] = "playpause" });
-    private async void MediaNext_Click(object sender, RoutedEventArgs e) => await AgentClient.Shared.InvokeAsync("media.transport", new() { ["action"] = "next" });
-    private async void MediaPrev_Click(object sender, RoutedEventArgs e) => await AgentClient.Shared.InvokeAsync("media.transport", new() { ["action"] = "prev" });
+    private async void MediaPlay_Click(object sender, RoutedEventArgs e)
+    {
+        var before = _mediaPlaying;
+        var ok = await AgentClient.Shared.InvokeAsync("media.transport", new() { ["action"] = "playpause" });
+        // The Agent's SMTC bridge consumes commands on a ~2 s loop; poll until the reported
+        // state flips so the icon / state label reflect the toggle even before the next tick.
+        if (ok) await RefreshAfterTransportAsync(() => _mediaPlaying != before);
+    }
+
+    private async void MediaNext_Click(object sender, RoutedEventArgs e) => await TransportAndRefreshAsync("next");
+    private async void MediaPrev_Click(object sender, RoutedEventArgs e) => await TransportAndRefreshAsync("prev");
+
+    private async Task TransportAndRefreshAsync(string action)
+    {
+        var ok = await AgentClient.Shared.InvokeAsync("media.transport", new() { ["action"] = action });
+        if (ok) await RefreshAfterTransportAsync();
+    }
+
+    private async Task RefreshAfterTransportAsync(Func<bool>? until = null)
+    {
+        for (var i = 0; i < 6; i++)
+        {
+            await Task.Delay(500);
+            await RefreshAsync();
+            if (until is not null && until()) return;
+        }
+    }
 }

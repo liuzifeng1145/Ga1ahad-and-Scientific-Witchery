@@ -221,7 +221,7 @@ Invoke-RestMethod http://127.0.0.1:8787/api/v1/devices -Headers @{ authorization
 
 ```
 data/state.json            accounts, devices, names, sha256(deviceToken), lastSeen
-data/history/<deviceId>.json  24 h of 5 s samples for cpu,gpu,mem,temp,netDown,netUp
+data/history/<deviceId>.json  24 h of 5 s samples for cpu,gpu,mem,memPct,temp,tempCpu,tempGpu,netDown,netUp
 ```
 
 `state.json` is written atomically (tmp + fsync + rename) on change and every

@@ -49,8 +49,8 @@ public sealed partial class QuickLaunchPage : Page
             text.Children.Add(new TextBlock { Text = name, FontSize = 15, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
             text.Children.Add(new TextBlock { Text = path, FontSize = 11, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorTertiaryBrush"], TextTrimming = TextTrimming.CharacterEllipsis });
             row.Children.Add(text);
-            var btn = new Button { Content = "启动", VerticalAlignment = VerticalAlignment.Center };
-            var del = new Button { Content = "删除", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+            var btn = new Button { Content = Loc.T("Common.Launch"), VerticalAlignment = VerticalAlignment.Center };
+            var del = new Button { Content = Loc.T("Common.Delete"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
             del.Click += async (_, _) => { del.IsEnabled = false; await AgentClient.Shared.PostAsync("api/quicklaunch/remove", new { id = S(a, "id") }); await LoadAsync(); };
             var acts = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             acts.Children.Add(btn); acts.Children.Add(del);
@@ -66,7 +66,7 @@ public sealed partial class QuickLaunchPage : Page
             });
         }
         if (count == 0)
-            QuickList.Children.Add(new TextBlock { Text = "还没有快捷启动项。请先在 Web 控制台或 Agent 配置中添加。", FontSize = 13, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"] });
+            QuickList.Children.Add(new TextBlock { Text = Loc.T("QuickLaunch.Empty"), FontSize = 13, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"], TextWrapping = TextWrapping.Wrap });
     }
 
     private static string S(JsonElement e, string name) =>
