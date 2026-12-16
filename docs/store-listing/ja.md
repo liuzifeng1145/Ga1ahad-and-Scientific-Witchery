@@ -86,7 +86,9 @@ https://site.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en/
 全年齢 / 3+。暴力、成人向けコンテンツ、ギャンブル、ユーザー生成コンテンツ、広告、アプリ内課金はありません。任意のネットワーク接続は自分のデバイス / 自己構築リレー間のみで、公開ソーシャル機能はありません。
 
 ## カテゴリの推奨
-ユーティリティ（Utilities & tools）または開発者ツール（Developer tools）。ユーティリティを推奨。
+主カテゴリ：開発者ツール（Developer tools）→ サブカテゴリ：ユーティリティ（Utilities）
+副カテゴリ（任意）：ユーティリティとツール（Utilities + tools）。副カテゴリでサブカテゴリ必須の場合は、可能なら空欄、必須なら「バックアップと管理（Backup + manage）」。
+理由：Utilities + tools のサブカテゴリは Backup + manage / File managers のみで合いません。Developer tools の Utilities はシステム監視・プロセス・診断ツールに合い、Store の類似アプリ Radiograph / Smart System Monitor も Developer tools に分類されています。
 
-## 検索語の候補
-ハードウェア監視、システム監視、温度監視、CPU、GPU、メモリ、ネットワーク監視、プロセス管理、リモート監視
+## 検索語の候補（各 30 文字以内・最大 7 件・重複なしで合計 21 語まで）
+hardware monitor / system monitor / temperature monitor / CPU monitor / GPU monitor / process manager / remote monitor

@@ -78,7 +78,9 @@ https://site.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en/
 Everyone / 3+. No violence, adult content, gambling, user-generated content, ads or in-app purchases. Optional networking is only between your own devices / self-hosted relay; no public social features.
 
 ## Category recommendation
-Utilities & tools (or Developer tools); Utilities & tools preferred.
+Primary: Developer tools → Subcategory: Utilities
+Secondary (optional): Utilities + tools; if a subcategory is forced for the secondary, leave it blank if possible, otherwise Backup + manage.
+Why: Utilities + tools only offers Backup + manage / File managers subcategories, neither fits; Developer tools → Utilities fits system monitoring / process / diagnostics better, and Store peers Radiograph and Smart System Monitor are listed under Developer tools.
 
-## Search terms suggestion
-hardware monitor, system monitor, temperature monitor, CPU, GPU, memory, network monitor, process manager, remote monitor
+## Search terms suggestion (limit: ≤30 chars each, up to 7 terms, 21 unique words total)
+hardware monitor / system monitor / temperature monitor / CPU monitor / GPU monitor / process manager / remote monitor
