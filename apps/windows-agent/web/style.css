@@ -72,10 +72,10 @@
 }
 
 :root[data-theme="clear"] {
-  --bg: rgba(8, 17, 13, .38);
-  --bg-2: rgba(10, 18, 14, .58);
-  --card: rgba(14, 25, 20, .44);
-  --card-2: rgba(22, 37, 30, .52);
+  --bg: rgba(8, 15, 12, .84);
+  --bg-2: rgba(10, 18, 14, .92);
+  --card: rgba(8, 16, 12, .84);
+  --card-2: rgba(16, 28, 22, .88);
   --stroke: rgba(255, 255, 255, .16);
   --stroke-strong: rgba(255, 255, 255, .28);
   --sep: rgba(255, 255, 255, .11);
@@ -92,14 +92,15 @@ html:root[data-theme="clear"] { background: #08110d; }
   background: radial-gradient(900px 500px at 80% -10%, rgba(94, 234, 212, .10), transparent 60%), linear-gradient(160deg, #08110d, #0d1713 55%, #07110d);
 }
 :root[data-theme="clear"] body.has-bg { background: transparent; }
-:root[data-theme="clear"] body.has-bg::after { background: linear-gradient(180deg, rgba(8, 12, 10, .14), rgba(8, 12, 10, .34)); }
+:root[data-theme="clear"] body.has-bg::after { background: linear-gradient(180deg, rgba(5, 9, 7, .52), rgba(5, 9, 7, .70)); }
 :root[data-theme="clear"] body.has-bg .card,
 :root[data-theme="clear"] body.has-bg .panel,
 :root[data-theme="clear"] body.has-bg .sensor-list,
-:root[data-theme="clear"] body.has-bg .list-card { backdrop-filter: blur(22px) saturate(140%); }
-:root[data-theme="clear"] .sidebar { background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(26px) saturate(140%); }
-:root[data-theme="clear"] .topbar { background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 60%, transparent) 62%, transparent); }
-:root[data-theme="clear"] .tabbar { background: color-mix(in srgb, var(--bg) 62%, transparent); backdrop-filter: blur(24px) saturate(140%); }
+:root[data-theme="clear"] body.has-bg .list-card { backdrop-filter: blur(26px) saturate(135%); }
+:root[data-theme="clear"] .sidebar { background: rgba(8, 15, 12, .86); backdrop-filter: blur(28px) saturate(135%); }
+:root[data-theme="clear"] .topbar { background: linear-gradient(to bottom, rgba(8, 15, 12, .88) 62%, transparent); backdrop-filter: blur(20px); }
+:root[data-theme="clear"] .titles h1 { text-shadow: 0 2px 18px rgba(0, 0, 0, .55); }
+:root[data-theme="clear"] .tabbar { background: rgba(8, 15, 12, .92); backdrop-filter: blur(24px) saturate(135%); }
 
 :root[data-theme="light"] {
   --bg: #f2f2f7;  --bg-2: #ffffff;
