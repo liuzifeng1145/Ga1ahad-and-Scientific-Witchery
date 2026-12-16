@@ -1221,7 +1221,7 @@ function applyTheme(mode) {
   if (mode === 'dark') mode = 'gasw'; // backward compatibility
   const resolved = mode === 'system'
     ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'gasw')
-    : mode === 'light' ? 'light' : mode === 'oled' ? 'oled' : 'gasw';
+    : mode === 'light' ? 'light' : mode === 'oled' ? 'oled' : mode === 'clear' ? 'clear' : 'gasw';
   root.dataset.theme = resolved;
   const themeColor = document.querySelector('meta[name="theme-color"]');
   if (themeColor) themeColor.setAttribute('content', resolved === 'oled' ? '#000000' : resolved === 'light' ? '#f2f2f7' : '#08110D');
@@ -1449,10 +1449,8 @@ function bindEvents() {
 }
 
 function toggleTheme() {
-  const current = localStorage.getItem('gasw-theme') || 'system';
   const resolved = document.documentElement.dataset.theme;
-  applyTheme(resolved === 'dark' ? 'light' : 'dark');
-  void current;
+  applyTheme(resolved === 'light' ? 'gasw' : 'light');
 }
 
 async function boot() {

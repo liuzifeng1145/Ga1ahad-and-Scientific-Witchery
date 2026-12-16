@@ -1,13 +1,18 @@
 # GASW Windows 双版本共存策略（0.5 起）
 
-从 **0.5** 开始，GASW 的 Windows 端采用 **双版本并行**，不再用单一安装包覆盖所有场景。
+从 **0.5** 开始，GASW 的 Windows 端采用 **双版本并行 + 两套 UI 方案**，不再用单一安装包或单一界面覆盖所有场景：
+
+- **UI 方案 A**：现有 WebView2 控制台（官网标准版）
+- **UI 方案 B**：WinUI 3 原生界面（Microsoft Store 专用版）
+
+两套 UI 共用同一套 Agent / 能力注册表 / 中继 / 数据与设备绑定。
 
 ## 两个版本
 
 | | 官网标准版 | Microsoft Store 专用版 |
 | --- | --- | --- |
 | 下载/安装 | 官网 `latest/GASW-Setup.exe` | Microsoft Store |
-| 界面 | 现有 WebView2 控制台 | WinUI 3 原生界面 |
+| UI 方案 | A · 现有 WebView2 控制台 | B · WinUI 3 原生界面 |
 | 分发 | Gitee Release 安装器 | MSIX / Store 更新通道 |
 | 定位 | 功能最全、直接安装 | 商店分发、系统集成、合规 |
 | 兼容性 | 面向完整桌面环境 | 适配 Store 沙箱与商店政策 |

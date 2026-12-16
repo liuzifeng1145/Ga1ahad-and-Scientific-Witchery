@@ -71,6 +71,36 @@
   color-scheme: dark;
 }
 
+:root[data-theme="clear"] {
+  --bg: rgba(8, 17, 13, .38);
+  --bg-2: rgba(10, 18, 14, .58);
+  --card: rgba(14, 25, 20, .44);
+  --card-2: rgba(22, 37, 30, .52);
+  --stroke: rgba(255, 255, 255, .16);
+  --stroke-strong: rgba(255, 255, 255, .28);
+  --sep: rgba(255, 255, 255, .11);
+  --fill: rgba(255, 255, 255, .10);
+  --fill-2: rgba(255, 255, 255, .07);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 14px 36px rgba(0, 0, 0, .28);
+  --shadow-pop: 0 24px 70px rgba(0, 0, 0, .52);
+  --blur-bar: saturate(160%) blur(26px);
+  color-scheme: dark;
+}
+:root[data-theme="clear"] html,
+html:root[data-theme="clear"] { background: #08110d; }
+:root[data-theme="clear"] body {
+  background: radial-gradient(900px 500px at 80% -10%, rgba(94, 234, 212, .10), transparent 60%), linear-gradient(160deg, #08110d, #0d1713 55%, #07110d);
+}
+:root[data-theme="clear"] body.has-bg { background: transparent; }
+:root[data-theme="clear"] body.has-bg::after { background: linear-gradient(180deg, rgba(8, 12, 10, .14), rgba(8, 12, 10, .34)); }
+:root[data-theme="clear"] body.has-bg .card,
+:root[data-theme="clear"] body.has-bg .panel,
+:root[data-theme="clear"] body.has-bg .sensor-list,
+:root[data-theme="clear"] body.has-bg .list-card { backdrop-filter: blur(22px) saturate(140%); }
+:root[data-theme="clear"] .sidebar { background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(26px) saturate(140%); }
+:root[data-theme="clear"] .topbar { background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 60%, transparent) 62%, transparent); }
+:root[data-theme="clear"] .tabbar { background: color-mix(in srgb, var(--bg) 62%, transparent); backdrop-filter: blur(24px) saturate(140%); }
+
 :root[data-theme="light"] {
   --bg: #f2f2f7;  --bg-2: #ffffff;
   --card: #ffffff;

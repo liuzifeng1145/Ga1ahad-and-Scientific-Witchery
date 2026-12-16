@@ -28,6 +28,17 @@
 
 - 中英文页面有结构同步检查，但 GASW 新功能文案需要继续补齐英文与日文（如需要）
 
+## 自动化审计
+
+`node tools/audit-l10n.mjs` 会输出：Android 五语言 `strings.xml` key 对齐情况、去除注释后的 Kotlin 硬编码中文统计、PC 控制台中文残留扫描。
+
+当前基线（2026-12-16）：
+
+- Android 五语言各 234 个 key，缺键 0
+- Kotlin 去注释后硬编码中文 **493 处**
+- 主要集中：`SettingsScreen.kt` 198、`AddDeviceScreen.kt` 103、`DetailScreen.kt` 83、`CapabilitiesItems.kt` 29、`RootScreen.kt` 22
+- PC 控制台 `index.html` / `app.js` / `i18n.js` 仍有中文残留，需纳入 0.5 清理
+
 ## 0.5 本地化目标
 
 1. **Android 零硬编码**：用户可见文案全部进入 `strings.xml`，五个语言资源等量、无缺键
