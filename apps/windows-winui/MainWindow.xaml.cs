@@ -1,0 +1,38 @@
+using Gasw.WinUI.Pages;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Windows.Graphics;
+
+namespace Gasw.WinUI;
+
+public sealed partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(AppTitleBar);
+        SystemBackdrop = new MicaBackdrop();
+
+        AppWindow.Title = "GASW · WinUI 3";
+        AppWindow.Resize(new SizeInt32(1280, 840));
+
+        Nav.SelectedItem = NavOverview;
+        ContentFrame.Navigate(typeof(OverviewPage));
+    }
+
+    private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        if (args.SelectedItem is not NavigationViewItem item) return;
+        var page = item.Tag switch
+        {
+            "capabilities" => typeof(CapabilitiesPage),
+            "quick" => typeof(QuickLaunchPage),
+            "settings" => typeof(SettingsPage),
+            _ => typeof(OverviewPage),
+        };
+        if (ContentFrame.CurrentSourcePageType != page) ContentFrame.Navigate(page);
+    }
+}

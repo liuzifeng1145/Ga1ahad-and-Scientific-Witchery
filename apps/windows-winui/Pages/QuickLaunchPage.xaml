@@ -1,0 +1,28 @@
+<Page
+    x:Class="Gasw.WinUI.Pages.QuickLaunchPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
+    <ScrollViewer>
+        <StackPanel Margin="28,8,28,32" Spacing="14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="快捷启动" FontSize="26" FontWeight="SemiBold" />
+                    <TextBlock Text="与 Agent 的 quickLaunch 配置同步；点击即通过 process.launch 能力启动" FontSize="13"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+                <Button Grid.Column="1" Click="Refresh_Click" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Refresh" /><TextBlock Text="刷新" /></StackPanel>
+                </Button>
+            </Grid>
+            <InfoBar x:Name="QuickInfo" IsOpen="False" IsClosable="False" Severity="Warning" Title="未连接 Agent" Message="请先启动 GASW.Agent。" />
+            <StackPanel x:Name="QuickList" Spacing="8" />
+            <TextBlock Text="在 Web 控制台或 Agent 配置中添加/删除快捷项，WinUI 原生版会自动同步同一份列表。"
+                       FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

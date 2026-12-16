@@ -1,0 +1,77 @@
+# GASW WinUI 3 原生客户端（0.5）
+
+0.5 的 PC 端是 **两套 UI 方案**，不是换皮：
+
+- **UI A · 官网标准版**：现有 WebView2 控制台（`apps/windows-agent/web`），官网主下载，功能完整。
+- **UI B · Microsoft Store 版**：本目录的 WinUI 3 原生客户端，Fluent 控件 + Mica 背景，面向 MSIX / 商店分发。
+
+两套 UI 共用同一个 `GASW.Agent`、能力注册表、中继、配置与设备绑定；并行维护，不互相替换。
+
+## 当前状态（2026-12-16）
+
+- WinUI 3 / Windows App SDK 2.7.2 工程已可编译运行
+- 已实现：自定义标题栏、Mica、NavigationView、概览、能力、快捷启动、设置
+- 连接本机 Agent `http://127.0.0.1:8901`
+- 已用真实 Agent 数据验证：设备名、CPU/GPU/内存/温度、媒体、快捷启动
+- 尚未制作 MSIX 包 / 尚未提交 Microsoft Store
+
+## 与 Web 控制台的区别
+
+| | WebView2 标准版 | WinUI 3 原生版 |
+| --- | --- | --- |
+| 视觉 | Aether Glass，自定义深色主题 / 透明主题 / 背景图 | 系统 Fluent + Mica + 系统强调色，不自带 Web 皮肤 |
+| 导航 | 自绘侧栏 | `NavigationView` |
+| 主题 | 控制台主题分段 + 透明主题 | 跟随系统 / 浅色 / 深色（WinUI `ElementTheme`） |
+| 分发 | 官网 `latest/GASW-Setup.exe` | Microsoft Store（MSIX） |
+| 定位 | 全功能主下载 | 原生体验、商店渠道、系统集成 |
+
+## 构建
+
+需要 .NET 8 SDK（仓库内便携 SDK 位于 `.tools\dotnet`）与 NuGet 网络：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File apps\windows-winui\build.ps1
+```
+
+输出：
+
+```text
+apps\windows-winui\bin\x64\Debug\net8.0-windows10.0.19041.0\win-x64\GASW.WinUI.exe
+```
+
+当前使用 `WindowsPackageType=None` 做免打包开发运行；`WindowsAppSDKSelfContained=true` 自带 Windows App SDK 运行时。
+
+## 架构
+
+```text
+WinUI 3 Shell (this project)
+   ├─ OverviewPage       → GET /api/state, /api/quicklaunch
+   ├─ CapabilitiesPage   → GET /api/capabilities, POST /api/capabilities/invoke
+   ├─ QuickLaunchPage    → process.launch
+   └─ SettingsPage       → 主题 / 双版本说明 / Agent 连接
+                │
+        GASW.Agent (127.0.0.1:8901)  ← 共用
+                │
+        Cloudflare Relay / Android
+```
+
+WinUI 不直接改配置，只通过 Agent API 读写；避免两套 UI 各自维护一份状态。
+
+## Microsoft Store 准备
+
+后续打包路线：
+
+1. 增加 `Package.appxmanifest`（Package identity、显示名、图标、`runFullTrust` 能力）
+2. 切换 `WindowsPackageType=MSIX`，生成 MSIX / MSIX Bundle
+3. 准备 44/50/150/310 等商店图标与 4:3 宣传图
+4. 在 Partner Center 创建应用、填写隐私策略与商店描述
+5. 用 Store 签名/受信任证书打包并提交认证
+
+商店版（WinUI 3）与官网版（WebView2）使用不同分发通道；商店版不要尝试静默安装官网版，反之亦然。
+
+## 下一步
+
+- 监听/推送与连接状态提示（InfoBar / 断线重连）
+- 透明 / Mica 材质设置与快捷键
+- 本机化：中文 / English / 日本語
+- MSIX 打包与商店清单

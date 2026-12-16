@@ -96,8 +96,8 @@ GASW 原本是 **Excαlibur 的 2.0 设想**：从硬件观测转向「类智能
 
 - [ ] 能力 / 场景 / 自动化三条线闭环
 - [ ] 手机端底部导航：设备 / 能力 / 设置，「能力」固定放在「设备」与「设置」之间
-- [ ] Windows 双版本 + 两套 UI 方案：UI A 官网标准版（现有 WebView2 控制台，主下载）+ UI B Microsoft Store 专用版（WinUI 3 原生界面 / MSIX）；共用 Agent / 能力 / 中继，0.5 起正式加版本与 UI 备注，不替换
-- [ ] WinUI 3 版 PC 客户端：Windows 原生界面（Windows App SDK / WinUI 3），与现有 WebView2 控制台并存，共用 Agent / 能力注册表 / 中继，详见 [docs/WINDOWS-EDITIONS.md](docs/WINDOWS-EDITIONS.md)
+- [~] Windows 双版本 + 两套 UI 方案：UI A 官网标准版（现有 WebView2 控制台，主下载）+ UI B Microsoft Store 专用版（WinUI 3 原生界面 / MSIX）；共用 Agent / 能力 / 中继，0.5 起正式加版本与 UI 备注，不替换
+- [~] WinUI 3 版 PC 客户端：Windows 原生界面（Windows App SDK 2.7.2 / WinUI 3），已可编译运行，概览 / 能力 / 快捷启动 / 设置接入 Agent；MSIX / 商店打包待做，详见 [docs/WINUI.md](docs/WINUI.md)
 - [ ] 透明主题：GASW / OLED / 自定义主题支持半透明面板，并与自定义背景图联动（PC 控制台优先，Android 跟随）
 - [ ] 本地化大修复：Android 五语言零硬编码、PC 控制台 / 安装器 / 通知 / 中继提示完整本地化，详见 [docs/LOCALIZATION.md](docs/LOCALIZATION.md)
 - [ ] 手机端默认自动接入能力注册表，不再出现「卡加载」
