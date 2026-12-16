@@ -181,6 +181,7 @@ public sealed partial class SettingsPage : Page
             AgentLine.Text = Loc.F("Settings.AgentOfflineLine", Host);
             RelayLine.Text = Loc.T("Settings.RelayDash");
             RenderThresholds(null);
+            await LoadConnectionAsync(null);
             return;
         }
         var s = st.Value;
@@ -227,6 +228,168 @@ public sealed partial class SettingsPage : Page
                 : Loc.T("Settings.RelayOffline");
         }
         else RelayLine.Text = Loc.T("Settings.RelayOffline");
+        await LoadConnectionAsync(s);
+    }
+
+    // ── Connection scheme: LAN direct pairing + relay (same scheme as the Web console) ──
+    private string _pairLink = "";
+
+    private async Task LoadConnectionAsync(JsonElement? settings)
+    {
+        try
+        {
+            var pair = await AgentClient.Shared.GetAsync("api/pair");
+            if (pair is null || pair.Value.ValueKind != JsonValueKind.Object || !pair.Value.TryGetProperty("pin", out _))
+            {
+                LanPairLine.Text = Loc.T("Settings.LanOffline");
+                LanLinkLine.Text = "";
+                _pairLink = "";
+            }
+            else
+            {
+                var p = pair.Value;
+                var pin = S(p, "pin");
+                var port = (int)D(p, "port", 0);
+                var urls = new List<string>();
+                if (p.TryGetProperty("endpoints", out var eps) && eps.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var e in eps.EnumerateArray())
+                    {
+                        var m = System.Text.RegularExpressions.Regex.Match(e.GetString() ?? "", @"^ws://([^/]+)/ws$");
+                        if (m.Success) urls.Add("http://" + m.Groups[1].Value);
+                    }
+                }
+                var relayBase = ""; var remoteCode = ""; var remotePin = "";
+                if (settings is not null)
+                {
+                    var st = settings.Value;
+                    relayBase = S(st, "relayPublic");
+                    if (relayBase.Length == 0) relayBase = S(st, "relayUrl");
+                    remoteCode = S(st, "remoteDeviceCode");
+                    remotePin = S(st, "remoteAccessPin");
+                }
+                var origin = urls.Count > 0 ? urls[0] : ("http://127.0.0.1:" + (port > 0 ? port : 8902));
+                var link = "gasw://pair?u=" + Uri.EscapeDataString(origin) + "&p=" + Uri.EscapeDataString(pin);
+                if (relayBase.Length > 0 && remoteCode.Length > 0)
+                {
+                    link += "&r=" + Uri.EscapeDataString(relayBase) + "&d=" + Uri.EscapeDataString(remoteCode);
+                    if (remotePin.Length > 0) link += "&k=" + Uri.EscapeDataString(remotePin);
+                }
+                _pairLink = link;
+                LanPairLine.Text = Loc.F("Settings.LanPairLine", pin, urls.Count > 0 ? string.Join("  ·  ", urls) : Loc.T("Settings.LanNoAddress"));
+                LanLinkLine.Text = Loc.F("Settings.LanLinkLine", link);
+                PairCopyHint.Text = "";
+                RelayPairCodeLine.Text = "";
+            }
+
+            var local = await AgentClient.Shared.GetAsync("api/relay/local/status");
+            if (local is not null)
+            {
+                if (local.Value.TryGetProperty("error", out var le) && le.ValueKind == JsonValueKind.String && (le.GetString() ?? "").Length > 0)
+                    RelayAccountHint.Text = Loc.F("Settings.RelayAccountFailed", Loc.Agent(le.GetString() ?? ""));
+                else if (B(local.Value, "initialized"))
+                    RelayAccountHint.Text = Loc.F("Settings.RelayAccountState", S(local.Value, "name"));
+                else
+                    RelayAccountHint.Text = Loc.T("Settings.RelayAccountNotSetup");
+            }
+
+            var remote = await AgentClient.Shared.GetAsync("api/relay/remote");
+            if (remote is not null)
+            {
+                var code = S(remote.Value, "deviceCode");
+                var rpin = S(remote.Value, "accessPin");
+                RemotePairLine.Text = code.Length > 0 ? Loc.F("Settings.RemotePairLine", code, rpin) : Loc.T("Settings.RemoteNone");
+            }
+
+            var relay = await AgentClient.Shared.GetAsync("api/relay/status");
+            if (relay is not null)
+            {
+                var url = S(relay.Value, "relayUrl");
+                if (url.Length == 0 && settings is not null) url = S(settings.Value, "relayUrl");
+                RelayUrlBox.Text = url;
+            }
+        }
+        catch { }
+    }
+
+    private static string ErrOf(JsonElement? r)
+    {
+        if (r is null) return "Agent offline";
+        if (r.Value.TryGetProperty("error", out var e) && e.ValueKind == JsonValueKind.String) return e.GetString() ?? "";
+        return "";
+    }
+
+    private async void CopyPairLink_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(_pairLink))
+        {
+            PairCopyHint.Text = Loc.T("Settings.LanOffline");
+            return;
+        }
+        try
+        {
+            var dp = new Windows.ApplicationModel.DataTransfer.DataPackage();
+            dp.SetText(_pairLink);
+            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(dp);
+            PairCopyHint.Text = Loc.T("Settings.Copied");
+        }
+        catch { PairCopyHint.Text = Loc.T("Settings.LanOffline"); }
+    }
+
+    private async void SaveRelayUrl_Click(object sender, RoutedEventArgs e)
+    {
+        var url = RelayUrlBox.Text.Trim();
+        if (url.Length == 0)
+        {
+            RelayActionHint.Text = Loc.F("Settings.RelayActionFailed", Loc.T("Settings.RelayUrlPlaceholder"));
+            return;
+        }
+        var r = await AgentClient.Shared.PostAsync("api/relay/config", new { url });
+        var err = ErrOf(r);
+        if (err.Length > 0) { RelayActionHint.Text = Loc.F("Settings.RelayActionFailed", Loc.Agent(err)); return; }
+        RelayActionHint.Text = Loc.T("Settings.RelayActionOk");
+        await LoadAsync();
+    }
+
+    private async void RelayLogin_Click(object sender, RoutedEventArgs e) => await RelayAuthAsync(false);
+    private async void RelayRegister_Click(object sender, RoutedEventArgs e) => await RelayAuthAsync(true);
+
+    private async Task RelayAuthAsync(bool setup)
+    {
+        var name = RelayAccountBox.Text.Trim();
+        var pass = RelayPassBox.Password ?? "";
+        if (name.Length == 0 || pass.Length == 0)
+        {
+            RelayActionHint.Text = Loc.F("Settings.RelayActionFailed", Loc.T("Settings.RelayAccountPlaceholder"));
+            return;
+        }
+        var r = await AgentClient.Shared.PostAsync(setup ? "api/relay/local/setup" : "api/relay/local/login", new { name, passphrase = pass });
+        var err = ErrOf(r);
+        if (err.Length > 0) { RelayActionHint.Text = Loc.F("Settings.RelayActionFailed", Loc.Agent(err)); return; }
+        RelayActionHint.Text = Loc.T("Settings.RelayActionOk");
+        RelayPassBox.Password = "";
+        await LoadAsync();
+    }
+
+    private async void GeneratePairCode_Click(object sender, RoutedEventArgs e)
+    {
+        var r = await AgentClient.Shared.PostAsync("api/relay/pair-code", new { });
+        var err = ErrOf(r);
+        if (err.Length > 0) { RelayPairCodeLine.Text = Loc.F("Settings.PairCodeFailed", Loc.Agent(err)); return; }
+        var code = r is null ? "" : S(r.Value, "code");
+        var exp = r is null ? 300 : (int)D(r.Value, "expiresIn", 300);
+        RelayPairCodeLine.Text = code.Length > 0 ? Loc.F("Settings.PairCodeValue", code, Math.Max(1, exp / 60)) : Loc.F("Settings.PairCodeFailed", "—");
+    }
+
+    private async void GenerateRemotePin_Click(object sender, RoutedEventArgs e)
+    {
+        var r = await AgentClient.Shared.PostAsync("api/relay/remote", new { pin = "" });
+        var err = ErrOf(r);
+        if (err.Length > 0) { RemotePairLine.Text = Loc.F("Settings.RemoteFailed", Loc.Agent(err)); return; }
+        var code = r is null ? "" : S(r.Value, "deviceCode");
+        var pin = r is null ? "" : S(r.Value, "accessPin");
+        RemotePairLine.Text = code.Length > 0 ? Loc.F("Settings.RemotePairLine", code, pin) : Loc.T("Settings.RemoteNone");
+        await LoadConnectionAsync(null);
     }
 
 

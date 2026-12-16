@@ -29,6 +29,11 @@ if (Test-Path (Join-Path $build 'winui3-payload')) { Remove-Item (Join-Path $bui
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Copy-Item (Join-Path $bin '*') $stage -Recurse -Force
 Get-ChildItem $stage -Recurse -File -Include *.pdb,*.appxrecipe,*.xml,*.lib,*.exp | Remove-Item -Force -ErrorAction SilentlyContinue
+# The Store MSIX embeds Assets\agent.zip; the direct installer already carries the Agent
+# payload separately (embedded for -Offline, downloaded on demand otherwise), so never
+# ship a second copy inside the WinUI3 payload.
+$leakedAgent = Join-Path $stage 'Assets\agent.zip'
+if (Test-Path $leakedAgent) { Remove-Item $leakedAgent -Force }
 $zip = Join-Path $build 'winui3-payload.zip'
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal

@@ -170,6 +170,40 @@
             </Border>
 
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="{loc:Loc Key=Settings.ConnectionScheme}" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock Text="{loc:Loc Key=Settings.ConnectionSchemeDesc}" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:Loc Key=Settings.LanDirect}" FontSize="14" FontWeight="SemiBold" />
+                    <TextBlock x:Name="LanPairLine" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                    <TextBlock x:Name="LanLinkLine" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="{loc:Loc Key=Settings.CopyPairLink}" Click="CopyPairLink_Click" />
+                        <TextBlock x:Name="PairCopyHint" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    </StackPanel>
+                    <TextBlock Text="{loc:Loc Key=Settings.RelayScheme}" FontSize="14" FontWeight="SemiBold" Margin="0,6,0,0" />
+                    <TextBlock x:Name="RelayAccountHint" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox x:Name="RelayUrlBox" Width="280" PlaceholderText="{loc:Loc Key=Settings.RelayUrlPlaceholder}" />
+                        <Button Content="{loc:Loc Key=Common.Apply}" Click="SaveRelayUrl_Click" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox x:Name="RelayAccountBox" Width="170" PlaceholderText="{loc:Loc Key=Settings.RelayAccountPlaceholder}" />
+                        <PasswordBox x:Name="RelayPassBox" Width="170" PlaceholderText="{loc:Loc Key=Settings.RelayPassphrasePlaceholder}" />
+                        <Button Content="{loc:Loc Key=Settings.RelayLogin}" Click="RelayLogin_Click" />
+                        <Button Content="{loc:Loc Key=Settings.RelayRegister}" Click="RelayRegister_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="RelayActionHint" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="{loc:Loc Key=Settings.GeneratePairCode}" Click="GeneratePairCode_Click" />
+                        <TextBlock x:Name="RelayPairCodeLine" VerticalAlignment="Center" FontSize="13" IsTextSelectionEnabled="True" />
+                        <Button Content="{loc:Loc Key=Settings.GenerateRemotePin}" Click="GenerateRemotePin_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="RemotePairLine" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                    <TextBlock Text="{loc:Loc Key=Settings.ConnectionHint}" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
                 <StackPanel Spacing="8">
                     <TextBlock Text="{loc:Loc Key=Settings.WindowsEditions}" FontSize="16" FontWeight="SemiBold" />
                     <TextBlock x:Name="AboutLine" Text="{loc:Loc Key=Settings.AboutLine}" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />

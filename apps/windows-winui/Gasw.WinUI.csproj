@@ -18,6 +18,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <AssemblyName>GASW.WinUI</AssemblyName>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup Condition="'$(WindowsPackageType)' == 'MSIX'">
     <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>

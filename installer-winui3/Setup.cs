@@ -213,12 +213,16 @@ namespace GaswWinUI3Setup
                 if (!string.Equals(self, uninstaller, StringComparison.OrdinalIgnoreCase)) File.Copy(self, uninstaller, true);
                 var startMenuDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), ProductName + " (WinUI 3)");
                 if (Directory.Exists(startMenuDir)) Directory.Delete(startMenuDir, true);
+                // Shortcuts must point at the packaged app icon file; the exe icon alone is not
+                // enough when the shell caches an older/blank icon for a fresh install.
+                var appIcon = Path.Combine(winDir, "Assets", "AppIcon.ico");
+                var shortcutIcon = File.Exists(appIcon) ? appIcon : uiExe;
                 CreateShortcut(Path.Combine(startMenuDir, ProductName + " (WinUI 3).lnk"), uiExe, winDir,
-                    ProductName + " · WinUI 3 原生版", uiExe);
+                    ProductName + " · WinUI 3 原生版", shortcutIcon);
                 CreateShortcut(Path.Combine(startMenuDir, "卸载 " + ProductName + " (WinUI 3).lnk"), uninstaller, winDir,
-                    "卸载 " + ProductName + " (WinUI 3)", uninstaller, "--uninstall");
+                    "卸载 " + ProductName + " (WinUI 3)", File.Exists(appIcon) ? appIcon : uninstaller, "--uninstall");
                 var desktopLink = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), ProductName + " (WinUI 3).lnk");
-                if (desktopShortcut) CreateShortcut(desktopLink, uiExe, winDir, ProductName + " · WinUI 3 原生版", uiExe);
+                if (desktopShortcut) CreateShortcut(desktopLink, uiExe, winDir, ProductName + " · WinUI 3 原生版", shortcutIcon);
                 else if (File.Exists(desktopLink)) try { File.Delete(desktopLink); } catch { }
 
                 Report(86, "正在写入自动启动与卸载信息…");
@@ -325,24 +329,25 @@ namespace GaswWinUI3Setup
     internal sealed class SetupForm : Form
     {
         readonly bool _noRun, _noDesktop, _noAutoStart;
-        readonly bool _dark = true;
         readonly Color _bg1 = Color.FromArgb(11, 21, 18), _bg2 = Color.FromArgb(17, 34, 30);
         readonly Color _accent = Color.FromArgb(96, 205, 255), _text = Color.FromArgb(232, 238, 234), _dim = Color.FromArgb(155, 172, 164);
         readonly Panel _content;
-        readonly Button _install, _close;
-        readonly CheckBox _desktop, _autostart, _launch;
-        readonly ProgressBar _bar;
+        readonly FluentButton _install, _close, _x;
+        readonly FluentCheck _desktop, _autostart, _launch;
+        readonly FluentProgress _bar;
         readonly Label _status, _step;
-        bool _installing, _done;
+        bool _installing;
 
         public SetupForm(bool noRun, bool noDesktop, bool noAutoStart)
         {
             _noRun = noRun; _noDesktop = noDesktop; _noAutoStart = noAutoStart;
-            Text = ProductName + " (" + Program.EditionName + ") 安装程序";
-            ClientSize = new Size(660, 470);
+            Text = Program.ProductName + " (" + Program.EditionName + ") 安装程序";
+            AutoScaleMode = AutoScaleMode.None;
+            ClientSize = new Size(700, 500);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.None;
             MaximizeBox = false;
+            MinimizeBox = false;
             DoubleBuffered = true;
             BackColor = _bg1;
             Font = new Font("Microsoft YaHei UI", 9F);
@@ -351,75 +356,92 @@ namespace GaswWinUI3Setup
             _content = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent };
             Controls.Add(_content);
             _content.Paint += PaintBackdrop;
-            _content.MouseDown += (s, e) => { if (e.Button == MouseButtons.Left) { ReleaseCapture(); SendMessage(Handle, 0xA1, 0x2, 0); } };
+            HookDrag(_content);
 
-            var brand = new Label { Text = "Ga1ahad and Scientific Witchery", Font = new Font("Microsoft YaHei UI", 17F, FontStyle.Bold), ForeColor = Color.FromArgb(232, 198, 132), AutoSize = true, Location = new Point(96, 34), BackColor = Color.Transparent };
-            var sub = new Label { Text = "WinUI 3 原生版 · 安装程序", Font = new Font("Microsoft YaHei UI", 11F), ForeColor = _accent, AutoSize = true, Location = new Point(98, 72), BackColor = Color.Transparent };
-            var badge = new Label { Text = "WinUI 3", Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold), ForeColor = Color.FromArgb(8, 16, 13), BackColor = _accent, AutoSize = true, Padding = new Padding(8, 3, 8, 3), Location = new Point(514, 38) };
-            _step = new Label { Text = "1 / 2 · 安装选项", ForeColor = _dim, AutoSize = true, Location = new Point(98, 108), BackColor = Color.Transparent };
+            var logo = new Panel { Location = new Point(34, 30), Size = new Size(50, 50), BackColor = Color.Transparent };
+            logo.Paint += PaintLogo;
+            HookDrag(logo);
+
+            var brand = TextLabel("Ga1ahad and Scientific Witchery", new Font("Microsoft YaHei UI", 16.5F, FontStyle.Bold), Color.FromArgb(232, 198, 132), new Point(98, 28), new Size(430, 34));
+            var sub = TextLabel("WinUI 3 原生版 · 安装程序", new Font("Microsoft YaHei UI", 10.5F), _accent, new Point(100, 66), new Size(360, 22));
+            var badge = new Label
+            {
+                Text = "WinUI 3", Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold), ForeColor = Color.FromArgb(8, 16, 13),
+                BackColor = _accent, AutoSize = true, Padding = new Padding(9, 3, 9, 3), Location = new Point(548, 34),
+            };
+            _step = TextLabel("1 / 2 · 安装选项", new Font("Microsoft YaHei UI", 8.5F), _dim, new Point(100, 102), new Size(300, 18));
+
+            string descText;
+#if OFFLINE
+            descText = "独立的 WinUI 3 原生版完整离线包：内置 Agent 运行组件，断网也能安装；不安装 WebView2 标准版。\n两个版本共用 Agent 与 %LOCALAPPDATA%\\GASW 数据（配置 / 历史 / 中继绑定）。\n卸载只移除 WinUI 3 客户端与快捷方式，保留 Agent、数据与 WebView2 版。";
+#else
+            descText = "独立的 WinUI 3 原生版安装包：不安装 WebView2 标准版；未检测到 Agent 时自动下载运行组件（约 55 MB）。\n两个版本共用 Agent 与 %LOCALAPPDATA%\\GASW 数据（配置 / 历史 / 中继绑定）。\n卸载只移除 WinUI 3 客户端与快捷方式，保留 Agent、数据与 WebView2 版。";
+#endif
             var desc = new Label
             {
-                Text = "独立的 WinUI 3 原生版安装包：不安装 WebView2 标准版；未检测到 Agent 时自动下载运行组件（约 55 MB）。\n两个版本共用 Agent 与 %LOCALAPPDATA%\\GASW 数据（配置 / 历史 / 中继绑定）；\n卸载 WinUI 3 只移除 WinUI 3 客户端与快捷方式，保留 Agent、数据与 WebView2 版。",
-                ForeColor = Color.FromArgb(196, 208, 200), Location = new Point(98, 136), Size = new Size(512, 72), BackColor = Color.Transparent,
+                Text = descText, ForeColor = Color.FromArgb(196, 208, 200), Location = new Point(100, 134), Size = new Size(556, 76),
+                BackColor = Color.Transparent, AutoSize = false,
             };
-            var target = new Label
-            {
-                Text = "安装位置：" + Program.WinDir,
-                ForeColor = _dim, Location = new Point(98, 214), Size = new Size(512, 20), BackColor = Color.Transparent,
-            };
+            HookDrag(desc);
 
-            _desktop = Check("创建桌面快捷方式", 244, !_noDesktop);
-            _autostart = Check("开机自启动共享 Agent", 280, !_noAutoStart);
-            _launch = Check("安装完成后启动 WinUI 3 原生版", 316, !_noRun);
+            var target = TextLabel("安装位置：" + Program.WinDir, new Font("Microsoft YaHei UI", 8.5F), _dim, new Point(100, 218), new Size(556, 18));
+            target.AutoEllipsis = true;
 
-            _bar = new ProgressBar { Location = new Point(98, 356), Size = new Size(430, 6), Style = ProgressBarStyle.Continuous, Maximum = 100, Value = 0, ForeColor = _accent };
-            _status = new Label { Text = "准备就绪", ForeColor = _dim, AutoSize = true, Location = new Point(98, 370), BackColor = Color.Transparent };
-            _install = new FluentButton { Text = "安装 WinUI 3", Location = new Point(404, 402), Size = new Size(154, 38), Accent = true };
-            _install.Click += (s, e) => StartInstall();
-            _close = new FluentButton { Text = "取消", Location = new Point(298, 402), Size = new Size(94, 38) };
+            _desktop = new FluentCheck("创建桌面快捷方式", 246, !_noDesktop);
+            _autostart = new FluentCheck("开机自启动共享 Agent", 282, !_noAutoStart);
+            _launch = new FluentCheck("安装完成后启动 WinUI 3 原生版", 318, !_noRun);
+
+            _bar = new FluentProgress { Location = new Point(100, 370), Size = new Size(500, 6), Value = 0 };
+            _status = TextLabel("准备就绪 · 默认以管理员身份运行", new Font("Microsoft YaHei UI", 8.5F), _dim, new Point(100, 384), new Size(500, 18));
+
+            _close = new FluentButton { Text = "取消", Location = new Point(332, 438), Size = new Size(100, 40) };
             _close.Click += (s, e) => Close();
-            var x = new FluentButton { Text = "✕", Location = new Point(612, 14), Size = new Size(32, 30), Flat = true };
-            x.Click += (s, e) => Close();
+            _install = new FluentButton { Text = "安装 WinUI 3", Location = new Point(444, 438), Size = new Size(168, 40), Accent = true };
+            _install.Click += (s, e) => StartInstall();
+            _x = new FluentButton { Text = "✕", Location = new Point(650, 16), Size = new Size(34, 32), Flat = true };
+            _x.Click += (s, e) => Close();
 
-            _content.Controls.AddRange(new Control[] { brand, sub, badge, _step, desc, target, _desktop, _autostart, _launch, _bar, _status, _install, _close, x });
-            // custom-drawn logo tile
-            var logo = new Panel { Location = new Point(32, 30), Size = new Size(52, 52), BackColor = Color.Transparent };
-            logo.Paint += (s, e) =>
-            {
-                var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
-                using (var b = new SolidBrush(Color.FromArgb(9, 18, 15))) FillRound(g, b, new Rectangle(0, 0, 52, 52), 12);
-                using (var p = new Pen(Color.FromArgb(232, 198, 132), 2.2f))
-                {
-                    var pts = new[] { new PointF(26, 7), new PointF(44, 17), new PointF(44, 35), new PointF(26, 45), new PointF(8, 35), new PointF(8, 17) };
-                    g.DrawPolygon(p, pts);
-                }
-                using (var f = new Font("Georgia", 20F, FontStyle.Bold)) using (var b = new SolidBrush(Color.FromArgb(240, 226, 190)))
-                    g.DrawString("G", f, b, 14, 12);
-                using (var b = new SolidBrush(_accent)) g.FillEllipse(b, 37, 24, 7, 7);
-            };
-            _content.Controls.Add(logo);
-            _launch.Visible = true;
+            _content.Controls.AddRange(new Control[] { logo, brand, sub, badge, _step, desc, target, _desktop, _autostart, _launch, _bar, _status, _close, _install, _x });
         }
 
-        CheckBox Check(string text, int y, bool value)
+        Label TextLabel(string text, Font font, Color color, Point location, Size size)
         {
-            var c = new CheckBox
-            {
-                Text = text, Checked = value, AutoSize = true, Location = new Point(98, y),
-                ForeColor = Color.FromArgb(214, 224, 218), BackColor = Color.Transparent, FlatStyle = FlatStyle.Flat,
-            };
-            return c;
+            var l = new Label { Text = text, Font = font, ForeColor = color, Location = location, Size = size, BackColor = Color.Transparent, AutoSize = false };
+            HookDrag(l);
+            return l;
+        }
+
+        void HookDrag(Control c)
+        {
+            c.MouseDown += (s, e) => { if (e.Button == MouseButtons.Left) { ReleaseCapture(); SendMessage(Handle, 0xA1, 0x2, 0); } };
         }
 
         void PaintBackdrop(object s, PaintEventArgs e)
         {
             var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
             using (var b = new LinearGradientBrush(new Rectangle(0, 0, Width, Height), _bg1, _bg2, 35f)) g.FillRectangle(b, ClientRectangle);
-            using (var b = new SolidBrush(Color.FromArgb(26, 96, 205, 255))) g.FillEllipse(b, 430, -120, 340, 340);
-            using (var b = new SolidBrush(Color.FromArgb(16, 232, 198, 132))) g.FillEllipse(b, -120, 300, 300, 300);
+            using (var b = new SolidBrush(Color.FromArgb(24, 96, 205, 255))) g.FillEllipse(b, 470, -130, 360, 360);
+            using (var b = new SolidBrush(Color.FromArgb(16, 232, 198, 132))) g.FillEllipse(b, -130, 330, 320, 320);
             using (var p = new Pen(Color.FromArgb(40, 96, 205, 255), 1f)) g.DrawRectangle(p, 0, 0, Width - 1, Height - 1);
-            using (var p = new Pen(Color.FromArgb(45, 160, 200, 185), 1f)) g.DrawLine(p, 32, 96, Width - 32, 96);
-            using (var p = new Pen(Color.FromArgb(38, 160, 200, 185), 1f)) g.DrawLine(p, 32, 342, Width - 32, 342);
+            using (var p = new Pen(Color.FromArgb(42, 160, 200, 185), 1f))
+            {
+                g.DrawLine(p, 34, 92, Width - 34, 92);
+                g.DrawLine(p, 34, 354, Width - 34, 354);
+            }
+        }
+
+        void PaintLogo(object s, PaintEventArgs e)
+        {
+            var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var b = new SolidBrush(Color.FromArgb(9, 18, 15))) FillRound(g, b, new Rectangle(0, 0, 50, 50), 12);
+            using (var p = new Pen(Color.FromArgb(232, 198, 132), 2.2f))
+            {
+                var pts = new[] { new PointF(25, 6), new PointF(42, 16), new PointF(42, 34), new PointF(25, 44), new PointF(8, 34), new PointF(8, 16) };
+                g.DrawPolygon(p, pts);
+            }
+            using (var f = new Font("Georgia", 19F, FontStyle.Bold)) using (var b = new SolidBrush(Color.FromArgb(240, 226, 190)))
+                g.DrawString("G", f, b, 13, 11);
+            using (var b = new SolidBrush(_accent)) g.FillEllipse(b, 35, 23, 7, 7);
         }
 
         static void FillRound(Graphics g, Brush b, Rectangle r, int radius)
@@ -433,10 +455,19 @@ namespace GaswWinUI3Setup
             }
         }
 
+        void SetOptionsEnabled(bool enabled)
+        {
+            _desktop.Enabled = enabled; _autostart.Enabled = enabled; _launch.Enabled = enabled;
+            _close.Enabled = enabled;
+            _desktop.Invalidate(); _autostart.Invalidate(); _launch.Invalidate();
+        }
+
         void StartInstall()
         {
+            if (_installing) return;
             _installing = true;
-            _install.Enabled = false; _close.Enabled = false; _desktop.Enabled = false; _autostart.Enabled = false; _launch.Enabled = false;
+            _install.Enabled = false;
+            SetOptionsEnabled(false);
             _step.Text = "2 / 2 · 正在安装";
             _status.Text = "开始安装…";
             var t = new Thread(() =>
@@ -451,7 +482,6 @@ namespace GaswWinUI3Setup
                     _installing = false;
                     if (ok)
                     {
-                        _done = true;
                         _bar.Value = 100;
                         _step.Text = "完成";
                         _status.Text = "安装完成 · Agent 与数据已共享保留";
@@ -464,8 +494,11 @@ namespace GaswWinUI3Setup
                     else
                     {
                         _step.Text = "1 / 2 · 安装选项";
-                        _status.Text = "安装失败，详见日志 " + Program.LogPath;
-                        _install.Enabled = true; _close.Enabled = true; _desktop.Enabled = true; _autostart.Enabled = true; _launch.Enabled = true;
+                        _status.Text = "安装失败 · 日志：" + Program.LogPath;
+                        _install.Enabled = true;
+                        _close.Enabled = true;
+                        _desktop.Enabled = true; _autostart.Enabled = true; _launch.Enabled = true;
+                        _desktop.Invalidate(); _autostart.Invalidate(); _launch.Invalidate();
                     }
                 }));
             });
@@ -485,6 +518,87 @@ namespace GaswWinUI3Setup
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
     }
 
+    internal sealed class FluentCheck : Control
+    {
+        public bool Checked { get; private set; }
+        bool _hover;
+        public FluentCheck(string text, int y, bool value)
+        {
+            Text = text; Checked = value;
+            Location = new Point(100, y); Size = new Size(500, 28);
+            Font = new Font("Microsoft YaHei UI", 9.5F);
+            Cursor = Cursors.Hand;
+            TabStop = true;
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            MouseEnter += (s, e) => { _hover = true; Invalidate(); };
+            MouseLeave += (s, e) => { _hover = false; Invalidate(); };
+            Click += (s, e) => { if (Enabled) { Checked = !Checked; Invalidate(); } };
+            KeyDown += (s, e) => { if (e.KeyCode == Keys.Space || e.KeyCode == Keys.Enter) { if (Enabled) { Checked = !Checked; Invalidate(); } e.Handled = true; } };
+        }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
+            var alpha = Enabled ? 255 : 90;
+            var box = new Rectangle(0, 4, 18, 18);
+            using (var path = Round(new Rectangle(0, 4, 18, 18), 4))
+            {
+                using (var fill = new SolidBrush(Checked ? Color.FromArgb(alpha, 96, 205, 255) : Color.FromArgb(alpha, 22, 44, 38))) g.FillPath(fill, path);
+                using (var pen = new Pen(Checked ? Color.FromArgb(alpha, 96, 205, 255) : Color.FromArgb(alpha, 122, 147, 138), 1.4f)) g.DrawPath(pen, path);
+            }
+            if (Checked)
+            {
+                using (var pen = new Pen(Color.FromArgb(alpha, 8, 20, 16), 2.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                    g.DrawLines(pen, new[] { new PointF(4.5f, 13.2f), new PointF(8.0f, 16.6f), new PointF(13.6f, 9.6f) });
+            }
+            var fore = Enabled ? (Checked ? Color.FromArgb(228, 236, 231) : Color.FromArgb(200, 212, 205)) : Color.FromArgb(120, 140, 133);
+            TextRenderer.DrawText(g, Text, Font, new Rectangle(28, 0, Width - 28, Height), fore, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+            if (Focused && ShowFocusCues)
+            {
+                using (var pen = new Pen(Color.FromArgb(70, 96, 205, 255), 1f)) g.DrawRectangle(pen, 26, 4, Width - 30, Height - 8);
+            }
+        }
+        static GraphicsPath Round(Rectangle r, int radius)
+        {
+            var path = new GraphicsPath(); var d = radius * 2;
+            path.AddArc(r.X, r.Y, d, d, 180, 90); path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            path.CloseFigure(); return path;
+        }
+    }
+
+    internal sealed class FluentProgress : Control
+    {
+        int _value;
+        public int Value { get => _value; set { _value = Math.Max(0, Math.Min(100, value)); Invalidate(); } }
+        public FluentProgress()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+        }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var track = new SolidBrush(Color.FromArgb(46, 74, 67))) Fill(g, track, new Rectangle(0, 0, Width, Height), Height);
+            if (_value > 0)
+            {
+                var w = Math.Max(Height, (int)Math.Round(Width * (_value / 100.0)));
+                using (var fill = new SolidBrush(Color.FromArgb(96, 205, 255))) Fill(g, fill, new Rectangle(0, 0, Math.Min(Width, w), Height), Height);
+            }
+        }
+        static void Fill(Graphics g, Brush b, Rectangle r, int radius)
+        {
+            using (var path = new GraphicsPath())
+            {
+                var d = Math.Min(radius * 2, Math.Min(r.Width, r.Height) * 2);
+                if (d <= 0) { g.FillRectangle(b, r); return; }
+                path.AddArc(r.X, r.Y, d, d, 180, 90); path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+                path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+                path.CloseFigure(); g.FillPath(b, path);
+            }
+        }
+    }
+
     internal sealed class FluentButton : Button
     {
         public bool Accent;
@@ -494,9 +608,11 @@ namespace GaswWinUI3Setup
         {
             FlatStyle = FlatStyle.Flat;
             FlatAppearance.BorderSize = 0;
+            UseVisualStyleBackColor = false;
             Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Bold);
             Cursor = Cursors.Hand;
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
             MouseEnter += (s, e) => { _hover = true; Invalidate(); };
             MouseLeave += (s, e) => { _hover = false; Invalidate(); };
         }
@@ -505,19 +621,26 @@ namespace GaswWinUI3Setup
             var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
             var rect = new Rectangle(0, 0, Width - 1, Height - 1);
             Color back, fore;
-            if (Flat) { back = _hover ? Color.FromArgb(40, 255, 255, 255) : Color.Transparent; fore = Color.FromArgb(220, 230, 224); }
-            else if (Accent) { back = _hover ? Color.FromArgb(130, 220, 255) : Color.FromArgb(96, 205, 255); fore = Color.FromArgb(8, 16, 13); }
-            else { back = _hover ? Color.FromArgb(40, 70, 80, 76) : Color.FromArgb(24, 46, 54, 51); fore = Color.FromArgb(222, 232, 226); }
-            using (var path = new GraphicsPath())
+            if (Flat) { back = _hover ? Color.FromArgb(38, 255, 255, 255) : Color.Transparent; fore = Enabled ? Color.FromArgb(214, 226, 220) : Color.FromArgb(120, 140, 133); }
+            else if (Accent) { back = !Enabled ? Color.FromArgb(80, 120, 130, 126) : (_hover ? Color.FromArgb(130, 220, 255) : Color.FromArgb(96, 205, 255)); fore = Color.FromArgb(8, 16, 13); }
+            else { back = !Enabled ? Color.FromArgb(28, 46, 50, 47) : (_hover ? Color.FromArgb(44, 70, 80, 76) : Color.FromArgb(24, 46, 54, 51)); fore = Enabled ? Color.FromArgb(222, 232, 226) : Color.FromArgb(120, 140, 133); }
+            if (back != Color.Transparent)
             {
-                int r = 6, d = r * 2;
-                path.AddArc(rect.X, rect.Y, d, d, 180, 90); path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
-                path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90); path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
-                path.CloseFigure();
-                if (back != Color.Transparent) using (var b = new SolidBrush(back)) g.FillPath(b, path);
-                if (!Accent && !Flat) using (var p = new Pen(Color.FromArgb(70, 120, 150, 140), 1f)) g.DrawPath(p, path);
+                using (var path = Round(rect, 8)) using (var b = new SolidBrush(back)) g.FillPath(b, path);
+                if (!Accent && !Flat) using (var path = Round(rect, 8)) using (var p = new Pen(Color.FromArgb(70, 120, 150, 140), 1f)) g.DrawPath(p, path);
             }
-            TextRenderer.DrawText(g, Text, Font, ClientRectangle, fore, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            TextRenderer.DrawText(g, Text, Font, ClientRectangle, fore, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+            if (Focused && ShowFocusCues)
+            {
+                using (var path = Round(new Rectangle(3, 3, Width - 7, Height - 7), 6)) using (var p = new Pen(Color.FromArgb(110, 96, 205, 255), 1f)) g.DrawPath(p, path);
+            }
+        }
+        static GraphicsPath Round(Rectangle r, int radius)
+        {
+            var path = new GraphicsPath(); var d = Math.Min(radius * 2, Math.Min(r.Width, r.Height));
+            path.AddArc(r.X, r.Y, d, d, 180, 90); path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            path.CloseFigure(); return path;
         }
     }
 }

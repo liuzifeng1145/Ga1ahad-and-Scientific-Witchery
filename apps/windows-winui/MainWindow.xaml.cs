@@ -21,6 +21,13 @@ public sealed partial class MainWindow : Window
 
         AppWindow.Title = "Ga1ahad and Scientific Witchery · WinUI 3";
         AppWindow.Resize(new SizeInt32(1280, 840));
+        try
+        {
+            // Window / taskbar icon (unpackaged installer and MSIX both ship Assets\AppIcon.ico).
+            var iconPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
+            if (System.IO.File.Exists(iconPath)) AppWindow.SetIcon(iconPath);
+        }
+        catch { }
 
         Nav.SelectedItem = NavOverview;
         if (ContentFrame.CurrentSourcePageType != typeof(OverviewPage)) ContentFrame.Navigate(typeof(OverviewPage));
