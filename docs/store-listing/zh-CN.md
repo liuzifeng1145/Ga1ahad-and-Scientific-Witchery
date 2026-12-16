@@ -87,7 +87,7 @@ https://site.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/
 
 ## 类别建议
 主类别：开发人员工具（Developer tools）→ 子类别：实用工具（Utilities）
-次要类别（可选）：实用工具和工具（Utilities + tools）；若次要类别强制子类别，优先留空，必须选时选「备份和管理（Backup + manage）」。
+辅助类别（可选）：实用程序 + 工具（Utilities + tools）；若次要类别强制子类别，优先留空，必须选时选「备份 + 管理（Backup + manage）」。
 理由：官方 Utilities + tools 的子类别只有 Backup + manage / File managers，都不贴切；Developer tools 下的 Utilities 子类别更贴合系统监控/进程/诊断工具，Store 同类应用 Radiograph、Smart System Monitor 也归在 Developer tools。
 
 ## 搜索词建议（官方限制：每条 ≤30 字符，最多 7 条，合计最多 21 个不同单词）

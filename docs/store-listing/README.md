@@ -27,7 +27,7 @@
 - **支持 URL**：`https://site.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/`（英文页 `/en/`）
 - **系统要求**：Windows 10 1809（17763）x64 及以上；推荐 Windows 11；包内自带 .NET 8；需本机运行 Agent
 - **年龄分级**：所有人 / 3+；无广告、无内购、无公共社交
-- **类别**：开发人员工具（Developer tools）→ 子类别：实用工具（Utilities）；次要类别可选 Utilities + tools
+- **类别**：开发人员工具（Developer tools）→ 子类别：实用工具（Utilities）；辅助类别可选 实用程序 + 工具（Utilities + tools）
 - **搜索词**：每条 ≤30 字符、最多 7 条、合计 ≤21 个不同单词
 
 ## PC 商店徽标（PNG，已按截图尺寸生成）
