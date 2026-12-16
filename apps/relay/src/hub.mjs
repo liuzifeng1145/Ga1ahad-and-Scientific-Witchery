@@ -656,7 +656,12 @@ export class Hub {
         this._sendError(peer, 'bad_request', 'step must be a positive number', id);
         return;
       }
-      step = Math.max(this.config.retention.historyStepSec, Math.min(3600, Math.round(value)));
+      // The ring coarsens 1 h / 6 h / 24 h windows to 5 s / 20 s / 60 s and caps
+      // the step to the window (Agent BuildHistory parity); bound the raw request here.
+      step = Math.max(
+        this.config.retention.historyStepSec,
+        Math.min(this.config.retention.historySec, Math.round(value)),
+      );
     }
 
     const answer = runtime.history.query({ seconds, step, nowSec: this.now() / 1000 });

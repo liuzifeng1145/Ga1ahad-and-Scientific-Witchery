@@ -515,13 +515,30 @@ namespace GASW.Sensors
             var metrics = BuildMetrics(merged, values);
             double cpu = MetricNum(metrics, "cpu", "load");
             double gpu = MetricNum(metrics, "gpu", "load");
-            double memUsedBytes = 0;
+            double memUsedBytes = 0, memPct = 0;
             var mem = metrics["memory"] as Dictionary<string, object>;
-            if (mem != null) memUsedBytes = Json.Num(mem, "used");
-            double temp = MetricNum(metrics, "cpu", "temp");
+            if (mem != null)
+            {
+                // metrics.memory.total is a long and used may be a long (AIDA) or double
+                // (native), so convert explicitly instead of Json.Num (which only reads double).
+                object rawUsed, rawTotal;
+                double memTotalBytes = 0;
+                if (mem.TryGetValue("used", out rawUsed) && rawUsed != null)
+                {
+                    try { memUsedBytes = Convert.ToDouble(rawUsed, CultureInfo.InvariantCulture); } catch { }
+                }
+                if (mem.TryGetValue("total", out rawTotal) && rawTotal != null)
+                {
+                    try { memTotalBytes = Convert.ToDouble(rawTotal, CultureInfo.InvariantCulture); } catch { }
+                }
+                if (memTotalBytes > 0)
+                    memPct = Math.Max(0, Math.Min(100, memUsedBytes * 100.0 / memTotalBytes));
+            }
+            double cpuTemp = MetricNum(metrics, "cpu", "temp");
+            double gpuTemp = MetricNum(metrics, "gpu", "temp");
             double down = MetricNum(metrics, "network", "downBps");
             double up = MetricNum(metrics, "network", "upBps");
-            _history.Add(Util.Now(), cpu, gpu, memUsedBytes, temp, down, up);
+            _history.Add(Util.Now(), cpu, gpu, memUsedBytes, memPct, cpuTemp, gpuTemp, down, up);
             _seq++;
 
             CheckAlerts(metrics, values);
@@ -704,6 +721,8 @@ namespace GASW.Sensors
             metrics["storage"] = storage;
             metrics["storageEvents"] = _native.StorageEvents.Cast<object>().ToList();
             metrics["deviceEvents"] = _native.DeviceEvents.Cast<object>().ToList();
+            // Hotplug state: only devices connected right now (rebuilt on the 2 s PnP poll).
+            metrics["externalDevices"] = _native.ExternalDevices.Cast<object>().ToList();
 
             // Network throughput must be per-interface: on multi-NIC machines the
             // aggregate picks up the wrong adapter (or an idle one). NativeProvider
@@ -1059,14 +1078,17 @@ namespace GASW.Sensors
 
         public Dictionary<string, object> BuildHistory(int seconds, int step)
         {
-            if (seconds <= 0) seconds = 3600;
-            if (step <= 0) step = 5;
+            // 时间轴标准：1 h / 6 h / 24 h。步长按点数上限自动抬升：
+            // 1 h → 5 s（约 720 点）、6 h → 20 s（约 1080 点）、24 h → 60 s（约 1440 点）；更粗的步长按请求保留。
+            seconds = History.NormalizeWindow(seconds);
+            step = History.NormalizeStep(seconds, step);
             var series = _history.Series(seconds, step);
+            double now = Util.Now();
             return Json.O(
                 "type", "history",
                 "step", step,
-                "to", Math.Round(Util.Now(), 0),
-                "from", Math.Round(Util.Now() - seconds, 0),
+                "to", Math.Round(now, 0),
+                "from", Math.Round(now - seconds, 0),
                 "series", series);
         }
 

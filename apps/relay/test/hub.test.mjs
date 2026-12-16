@@ -154,10 +154,10 @@ test('history is answered from the relay ring without disturbing the agent', asy
   const viewer = await openViewer(env.relay, { token: env.token, deviceId: env.deviceId });
 
   const nowSec = Date.now() / 1000;
-  agent.ws.sendJson(makeTick({ seq: 1, ts: nowSec - 90, cpu: 10, gpu: 1, mem: 1000, temp: 40, gpuTemp: 30, down: 100, up: 10 }));
-  agent.ws.sendJson(makeTick({ seq: 2, ts: nowSec - 60, cpu: 20, gpu: 2, mem: 2000, temp: 41, gpuTemp: 30, down: 200, up: 20 }));
-  agent.ws.sendJson(makeTick({ seq: 3, ts: nowSec - 30, cpu: 30, gpu: 3, mem: 3000, temp: 42, gpuTemp: 30, down: 300, up: 30 }));
-  agent.ws.sendJson(makeTick({ seq: 4, ts: nowSec, cpu: 40, gpu: 4, mem: 4000, temp: 43, gpuTemp: 30, down: 400, up: 40 }));
+  agent.ws.sendJson(makeTick({ seq: 1, ts: nowSec - 90, cpu: 10, gpu: 1, mem: 1000, memTotal: 100000, temp: 40, gpuTemp: 30, down: 100, up: 10 }));
+  agent.ws.sendJson(makeTick({ seq: 2, ts: nowSec - 60, cpu: 20, gpu: 2, mem: 2000, memTotal: 100000, temp: 41, gpuTemp: 80, down: 200, up: 20 }));
+  agent.ws.sendJson(makeTick({ seq: 3, ts: nowSec - 30, cpu: 30, gpu: 3, mem: 3000, memTotal: 100000, temp: 42, gpuTemp: 30, down: 300, up: 30 }));
+  agent.ws.sendJson(makeTick({ seq: 4, ts: nowSec, cpu: 40, gpu: 4, mem: 4000, memTotal: 100000, temp: 43, gpuTemp: 40, down: 400, up: 40 }));
   await flush(agent);
 
   viewer.ws.sendJson({ type: 'request', id: 'h1', what: 'history', seconds: 300, step: 5 });
@@ -166,10 +166,47 @@ test('history is answered from the relay ring without disturbing the agent', asy
   assert.equal(history.step, 5);
   assert.equal(typeof history.from, 'number');
   assert.equal(typeof history.to, 'number');
+  assert.equal(history.to - history.from, 300, 'from/to span the requested 5 min window');
   assert.equal(history.series.cpu.length, 4);
   assert.deepEqual(history.series.cpu, [10, 20, 30, 40]);
+  assert.deepEqual(history.series.mem, [1000, 2000, 3000, 4000]);
+  assert.deepEqual(history.series.memPct, [1, 2, 3, 4]);
+  // Tick 2 runs the GPU hotter (80 °C) than the CPU (41 °C): the legacy temp key
+  // must stay CPU temperature, with tempGpu tracked separately.
   assert.deepEqual(history.series.temp, [40, 41, 42, 43]);
+  assert.deepEqual(history.series.tempCpu, [40, 41, 42, 43]);
+  assert.deepEqual(history.series.tempGpu, [30, 80, 30, 40]);
   assert.deepEqual(history.series.netDown, [100, 200, 300, 400]);
+  assert.deepEqual(Object.keys(history.series), [
+    'cpu',
+    'gpu',
+    'mem',
+    'memPct',
+    'temp',
+    'tempCpu',
+    'tempGpu',
+    'netDown',
+    'netUp',
+  ]);
+
+  // Windows/steps follow the Agent: 1 h -> 5 s, 6 h -> 20 s, 24 h -> 60 s; coarser steps kept.
+  viewer.ws.sendJson({ type: 'request', id: 'h6', what: 'history', seconds: 21_600 });
+  const sixHours = await nextOfType(viewer.ws, 'history');
+  assert.equal(sixHours.reply, 'h6');
+  assert.equal(sixHours.step, 20, '6 h window auto-coarsens to 20 s');
+  assert.equal(sixHours.to - sixHours.from, 21_600, 'from/to span the requested 6 h window');
+
+  viewer.ws.sendJson({ type: 'request', id: 'h24', what: 'history', seconds: 86_400, step: 5 });
+  const day = await nextOfType(viewer.ws, 'history');
+  assert.equal(day.step, 60, '24 h window auto-coarsens to 60 s');
+  assert.equal(day.to - day.from, 86_400, 'from/to span the requested 24 h window');
+  assert.ok(day.series.tempGpu.length > 0);
+  assert.equal('externalDevices' in day.series, false, 'hotplug state is not historical');
+
+  viewer.ws.sendJson({ type: 'request', id: 'h24w', what: 'history', seconds: 86_400, step: 120 });
+  const dayWide = await nextOfType(viewer.ws, 'history');
+  assert.equal(dayWide.step, 120, 'coarser requested step is honoured');
+  assert.equal(dayWide.to - dayWide.from, 86_400);
 
   const forwarded = await agent.ws.idle(150, (frame) => frame.type === 'message' && frame.json?.type === 'request');
   assert.equal(forwarded, true, 'history never reaches the agent');
@@ -178,6 +215,38 @@ test('history is answered from the relay ring without disturbing the agent', asy
   const badRequest = await nextOfType(viewer.ws, 'error');
   assert.equal(badRequest.code, 'bad_request');
   assert.equal(badRequest.reply, 'h2');
+
+  viewer.ws.sendJson({ type: 'request', id: 'h3', what: 'history', seconds: 300, step: 'soon' });
+  const badStep = await nextOfType(viewer.ws, 'error');
+  assert.equal(badStep.code, 'bad_request');
+  assert.equal(badStep.reply, 'h3');
+});
+
+test('tick forwarding keeps metrics.externalDevices and history leaves it out', async (t) => {
+  const env = await setup(t);
+  const agent = await openAgent(env.relay, { token: env.deviceToken, deviceId: env.deviceId });
+  const viewer = await openViewer(env.relay, { token: env.token, deviceId: env.deviceId });
+  const externalDevices = [
+    { kind: 'gamepad', name: 'Xbox Wireless Controller', detail: 'Bluetooth LE', id: 'gamepad:bt:D5D721CE4F60' },
+    { kind: 'storage', name: 'SanDisk', detail: 'D: · 64 GB', id: 'storage:D:' },
+  ];
+  const tick = makeTick({ seq: 7, cpu: 21 });
+  tick.metrics.externalDevices = externalDevices;
+
+  agent.ws.sendJson(tick);
+  const live = await nextOfType(viewer.ws, 'tick');
+  assert.equal(live.seq, 7);
+  assert.deepEqual(live.metrics.externalDevices, externalDevices);
+  assert.deepEqual(live.metrics, tick.metrics, 'the relay forwards tick metrics untouched');
+
+  const devices = await api(env.relay, 'GET', '/devices', { token: env.token });
+  assert.deepEqual(devices.body[0].latestTick.metrics.externalDevices, externalDevices);
+  const one = await api(env.relay, 'GET', `/devices/${env.deviceId}`, { token: env.token });
+  assert.deepEqual(one.body.tick.metrics.externalDevices, externalDevices);
+
+  viewer.ws.sendJson({ type: 'request', id: 'h-now', what: 'history', seconds: 300, step: 5 });
+  const history = await nextOfType(viewer.ws, 'history');
+  assert.equal(history.series.externalDevices, undefined, 'the hotplug list is current state only');
 });
 
 test('requests and commands are forwarded to the agent and replies routed back', async (t) => {
@@ -367,8 +436,8 @@ test('history rings are flushed on shutdown and restored on restart', async (t) 
   const claimed = await claimDevice(first, login.token, { name: 'X79 WORKSTATION' });
   const agent = await openAgent(first, { token: claimed.deviceToken, deviceId: claimed.deviceId });
   const nowSec = Date.now() / 1000;
-  agent.ws.sendJson(makeTick({ seq: 1, ts: nowSec - 60, cpu: 11, gpuTemp: 30 }));
-  agent.ws.sendJson(makeTick({ seq: 2, ts: nowSec - 30, cpu: 22, gpuTemp: 30 }));
+  agent.ws.sendJson(makeTick({ seq: 1, ts: nowSec - 60, cpu: 11, gpuTemp: 71 }));
+  agent.ws.sendJson(makeTick({ seq: 2, ts: nowSec - 30, cpu: 22, gpuTemp: 71 }));
   await flush(agent);
 
   const historyFile = path.join(dataDir, 'history', `${claimed.deviceId}.json`);
@@ -377,15 +446,24 @@ test('history rings are flushed on shutdown and restored on restart', async (t) 
 
   await first.stop({ keepData: true });
   const persisted = JSON.parse(await readFile(historyFile, 'utf8'));
+  assert.equal(persisted.v, 2);
   assert.equal(persisted.stepSec, 5);
   assert.equal(persisted.samples.length, 2);
+  assert.equal(persisted.samples[0].length, 10, 'v2 rows carry memPct/tempCpu/tempGpu after the v1 columns');
 
   second = await startRelay({ dataDir });
   const viewer = await openViewer(second, { token: login.token, deviceId: claimed.deviceId });
   viewer.ws.sendJson({ type: 'request', id: 'h1', what: 'history', seconds: 300, step: 5 });
   const history = await nextOfType(viewer.ws, 'history');
   assert.deepEqual(history.series.cpu, [11, 22]);
+  // CPU temp is 57 °C, GPU temp is 71 °C: the legacy key stays CPU-only across a restart.
   assert.deepEqual(history.series.temp, [57, 57]);
+  assert.deepEqual(history.series.tempCpu, [57, 57]);
+  assert.deepEqual(history.series.tempGpu, [71, 71]);
+  assert.ok(
+    history.series.memPct.every((value) => typeof value === 'number' && value > 0 && value < 100),
+    'memPct survives the round trip as a percentage',
+  );
 });
 
 test('graceful shutdown sends close 1001 to peers', async (t) => {

@@ -6,7 +6,7 @@ namespace GASW.Core
     public struct HistorySample
     {
         public double T;
-        public float Cpu, Gpu, MemUsed, Temp, Down, Up;
+        public float Cpu, Gpu, MemUsed, MemPct, Temp, TempCpu, TempGpu, Down, Up;
     }
 
     /// <summary>
@@ -17,6 +17,8 @@ namespace GASW.Core
     {
         public const int Capacity = 86400;       // 24 h @ 1 Hz
         public const double SampleSeconds = 1.0; // 历史采样标准：每 1 秒一个点
+        public const int MaxWindowSeconds = 86400; // 历史时间轴上限：24 h
+        public const int HistoryStepSec = 5;       // 基础步长；6 h / 24 h 窗口按点数上限自动抬升
 
         readonly HistorySample[] _buf = new HistorySample[Capacity];
         readonly object _gate = new object();
@@ -25,7 +27,8 @@ namespace GASW.Core
 
         public int Count { get { lock (_gate) return _count; } }
 
-        public void Add(double t, double cpu, double gpu, double memUsed, double temp, double down, double up)
+        public void Add(double t, double cpu, double gpu, double memUsed, double memPct,
+                        double cpuTemp, double gpuTemp, double down, double up)
         {
             var s = new HistorySample
             {
@@ -33,7 +36,10 @@ namespace GASW.Core
                 Cpu = (float)Clean(cpu),
                 Gpu = (float)Clean(gpu),
                 MemUsed = (float)Clean(memUsed),
-                Temp = (float)Clean(temp),
+                MemPct = (float)Clean(memPct),
+                TempCpu = (float)Clean(cpuTemp),
+                TempGpu = (float)Clean(gpuTemp),
+                Temp = (float)Clean(cpuTemp), // 旧字段保持 = CPU 温度
                 Down = (float)Clean(down),
                 Up = (float)Clean(up),
             };
@@ -69,16 +75,39 @@ namespace GASW.Core
             return list;
         }
 
+        static readonly string[] SeriesKeys =
+        {
+            "cpu", "gpu", "mem", "memPct", "temp", "tempCpu", "tempGpu", "netDown", "netUp",
+        };
+
+        /// <summary>Supported history windows (1 h / 6 h / 24 h), clamped to the 24 h ring.</summary>
+        public static int NormalizeWindow(int seconds)
+        {
+            if (seconds <= 0) return 3600;
+            return seconds > MaxWindowSeconds ? MaxWindowSeconds : seconds;
+        }
+
+        /// <summary>
+        /// Keep history payloads bounded while preserving the fixed 1 Hz ring:
+        /// 1 h → 5 s (~720 pts), 6 h → 20 s (~1080 pts), 24 h → 60 s (1440 pts).
+        /// A coarser requested step is honoured; a finer one is raised to the window minimum.
+        /// The newest sample is included, so a window can yield one extra leading bucket.
+        /// </summary>
+        public static int NormalizeStep(int seconds, int step)
+        {
+            if (seconds <= 0) seconds = 3600;
+            int min = seconds <= 3600 ? HistoryStepSec : seconds <= 21600 ? 20 : 60;
+            if (step < min) step = min;
+            if (step > seconds) step = seconds;
+            return step < 1 ? 1 : step;
+        }
+
         /// <summary>Downsample into fixed buckets of <paramref name="stepSec"/>, averaging each bucket.</summary>
         public Dictionary<string, List<object>> Series(int seconds, int stepSec)
         {
             if (stepSec < 1) stepSec = 1;
-            var cpu = new List<object>();
-            var gpu = new List<object>();
-            var mem = new List<object>();
-            var temp = new List<object>();
-            var down = new List<object>();
-            var up = new List<object>();
+            var series = new Dictionary<string, List<object>>(StringComparer.Ordinal);
+            foreach (var key in SeriesKeys) series[key] = new List<object>();
 
             List<HistorySample> samples;
             lock (_gate) samples = TailLocked(seconds);
@@ -87,39 +116,45 @@ namespace GASW.Core
             {
                 double bucketStart = Math.Floor(samples[0].T / stepSec) * stepSec;
                 int n = 0;
-                double sc = 0, sg = 0, sm = 0, st = 0, sd = 0, su = 0;
+                var sums = new double[SeriesKeys.Length];
                 foreach (var s in samples)
                 {
                     while (s.T >= bucketStart + stepSec)
                     {
-                        Emit(cpu, gpu, mem, temp, down, up, n, sc, sg, sm, st, sd, su);
-                        n = 0; sc = sg = sm = st = sd = su = 0;
+                        Emit(series, n, sums);
+                        n = 0;
+                        Array.Clear(sums, 0, sums.Length);
                         bucketStart += stepSec;
                     }
                     n++;
-                    sc += s.Cpu; sg += s.Gpu; sm += s.MemUsed; st += s.Temp; sd += s.Down; su += s.Up;
+                    sums[0] += s.Cpu;
+                    sums[1] += s.Gpu;
+                    sums[2] += s.MemUsed;
+                    sums[3] += s.MemPct;
+                    sums[4] += s.Temp;    // 旧 temp 键 = CPU 温度
+                    sums[5] += s.TempCpu;
+                    sums[6] += s.TempGpu;
+                    sums[7] += s.Down;
+                    sums[8] += s.Up;
                 }
-                if (n > 0) Emit(cpu, gpu, mem, temp, down, up, n, sc, sg, sm, st, sd, su);
+                if (n > 0) Emit(series, n, sums);
             }
 
-            return new Dictionary<string, List<object>>
-            {
-                { "cpu", cpu }, { "gpu", gpu }, { "mem", mem },
-                { "temp", temp }, { "netDown", down }, { "netUp", up },
-            };
+            return series;
         }
 
-        static void Emit(List<object> cpu, List<object> gpu, List<object> mem, List<object> temp,
-                         List<object> down, List<object> up, int n, double sc, double sg, double sm,
-                         double st, double sd, double su)
+        static void Emit(Dictionary<string, List<object>> series, int n, double[] sums)
         {
             if (n == 0) return;
-            cpu.Add(Math.Round(sc / n, 1));
-            gpu.Add(Math.Round(sg / n, 1));
-            mem.Add(Math.Round(sm / n, 1));
-            temp.Add(Math.Round(st / n, 1));
-            down.Add(Math.Round(sd / n, 0));
-            up.Add(Math.Round(su / n, 0));
+            series["cpu"].Add(Math.Round(sums[0] / n, 1));
+            series["gpu"].Add(Math.Round(sums[1] / n, 1));
+            series["mem"].Add(Math.Round(sums[2] / n, 1));
+            series["memPct"].Add(Math.Round(sums[3] / n, 1));
+            series["temp"].Add(Math.Round(sums[4] / n, 1));
+            series["tempCpu"].Add(Math.Round(sums[5] / n, 1));
+            series["tempGpu"].Add(Math.Round(sums[6] / n, 1));
+            series["netDown"].Add(Math.Round(sums[7] / n, 0));
+            series["netUp"].Add(Math.Round(sums[8] / n, 0));
         }
 
         /// <summary>Compact trailing window used inside every tick frame.</summary>
@@ -131,7 +166,10 @@ namespace GASW.Core
                 "cpu", series["cpu"],
                 "gpu", series["gpu"],
                 "mem", series["mem"],
+                "memPct", series["memPct"],
                 "temp", series["temp"],
+                "tempCpu", series["tempCpu"],
+                "tempGpu", series["tempGpu"],
                 "netDown", series["netDown"],
                 "netUp", series["netUp"]);
         }

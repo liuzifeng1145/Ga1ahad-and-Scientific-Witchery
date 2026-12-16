@@ -8,6 +8,7 @@ using System.Management;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using GASW.Core;
 using Microsoft.Win32;
@@ -51,6 +52,7 @@ namespace GASW.Sensors
         readonly List<Dictionary<string, object>> _disks = new List<Dictionary<string, object>>();
         readonly List<Dictionary<string, object>> _storageEvents = new List<Dictionary<string, object>>();
         readonly List<Dictionary<string, object>> _deviceEvents = new List<Dictionary<string, object>>();
+        readonly List<Dictionary<string, object>> _externalDevices = new List<Dictionary<string, object>>();
         readonly HashSet<string> _usbIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         readonly Dictionary<string, string> _usbNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         bool _usbPrimed;
@@ -116,6 +118,7 @@ namespace GASW.Sensors
         public List<Dictionary<string, object>> Disks { get { lock (_gate) return new List<Dictionary<string, object>>(_disks); } }
         public List<Dictionary<string, object>> StorageEvents { get { lock (_gate) return new List<Dictionary<string, object>>(_storageEvents); } }
         public List<Dictionary<string, object>> DeviceEvents { get { lock (_gate) return new List<Dictionary<string, object>>(_deviceEvents); } }
+        public List<Dictionary<string, object>> ExternalDevices { get { lock (_gate) return new List<Dictionary<string, object>>(_externalDevices); } }
         public List<Dictionary<string, object>> Interfaces { get { lock (_gate) return new List<Dictionary<string, object>>(_ifaces); } }
         public List<Dictionary<string, object>> Fans { get { lock (_gate) return new List<Dictionary<string, object>>(_fans); } }
         public List<Dictionary<string, object>> Processes { get { lock (_gate) return new List<Dictionary<string, object>>(_processes); } }
@@ -477,6 +480,7 @@ namespace GASW.Sensors
                         list.Add(Json.O(
                             "id", name,
                             "label", label,
+                            "volumeLabel", drive.VolumeLabel ?? "",
                             "used", used,
                             "free", drive.TotalFreeSpace,
                             "total", total,
@@ -563,30 +567,47 @@ namespace GASW.Sensors
             }
         }
 
+        sealed class PnpEntity
+        {
+            public string Id = "", PnpId = "", Name = "", Status = "", PnpClass = "";
+            public int ErrorCode;
+        }
+
+        sealed class UsbDiskInfo
+        {
+            public int Index = -1;
+            public string DeviceId = "", Model = "", PnpId = "", InterfaceType = "";
+            public long Size;
+        }
+
+        const int MaxExternalDevices = 24;
+
+        // Bluetooth PNP ids carry the device address as DEV_<12 hex>, &0&<12 hex> or _REV&xxxx_<12 hex>.
+        static readonly Regex BtAddressRegex = new Regex(
+            @"(?:DEV_|&0&|_REV&[0-9A-F]{4}_)([0-9A-F]{12})", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        static readonly Regex BtDevRegex = new Regex(
+            @"^(BTHENUM|BTHLE)\\DEV_", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        static readonly Regex UsbVidPidRegex = new Regex(
+            @"VID_([0-9A-F]{4})&PID_([0-9A-F]{4})", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
         void RefreshUsbDevices()
         {
+            // One PnP snapshot per poll feeds all four external-device families.
+            // Win32_PnPEntity only enumerates devices that are present right now, so an
+            // unplugged / disconnected device disappears from the next snapshot.
+            var entities = ReadPnpEntities();
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            try
+            foreach (var e in entities)
             {
-                using (var searcher = new ManagementObjectSearcher(
-                    "SELECT DeviceID,Name,Status FROM Win32_PnPEntity WHERE PNPDeviceID LIKE 'USB%'"))
-                {
-                    foreach (ManagementObject mo in searcher.Get())
-                    {
-                        try
-                        {
-                            string id = Convert.ToString(mo["DeviceID"], CultureInfo.InvariantCulture);
-                            if (string.IsNullOrWhiteSpace(id)) continue;
-                            string name = Convert.ToString(mo["Name"], CultureInfo.InvariantCulture);
-                            seen.Add(id);
-                            names[id] = string.IsNullOrWhiteSpace(name) ? id : name;
-                        }
-                        finally { mo.Dispose(); }
-                    }
-                }
+                if (string.IsNullOrWhiteSpace(e.PnpId)) continue;
+                if (!e.PnpId.StartsWith("USB", StringComparison.OrdinalIgnoreCase)) continue;
+                string id = string.IsNullOrWhiteSpace(e.Id) ? e.PnpId : e.Id;
+                seen.Add(id);
+                names[id] = string.IsNullOrWhiteSpace(e.Name) ? id : e.Name;
             }
-            catch { }
+
+            var external = BuildExternalDevices(Disks, entities);
 
             lock (_gate)
             {
@@ -611,7 +632,494 @@ namespace GASW.Sensors
                 _usbNames.Clear();
                 foreach (var kv in names) _usbNames[kv.Key] = kv.Value;
                 _usbAt = DateTime.UtcNow;
+                _externalDevices.Clear();
+                _externalDevices.AddRange(external);
             }
+        }
+
+        List<PnpEntity> ReadPnpEntities()
+        {
+            var list = new List<PnpEntity>();
+            TryWmi("Win32_PnPEntity",
+                "SELECT DeviceID,Name,Status,ConfigManagerErrorCode,PNPClass,PNPDeviceID FROM Win32_PnPEntity",
+                mo =>
+                {
+                    string id = WmiStr(mo, "DeviceID");
+                    string pnp = WmiStr(mo, "PNPDeviceID");
+                    if (id.Length == 0 && pnp.Length == 0) return;
+                    list.Add(new PnpEntity
+                    {
+                        Id = id.Length > 0 ? id : pnp,
+                        PnpId = pnp.Length > 0 ? pnp : id,
+                        Name = WmiStr(mo, "Name"),
+                        Status = WmiStr(mo, "Status"),
+                        PnpClass = WmiStr(mo, "PNPClass"),
+                        ErrorCode = WmiInt(mo, "ConfigManagerErrorCode"),
+                    });
+                });
+            return list;
+        }
+
+        // ------------------------------------------------------------ external devices
+
+        /// <summary>
+        /// Currently connected external devices: storage, gamepads, Bluetooth and USB.
+        /// Rebuilt from live state on the 2 s PnP/poll cadence; absent devices never appear.
+        /// </summary>
+        List<Dictionary<string, object>> BuildExternalDevices(List<Dictionary<string, object>> disks, List<PnpEntity> entities)
+        {
+            HashSet<string> gamepadAddrs, gamepadModels;
+            var gamepads = BuildExternalGamepads(entities, out gamepadAddrs, out gamepadModels);
+            var storage = BuildExternalStorage(disks);
+            var bluetooth = BuildExternalBluetooth(entities, gamepadAddrs);
+            var usb = BuildExternalUsb(entities, gamepadModels);
+
+            // On a busy USB bus the long peripheral tail must not crowd out storage,
+            // controllers or Bluetooth devices when the list is capped.
+            var result = new List<Dictionary<string, object>>();
+            foreach (var group in new[] { storage, gamepads, bluetooth, usb })
+            {
+                foreach (var item in group)
+                {
+                    if (result.Count >= MaxExternalDevices) break;
+                    result.Add(item);
+                }
+                if (result.Count >= MaxExternalDevices) break;
+            }
+            return result;
+        }
+
+        List<Dictionary<string, object>> BuildExternalStorage(List<Dictionary<string, object>> disks)
+        {
+            var result = new List<Dictionary<string, object>>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var seenSizes = new List<long>();
+            string systemRoot = (Path.GetPathRoot(Environment.SystemDirectory) ?? "").TrimEnd('\\');
+
+            // 1) Removable volumes reported by DriveInfo (USB sticks, SD cards, card readers).
+            foreach (var d in disks)
+            {
+                bool removable = false;
+                try { removable = Convert.ToBoolean(d["removable"], CultureInfo.InvariantCulture); } catch { }
+                if (!removable) continue;
+                string id = Json.Str(d, "id", "");
+                if (id.Length == 0 || string.Equals(id, systemRoot, StringComparison.OrdinalIgnoreCase)) continue;
+                string rawLabel = Json.Str(d, "volumeLabel", "");
+                string name = string.IsNullOrWhiteSpace(rawLabel) ? id : rawLabel.Trim();
+                long total = 0;
+                try { total = Convert.ToInt64(d["total"], CultureInfo.InvariantCulture); } catch { }
+                string detail = id + (total > 0 ? " · " + FormatCapacity(total) : "");
+                result.Add(Json.O("kind", "storage", "name", name, "detail", detail, "id", "storage:" + id));
+                seen.Add(id);
+                if (total > 0) seenSizes.Add(total);
+            }
+
+            // 2) External USB HDD/SSD often enumerates as a Fixed drive, so DriveInfo's
+            //    removable flag alone misses it. Cross-check Win32_DiskDrive (USB interface /
+            //    external media / USBSTOR) and map the physical disk to its drive letters.
+            var usbDisks = new List<UsbDiskInfo>();
+            TryWmi("Win32_DiskDrive",
+                "SELECT Index,DeviceID,Model,InterfaceType,MediaType,Size,PNPDeviceID FROM Win32_DiskDrive",
+                mo =>
+                {
+                    string iface = WmiStr(mo, "InterfaceType");
+                    string media = WmiStr(mo, "MediaType");
+                    string pnp = WmiStr(mo, "PNPDeviceID");
+                    bool external = string.Equals(iface, "USB", StringComparison.OrdinalIgnoreCase)
+                        || media.IndexOf("External", StringComparison.OrdinalIgnoreCase) >= 0
+                        || pnp.StartsWith("USBSTOR", StringComparison.OrdinalIgnoreCase);
+                    if (!external) return;
+                    int index = WmiInt(mo, "Index");
+                    if (index < 0) return;
+                    usbDisks.Add(new UsbDiskInfo
+                    {
+                        Index = index,
+                        DeviceId = WmiStr(mo, "DeviceID"),
+                        Model = WmiStr(mo, "Model"),
+                        PnpId = pnp,
+                        InterfaceType = iface,
+                        Size = WmiLong(mo, "Size"),
+                    });
+                });
+            if (usbDisks.Count == 0) return result;
+
+            var letters = MapDiskVolumes();
+            foreach (var ud in usbDisks)
+            {
+                bool usbBus = string.Equals(ud.InterfaceType, "USB", StringComparison.OrdinalIgnoreCase)
+                    || ud.PnpId.StartsWith("USBSTOR", StringComparison.OrdinalIgnoreCase);
+                string bus = usbBus ? "USB" : "External";
+                bool covered = false;
+                List<string> vols;
+                if (letters.TryGetValue(ud.Index, out vols))
+                {
+                    foreach (var vol in vols)
+                    {
+                        if (string.Equals(vol, systemRoot, StringComparison.OrdinalIgnoreCase)) { covered = true; continue; }
+                        if (seen.Contains(vol)) { covered = true; continue; }
+                        Dictionary<string, object> disk = null;
+                        foreach (var d in disks)
+                        {
+                            if (string.Equals(Json.Str(d, "id", ""), vol, StringComparison.OrdinalIgnoreCase)) { disk = d; break; }
+                        }
+                        if (disk == null) continue;
+                        string rawLabel = Json.Str(disk, "volumeLabel", "");
+                        string name = string.IsNullOrWhiteSpace(rawLabel) ? vol : rawLabel.Trim();
+                        long total = 0;
+                        try { total = Convert.ToInt64(disk["total"], CultureInfo.InvariantCulture); } catch { }
+                        string detail = vol + (total > 0 ? " · " + FormatCapacity(total) : "") + " · " + bus;
+                        result.Add(Json.O("kind", "storage", "name", name, "detail", detail, "id", "storage:" + vol));
+                        seen.Add(vol);
+                        if (total > 0) seenSizes.Add(total);
+                        covered = true;
+                    }
+                }
+                if (covered) continue;
+                if (ud.Size <= 0 || HasSimilarSize(seenSizes, ud.Size)) continue;
+                string model = string.IsNullOrWhiteSpace(ud.Model) ? "USB Drive" : ud.Model;
+                string fallbackId = !string.IsNullOrEmpty(ud.PnpId) ? ud.PnpId : ud.DeviceId;
+                if (fallbackId.Length == 0) fallbackId = "disk" + ud.Index;
+                string fallbackDetail = bus + " · " + FormatCapacity(ud.Size);
+                result.Add(Json.O("kind", "storage", "name", model, "detail", fallbackDetail,
+                    "id", "storage:" + fallbackId));
+                seenSizes.Add(ud.Size);
+            }
+            return result;
+        }
+
+        /// <summary>Win32_DiskDrive.Index → logical drive letters ("D:") via partition associations.</summary>
+        static Dictionary<int, List<string>> MapDiskVolumes()
+        {
+            var map = new Dictionary<int, List<string>>();
+            var partDisk = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            TryWmi("Win32_DiskPartition", "SELECT DeviceID,DiskIndex FROM Win32_DiskPartition", mo =>
+            {
+                string id = WmiStr(mo, "DeviceID");
+                if (id.Length == 0) return;
+                partDisk[id] = WmiInt(mo, "DiskIndex");
+            });
+            if (partDisk.Count == 0) return map;
+            TryWmi("Win32_LogicalDiskToPartition", "SELECT Antecedent,Dependent FROM Win32_LogicalDiskToPartition", mo =>
+            {
+                string part = AssociationDeviceId(WmiStr(mo, "Antecedent"));
+                string vol = AssociationDeviceId(WmiStr(mo, "Dependent"));
+                if (string.IsNullOrEmpty(part) || string.IsNullOrEmpty(vol)) return;
+                int index;
+                if (!partDisk.TryGetValue(part, out index)) return;
+                List<string> list;
+                if (!map.TryGetValue(index, out list)) { list = new List<string>(); map[index] = list; }
+                if (!list.Contains(vol)) list.Add(vol);
+            });
+            return map;
+        }
+
+        static string AssociationDeviceId(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return null;
+            int i = path.IndexOf("DeviceID=", StringComparison.OrdinalIgnoreCase);
+            if (i < 0) return null;
+            i += "DeviceID=".Length;
+            if (i < path.Length && path[i] == '"') i++;
+            int end = path.IndexOf('"', i);
+            if (end < 0) end = path.Length;
+            return path.Substring(i, end - i).Trim();
+        }
+
+        List<Dictionary<string, object>> BuildExternalGamepads(List<PnpEntity> entities,
+            out HashSet<string> addrs, out HashSet<string> models)
+        {
+            addrs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            models = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var groups = new Dictionary<string, List<PnpEntity>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var e in entities)
+            {
+                if (!IsPresent(e)) continue;
+                if (!IsGamepadName(e.Name)) continue;
+                if (e.PnpId.StartsWith("SWD\\", StringComparison.OrdinalIgnoreCase)) continue;
+                if (e.PnpId.StartsWith("ROOT\\", StringComparison.OrdinalIgnoreCase)) continue;
+                string key = GamepadKey(e);
+                List<PnpEntity> group;
+                if (!groups.TryGetValue(key, out group)) { group = new List<PnpEntity>(); groups[key] = group; }
+                group.Add(e);
+            }
+
+            var result = new List<Dictionary<string, object>>();
+            foreach (var kv in groups)
+            {
+                PnpEntity rep = null;
+                foreach (var e in kv.Value)
+                {
+                    if (rep == null || GamepadRank(e) < GamepadRank(rep)) rep = e;
+                }
+                if (rep == null) continue;
+                string addr = BluetoothAddress(rep.PnpId);
+                if (addr != null) addrs.Add(addr);
+                string model = UsbVidPid(rep.PnpId);
+                if (model != null) models.Add(model);
+                string name = rep.Name.Length > 0 ? rep.Name : rep.PnpId;
+                result.Add(Json.O("kind", "gamepad", "name", name,
+                    "detail", GamepadTransport(rep), "id", "gamepad:" + kv.Key));
+            }
+            result.Sort(CompareExternal);
+            return result;
+        }
+
+        List<Dictionary<string, object>> BuildExternalBluetooth(List<PnpEntity> entities, HashSet<string> gamepadAddrs)
+        {
+            // BTHENUM% / BTHLE% covers both classic Bluetooth and BLE (BTHLEDEVICE...).
+            // A paired device exposes many service nodes under one address; keep one entry.
+            var groups = new Dictionary<string, List<PnpEntity>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var e in entities)
+            {
+                if (!IsPresent(e)) continue;
+                bool bt = e.PnpId.StartsWith("BTHENUM", StringComparison.OrdinalIgnoreCase)
+                    || e.PnpId.StartsWith("BTHLE", StringComparison.OrdinalIgnoreCase);
+                if (!bt) continue;
+                if (IsGamepadName(e.Name) || IsBluetoothRadio(e)) continue;
+                // Only nodes carrying a real device address are physical devices. Pseudo
+                // addresses (000000000000 from a serial-profile node) are not real hardware.
+                string addr = BluetoothAddress(e.PnpId);
+                if (addr == null) continue;
+                // A Bluetooth gamepad's service nodes share its address; keep the controller
+                // under "gamepad" only and never duplicate it as a Bluetooth device.
+                if (gamepadAddrs.Contains(addr)) continue;
+                List<PnpEntity> group;
+                if (!groups.TryGetValue(addr, out group)) { group = new List<PnpEntity>(); groups[addr] = group; }
+                group.Add(e);
+            }
+
+            var result = new List<Dictionary<string, object>>();
+            foreach (var kv in groups)
+            {
+                PnpEntity rep = null;
+                foreach (var e in kv.Value)
+                {
+                    if (rep == null || BtRank(e) < BtRank(rep)) rep = e;
+                }
+                if (rep == null) continue;
+                string addr = kv.Key;
+                string name = rep.Name.Length > 0 ? rep.Name : "Bluetooth " + FormatMac(addr);
+                bool le = rep.PnpId.StartsWith("BTHLE", StringComparison.OrdinalIgnoreCase);
+                string detail = (le ? "Bluetooth LE" : "Bluetooth") + " · " + FormatMac(addr);
+                result.Add(Json.O("kind", "bluetooth", "name", name, "detail", detail,
+                    "id", "bluetooth:" + addr));
+            }
+            result.Sort(CompareExternal);
+            return result;
+        }
+
+        List<Dictionary<string, object>> BuildExternalUsb(List<PnpEntity> entities, HashSet<string> gamepadModels)
+        {
+            var result = new List<Dictionary<string, object>>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var e in entities)
+            {
+                if (!IsPresent(e)) continue;
+                if (!e.PnpId.StartsWith("USB", StringComparison.OrdinalIgnoreCase)) continue;
+                string name = e.Name.Length > 0 ? e.Name : e.PnpId;
+                if (IsGamepadName(name)) continue;
+                string model = UsbVidPid(e.PnpId);
+                // Wired controllers expose a USB parent plus HID children under the same
+                // VID/PID; classify the whole physical controller as gamepad only.
+                if (model != null && gamepadModels.Contains(model)) continue;
+                if (IsUsbNoise(e, name)) continue;
+                // Composite devices expose the same generic name on several interfaces
+                // (e.g. 3× "USB Input Device"); collapse those into one entry.
+                string key = (model ?? e.PnpId) + "|" + name.ToLowerInvariant();
+                if (!seen.Add(key)) continue;
+                string detail = e.PnpClass.Length > 0 ? "USB · " + e.PnpClass : "USB";
+                result.Add(Json.O("kind", "usb", "name", name, "detail", detail, "id", "usb:" + e.PnpId));
+            }
+            result.Sort(CompareExternal);
+            return result;
+        }
+
+        static bool IsPresent(PnpEntity e)
+        {
+            // Win32_PnPEntity lists present nodes only; Status OK + error 0 adds the
+            // "started and healthy" check so failed/disabled nodes are not shown.
+            return e != null
+                && string.Equals(e.Status, "OK", StringComparison.OrdinalIgnoreCase)
+                && e.ErrorCode == 0;
+        }
+
+        static bool IsGamepadName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return false;
+            string n = name.ToLowerInvariant();
+            // Virtual / synthetic controller buses are not physical controllers.
+            if (n.Contains("virtual") || n.Contains("emulation") || n.Contains("emulator")
+                || n.Contains("synthetic") || n.Contains(" bus")) return false;
+            if (n.Contains("gamepad") || n.Contains("game pad") || n.Contains("game controller")
+                || n.Contains("wireless controller") || n.Contains("dualsense") || n.Contains("dualshock")
+                || n.Contains("joystick") || n.Contains("手柄") || n.Contains("游戏控制器")
+                || n.Contains("xinput") || n.Contains("steam controller") || n.Contains("pro controller")
+                || n.Contains("playstation controller") || n.Contains("ps4 controller")
+                || n.Contains("ps5 controller")) return true;
+            // "Xbox Wireless Adapter" is a dongle, not a controller; keep it as a USB device.
+            if (n.Contains("xbox")) return n.Contains("controller") || n.Contains("gamepad");
+            return false;
+        }
+
+        static bool IsBluetoothRadio(PnpEntity e)
+        {
+            string n = (e.Name ?? "").ToLowerInvariant();
+            return n.Contains("radio") || n.Contains("adapter") || n.Contains("适配器")
+                || n.Contains("enumerator") || n.Contains("枚举器");
+        }
+
+        static bool IsUsbNoise(PnpEntity e, string name)
+        {
+            string n = name.ToLowerInvariant();
+            if (n.Contains("hub") || n.Contains("集线器")) return true;
+            if (n.Contains("host controller") || n.Contains("主机控制器") || n.Contains("extensible host")
+                || n.Contains("xhci") || n.Contains("ehci") || n.Contains("uhci") || n.Contains("ohci")
+                || n.Contains("host router")) return true;
+            if (n.Contains("composite device") || n.Contains("复合设备")) return true;
+            if (n.Contains("mass storage") || n.Contains("大容量存储")) return true;
+            if (n.Contains("bluetooth") || n.Contains("蓝牙")) return true;
+            if (string.Equals(e.PnpClass, "Bluetooth", StringComparison.OrdinalIgnoreCase)) return true;
+            if (string.Equals(e.PnpClass, "DiskDrive", StringComparison.OrdinalIgnoreCase)) return true;
+            if (e.PnpId.StartsWith("USB\\ROOT_HUB", StringComparison.OrdinalIgnoreCase)) return true;
+            if (e.PnpId.StartsWith("USBSTOR\\DISK", StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        static string GamepadKey(PnpEntity e)
+        {
+            string addr = BluetoothAddress(e.PnpId);
+            if (addr != null) return "bt:" + addr;
+            string model = UsbVidPid(e.PnpId);
+            if (model != null) return "usb:" + model;
+            return "id:" + e.PnpId;
+        }
+
+        static int GamepadRank(PnpEntity e)
+        {
+            if (BtDevRegex.IsMatch(e.PnpId ?? "")) return 0;
+            string n = (e.Name ?? "").ToLowerInvariant();
+            if (n.Contains("xinput") || n.Contains("compatible input")) return 3;
+            if (n == "hid-compliant game controller" || n == "usb gamepad"
+                || n == "game controller" || n == "gamepad") return 2;
+            return 1;
+        }
+
+        static string GamepadTransport(PnpEntity e)
+        {
+            if (e.PnpId.StartsWith("BTHLE", StringComparison.OrdinalIgnoreCase)) return "Bluetooth LE";
+            if (e.PnpId.StartsWith("BTHENUM", StringComparison.OrdinalIgnoreCase)) return "Bluetooth";
+            if (e.PnpId.StartsWith("USB", StringComparison.OrdinalIgnoreCase)) return "USB";
+            if (e.PnpId.StartsWith("HID", StringComparison.OrdinalIgnoreCase)) return "HID";
+            return "PnP";
+        }
+
+        static int BtRank(PnpEntity e)
+        {
+            bool dev = BtDevRegex.IsMatch(e.PnpId ?? "");
+            bool generic = IsGenericBluetoothName(e.Name);
+            if (dev && !generic) return 0;
+            if (dev) return 1;
+            if (!generic) return 2;
+            return 3;
+        }
+
+        static bool IsGenericBluetoothName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return true;
+            string n = name.Trim().ToLowerInvariant();
+            return n.StartsWith("bluetooth ") || n.StartsWith("generic ")
+                || n.Contains("service") || n.Contains("avrcp") || n.Contains("hands-free")
+                || n.Contains("a2dp") || n.Contains("sms/mms");
+        }
+
+        static string BluetoothAddress(string pnpId)
+        {
+            if (string.IsNullOrEmpty(pnpId)) return null;
+            // Only BTHENUM% / BTHLE% ids carry a device address; don't parse arbitrary buses.
+            if (!pnpId.StartsWith("BTHENUM", StringComparison.OrdinalIgnoreCase)
+                && !pnpId.StartsWith("BTHLE", StringComparison.OrdinalIgnoreCase)) return null;
+            var m = BtAddressRegex.Match(pnpId);
+            if (!m.Success) return null;
+            string addr = m.Groups[1].Value.ToUpperInvariant();
+            // 00:00:00:00:00:00 is a pseudo address used by profile-only nodes (e.g. a
+            // Bluetooth serial port), not a physical device.
+            return addr == "000000000000" ? null : addr;
+        }
+
+        static string UsbVidPid(string pnpId)
+        {
+            if (string.IsNullOrEmpty(pnpId)) return null;
+            var m = UsbVidPidRegex.Match(pnpId);
+            return m.Success
+                ? "VID_" + m.Groups[1].Value.ToUpperInvariant() + "&PID_" + m.Groups[2].Value.ToUpperInvariant()
+                : null;
+        }
+
+        static string FormatMac(string hex)
+        {
+            if (string.IsNullOrEmpty(hex)) return "";
+            var sb = new StringBuilder(17);
+            for (int i = 0; i + 1 < hex.Length; i += 2)
+            {
+                if (i > 0) sb.Append(':');
+                sb.Append(hex.Substring(i, 2));
+            }
+            return sb.ToString();
+        }
+
+        static string FormatCapacity(long bytes)
+        {
+            if (bytes <= 0) return "0 B";
+            string[] units = { "B", "KB", "MB", "GB", "TB", "PB" };
+            double v = bytes;
+            int u = 0;
+            while (v >= 1024 && u < units.Length - 1) { v /= 1024; u++; }
+            double rounded = v >= 100 ? Math.Round(v) : Math.Round(v, 1);
+            return rounded.ToString("0.#", CultureInfo.InvariantCulture) + " " + units[u];
+        }
+
+        static bool HasSimilarSize(List<long> sizes, long size)
+        {
+            if (size <= 0) return false;
+            foreach (var s in sizes)
+            {
+                if (s <= 0) continue;
+                if (Math.Abs(s - size) <= Math.Max(s, size) / 100) return true;
+            }
+            return false;
+        }
+
+        static int CompareExternal(Dictionary<string, object> a, Dictionary<string, object> b)
+        {
+            int c = string.Compare(Json.Str(a, "name", ""), Json.Str(b, "name", ""), StringComparison.OrdinalIgnoreCase);
+            if (c != 0) return c;
+            return string.Compare(Json.Str(a, "id", ""), Json.Str(b, "id", ""), StringComparison.OrdinalIgnoreCase);
+        }
+
+        static string WmiStr(ManagementObject mo, string key)
+        {
+            try { return (Convert.ToString(mo[key], CultureInfo.InvariantCulture) ?? "").Trim(); }
+            catch { return ""; }
+        }
+
+        static long WmiLong(ManagementObject mo, string key)
+        {
+            try
+            {
+                object v = mo[key];
+                return v == null ? 0 : Convert.ToInt64(v, CultureInfo.InvariantCulture);
+            }
+            catch { return 0; }
+        }
+
+        static int WmiInt(ManagementObject mo, string key)
+        {
+            try
+            {
+                object v = mo[key];
+                return v == null ? 0 : Convert.ToInt32(v, CultureInfo.InvariantCulture);
+            }
+            catch { return 0; }
         }
 
         void PushDeviceEvent(string kind, string action, string id, string label, bool removable)        {

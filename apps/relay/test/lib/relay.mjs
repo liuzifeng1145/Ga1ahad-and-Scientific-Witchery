@@ -153,7 +153,7 @@ export async function openViewer(handle, options) {
 
 /**
  * Build a protocol-shaped tick.
- * @param {{seq?: number, ts?: number, cpu?: number, gpu?: number, mem?: number, temp?: number, gpuTemp?: number, down?: number, up?: number}} [options]
+ * @param {{seq?: number, ts?: number, cpu?: number, gpu?: number, mem?: number, memTotal?: number, temp?: number, gpuTemp?: number, down?: number, up?: number}} [options]
  */
 export function makeTick(options = {}) {
   const ts = options.ts ?? Date.now() / 1000;
@@ -172,7 +172,7 @@ export function makeTick(options = {}) {
         memTotal: 8589934592,
         power: 22.4,
       },
-      memory: { used: options.mem ?? 12884901888, total: 34282795008, cached: 2147483648 },
+      memory: { used: options.mem ?? 12884901888, total: options.memTotal ?? 34282795008, cached: 2147483648 },
       network: { downBps: options.down ?? 234000, upBps: options.up ?? 12000 },
     },
     sensors: { 'TCC-1-1': 56 },
