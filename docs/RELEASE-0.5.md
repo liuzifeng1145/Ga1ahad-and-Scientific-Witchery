@@ -6,8 +6,8 @@
 
 | 平台 | 文件 | 大小 | SHA-256 |
 | --- | --- | --- | --- |
-| Windows 10 推荐 · WebView2 标准版 | `GASW-Setup.exe`（0.5） | 83.04 MB | `CAA5CE70B5ED3F68D049CA65BDFADAFA1040B54DBAB69EBB9571C59FBB9C7245` |
-| Android | `GASW-android.apk`（0.5 / versionCode 9） | 29.73 MB | `30048290ECBCED8DDDDC12065248DAAD75B6D325C52E02720C948274D84A6256` |
+| Windows 10 推荐 · WebView2 标准版 | `GASW-Setup-0.5.exe`（0.5） | 83.04 MB | `CAA5CE70B5ED3F68D049CA65BDFADAFA1040B54DBAB69EBB9571C59FBB9C7245` |
+| Android | `GASW-android-0.5.apk`（0.5 / versionCode 9） | 29.73 MB | `30048290ECBCED8DDDDC12065248DAAD75B6D325C52E02720C948274D84A6256` |
 | Windows 11 推荐 · WinUI 3 原生版 | MSIX（Microsoft Store） | 暂未开放 | 已提交商店审核，上架后开放 |
 
 ## 0.5 重点
