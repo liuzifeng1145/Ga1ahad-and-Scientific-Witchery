@@ -218,6 +218,7 @@
     '下载与上传按所选时间窗独立统计，与负载、温度无关。': ["Download and upload are independent series for the selected window, unrelated to load or temperature.", "ダウンロードとアップロードは選択した時間窓で独立に集計し、負荷や温度とは無関係です。", "下載與上傳依所選時間窗獨立統計，與負載、溫度無關。", "下載與上傳按所選時間窗獨立統計，與負載、溫度無關。"],
     '只显示当前正常接入的设备（外部存储 / USB / 蓝牙 / 手柄）；拔出或断连后自动消失。': ["Only currently connected devices are shown (external storage / USB / Bluetooth / gamepad); they disappear when unplugged or disconnected.", "現在接続中のデバイスのみ表示します（外部ストレージ / USB / Bluetooth / ゲームパッド）。取り外しや切断で自動的に消えます。", "僅顯示目前正常接入的裝置（外部儲存 / USB / 藍牙 / 手柄）；拔除或斷線後自動消失。", "只顯示目前正常接入的裝置（外部儲存 / USB / 藍牙 / 手柄）；拔出或斷線後自動消失。"],
 
+    '开机以来': ['Since boot', '起動以来', '開機以來', '開機以來'],
     // ---------------------------------------------------------------- sources / pairing / relay
     '数据源链路': ['Data source pipeline', 'データソースの連携', '資料來源鏈路', '資料來源鏈路'],
     'Ga1ahad and Scientific Witchery 内置 AIDA64 与 HWiNFO 的原生读取器（共享内存 / 注册表），无需插件；两者都不可用时自动回落到内置原生引擎（WMI · PDH · NVML）。': ['Ga1ahad and Scientific Witchery ships native readers for AIDA64 and HWiNFO (shared memory / registry) with no plugins required; when neither is available it falls back to the built-in native engine (WMI · PDH · NVML).', 'Ga1ahad and Scientific Witchery は AIDA64 と HWiNFO のネイティブ リーダー（共有メモリ / レジストリ）を内蔵しており、プラグインは不要です。どちらも利用できない場合は内蔵のネイティブ エンジン（WMI · PDH · NVML）に自動的に切り替わります。', 'Ga1ahad and Scientific Witchery 內建 AIDA64 與 HWiNFO 的原生讀取器（共用記憶體 / 登錄檔），無需外掛；兩者都不可用時自動回落到內建原生引擎（WMI · PDH · NVML）。', 'Ga1ahad and Scientific Witchery 內建 AIDA64 與 HWiNFO 的原生讀取器（共用記憶體 / 登錄檔），無需外掛；兩者都不可用時自動回落到內建原生引擎（WMI · PDH · NVML）。'],
@@ -647,6 +648,10 @@
 
     // ---- agent-served source details
     R(/^shared memory · (\d+) 项$/, 'shared memory · {1} items', '共有メモリ · {1} 件', '共用記憶體 · {1} 項'),
+    R(/^开机以来 · (\d+)s 采样$/, 'Since boot · {1}s sampling', '起動以来 · {1}s サンプリング', '開機以來 · {1}s 取樣', '開機以來 · {1}s 取樣'),
+    R(/^最近 (\d+) 秒 · (\d+)s 采样$/, 'Last {1}s · {2}s sampling', '直近 {1} 秒 · {2}s サンプリング', '最近 {1} 秒 · {2}s 取樣', '最近 {1} 秒 · {2}s 取樣'),
+    R(/^最近 (\d+) 分钟 · (\d+)s 采样$/, 'Last {1} min · {2}s sampling', '直近 {1} 分 · {2}s サンプリング', '最近 {1} 分鐘 · {2}s 取樣', '最近 {1} 分鐘 · {2}s 取樣'),
+    R(/^最近 (\d+) 小时 (\d+) 分 · (\d+)s 采样$/, 'Last {1}h {2}m · {3}s sampling', '直近 {1} 時間 {2} 分 · {3}s サンプリング', '最近 {1} 小時 {2} 分 · {3}s 取樣', '最近 {1} 小時 {2} 分 · {3}s 取樣'),
   ];
 
   const LOCALES = ['en', 'ja', 'zh-TW', 'zh-HK'];

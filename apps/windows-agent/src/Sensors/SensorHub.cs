@@ -43,6 +43,7 @@ namespace GASW.Sensors
         readonly List<ISensorProvider> _providers = new List<ISensorProvider>();
         readonly NativeProvider _native = new NativeProvider();
         readonly History _history = new History();
+        bool _historyPersistAttached;
         readonly object _gate = new object();
 
         List<Sensor> _catalogue = new List<Sensor>();
@@ -538,7 +539,9 @@ namespace GASW.Sensors
             double gpuTemp = MetricNum(metrics, "gpu", "temp");
             double down = MetricNum(metrics, "network", "downBps");
             double up = MetricNum(metrics, "network", "upBps");
-            _history.Add(Util.Now(), cpu, gpu, memUsedBytes, memPct, cpuTemp, gpuTemp, down, up);
+            if (!_historyPersistAttached) { _historyPersistAttached = true; _history.AttachPersistence(System.IO.Path.Combine(Config.DataDir, "history.bin")); }
+        // Skip the first samples while memory totals are not ready, otherwise memPct=0 creates a fake ramp.
+        if (memPct > 0 && memUsedBytes > 0) _history.Add(Util.Now(), cpu, gpu, memUsedBytes, memPct, cpuTemp, gpuTemp, down, up);
             _seq++;
 
             CheckAlerts(metrics, values);
@@ -1081,7 +1084,10 @@ namespace GASW.Sensors
             // 时间轴标准：1 h / 6 h / 24 h。步长按点数上限自动抬升：
             // 1 h → 5 s（约 720 点）、6 h → 20 s（约 1080 点）、24 h → 60 s（约 1440 点）；更粗的步长按请求保留。
             seconds = History.NormalizeWindow(seconds);
-            step = History.NormalizeStep(seconds, step);
+            // Resolution follows the data actually available: a fresh boot / recent restart must not ask for 1h at 60s just because 24h was requested.
+            double span = _history.SpanSeconds();
+            int effective = span > 0 ? Math.Min(seconds, Math.Max(5, (int)Math.Ceiling(span))) : seconds;
+            step = History.NormalizeStep(effective, step);
             var series = _history.Series(seconds, step);
             double now = Util.Now();
             return Json.O(

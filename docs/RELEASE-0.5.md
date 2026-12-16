@@ -8,7 +8,7 @@
 
 | 平台 | 文件 | 大小 | SHA-256 |
 | --- | --- | --- | --- |
-| Windows 官网标准版 | `GASW-Setup.exe`（0.5） | 83.04 MB | `1E2090F2BEFE5152F243D0E7896F5C7888EAA85E0853C0BD7F9FB9D2EE1D883E` |
+| Windows 官网标准版 | `GASW-Setup.exe`（0.5） | 83.04 MB | `56AAFD7B5CF9AEECDE4A80E8BDE7B2D29DEE2F13585CEF8160BA23BE98C7BD66` |
 | Android | `GASW-android.apk`（0.5 / versionCode 9） | 29.73 MB | `CEF5C9C1F32C90ADB9F6BEF0C114D18BD4D81C0DF9834B180E0FD1444A942C2F` |
 
 WinUI 3 / Microsoft Store 版（MSIX）待 Partner Center 身份确定后单独发布。

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace GASW.Core
 {
@@ -24,8 +25,91 @@ namespace GASW.Core
         readonly object _gate = new object();
         int _head, _count;
         double _lastT = double.MinValue;
+        string _persistPath;
+        double _lastPersist;
+        const int PersistVersion = 1;
+        const double PersistEverySec = 10.0;
+
+        /// <summary>Attach disk persistence and restore the last 24 h ring, so restarts/upgrades keep 1 h / 6 h / 24 h history.</summary>
+        public void AttachPersistence(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return;
+            lock (_gate)
+            {
+                _persistPath = path;
+                try { LoadLocked(); } catch { }
+            }
+        }
+
+        void LoadLocked()
+        {
+            if (_persistPath == null || !File.Exists(_persistPath)) return;
+            using (var fs = new FileStream(_persistPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (var br = new BinaryReader(fs))
+            {
+                if (br.ReadInt32() != 0x47534C48 || br.ReadInt32() != PersistVersion) return; // "GSLH"
+                int n = br.ReadInt32();
+                if (n <= 0 || n > Capacity) return;
+                var tmp = new List<HistorySample>(n);
+                for (int i = 0; i < n; i++)
+                {
+                    tmp.Add(new HistorySample
+                    {
+                        T = br.ReadDouble(), Cpu = br.ReadSingle(), Gpu = br.ReadSingle(), MemUsed = br.ReadSingle(),
+                        MemPct = br.ReadSingle(), Temp = br.ReadSingle(), TempCpu = br.ReadSingle(), TempGpu = br.ReadSingle(),
+                        Down = br.ReadSingle(), Up = br.ReadSingle(),
+                    });
+                }
+                double cutoff = Util.Now() - MaxWindowSeconds;
+                _head = 0; _count = 0; _lastT = double.MinValue;
+                foreach (var smp in tmp)
+                {
+                    if (smp.T < cutoff) continue;
+                    if (_lastT != double.MinValue && smp.T - _lastT < SampleSeconds) continue;
+                    _lastT = smp.T;
+                    _buf[_head] = smp; _head = (_head + 1) % Capacity; if (_count < Capacity) _count++;
+                }
+                _lastPersist = _lastT;
+            }
+        }
+
+        void MaybePersistLocked(double now)
+        {
+            if (_persistPath == null || now - _lastPersist < PersistEverySec) return;
+            _lastPersist = now;
+            try
+            {
+                var tmp = _persistPath + ".tmp";
+                using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+                using (var bw = new BinaryWriter(fs))
+                {
+                    bw.Write(0x47534C48); bw.Write(PersistVersion); bw.Write(_count);
+                    for (int i = 0; i < _count; i++)
+                    {
+                        var smp = _buf[(_head - _count + i + Capacity * 2) % Capacity];
+                        bw.Write(smp.T); bw.Write(smp.Cpu); bw.Write(smp.Gpu); bw.Write(smp.MemUsed); bw.Write(smp.MemPct);
+                        bw.Write(smp.Temp); bw.Write(smp.TempCpu); bw.Write(smp.TempGpu); bw.Write(smp.Down); bw.Write(smp.Up);
+                    }
+                }
+                if (File.Exists(_persistPath)) File.Delete(_persistPath);
+                File.Move(tmp, _persistPath);
+            }
+            catch { }
+        }
 
         public int Count { get { lock (_gate) return _count; } }
+
+        /// <summary>Seconds covered by the stored samples (last - first). Used to pick a resolution that matches the real data span.</summary>
+        public double SpanSeconds()
+        {
+            lock (_gate)
+            {
+                if (_count < 2) return 0;
+                var first = _buf[(_head - _count + Capacity * 2) % Capacity];
+                var last = _buf[(_head - 1 + Capacity * 2) % Capacity];
+                return Math.Max(0, last.T - first.T);
+            }
+        }
 
         public void Add(double t, double cpu, double gpu, double memUsed, double memPct,
                         double cpuTemp, double gpuTemp, double down, double up)
@@ -52,6 +136,7 @@ namespace GASW.Core
                 _buf[_head] = s;
                 _head = (_head + 1) % Capacity;
                 if (_count < Capacity) _count++;
+                MaybePersistLocked(t);
             }
         }
 

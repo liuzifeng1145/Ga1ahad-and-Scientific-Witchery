@@ -532,5 +532,12 @@ internal static class LocalizationStrings
         ["History.StatsNet"] = new("下载 当前 {0} / 峰值 {1} · 上传 当前 {2} / 峰值 {3}", "下載 目前 {0} / 峰值 {1} · 上傳 目前 {2} / 峰值 {3}", "下載 當前 {0} / 峰值 {1} · 上傳 當前 {2} / 峰值 {3}", "Down now {0} / peak {1} · Up now {2} / peak {3}", "下り 現在 {0} / ピーク {1} · 上り 現在 {2} / ピーク {3}"),
         ["History.NoReading"] = new("无读数", "無讀數", "無讀數", "No reading", "読み値なし"),
         ["History.DeviceCount"] = new("当前接入 {0} 个 · 仅显示已接入设备", "目前接入 {0} 個 · 僅顯示已接入裝置", "當前接入 {0} 個 · 僅顯示已接入裝置", "{0} connected · connected devices only", "接続中 {0} 台 · 接続中のデバイスのみ"),
+        ["History.SinceBoot"] = new("开机以来", "開機以來", "開機以來", "Since boot", "起動以来"),
+        ["History.SinceBootSpan"] = new("开机以来 · {0}", "開機以來 · {0}", "開機以來 · {0}", "Since boot · {0}", "起動以来 · {0}"),
+        ["History.LastSpan"] = new("最近 {0}", "最近 {0}", "最近 {0}", "Last {0}", "直近 {0}"),
+        ["Time.Seconds"] = new("{0} 秒", "{0} 秒", "{0} 秒", "{0}s", "{0} 秒"),
+        ["Time.Minutes"] = new("{0} 分钟", "{0} 分鐘", "{0} 分鐘", "{0} min", "{0} 分"),
+        ["Time.Hours"] = new("{0} 小时", "{0} 小時", "{0} 小時", "{0} h", "{0} 時間"),
+        ["Time.HoursMinutes"] = new("{0} 小时 {1} 分", "{0} 小時 {1} 分", "{0} 小時 {1} 分", "{0} h {1} min", "{0} 時間 {1} 分"),
     };
 }
