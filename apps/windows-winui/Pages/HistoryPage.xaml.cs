@@ -96,8 +96,8 @@ public sealed partial class HistoryPage : Page
     private static string FmtUptime(double sec)
     {
         if (sec <= 0) return "0h";
-        var total = (long)Math.Round(sec);
-        var hh = total / 3600; var mm = (total % 3600) / 60;
+        var totalMin = (long)Math.Round(sec / 60.0);
+        var hh = totalMin / 60; var mm = totalMin % 60;
         if (hh > 0) return mm > 0 ? $"{hh}h{mm:00}m" : $"{hh}h";
         return $"{Math.Max(1, mm)}m";
     }
@@ -106,7 +106,7 @@ public sealed partial class HistoryPage : Page
     {
         if (sec < 60) return Loc.F("Time.Seconds", sec);
         if (sec < 3600) return Loc.F("Time.Minutes", sec / 60);
-        var hh = sec / 3600; var mm = (sec % 3600) / 60;
+        var totalMin = sec / 60; var hh = totalMin / 60; var mm = totalMin % 60;
         return mm > 0 ? Loc.F("Time.HoursMinutes", hh, mm) : Loc.F("Time.Hours", hh);
     }
 
