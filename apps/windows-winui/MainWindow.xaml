@@ -28,6 +28,7 @@
 
         <NavigationView x:Name="Nav" Grid.Row="1"
                         PaneDisplayMode="Left"
+                        IsPaneOpen="True"
                         OpenPaneLength="216"
                         IsBackButtonVisible="Collapsed"
                         IsSettingsVisible="False"
@@ -36,6 +37,18 @@
             <NavigationView.MenuItems>
                 <NavigationViewItem x:Name="NavOverview" Content="概览" Tag="overview">
                     <NavigationViewItem.Icon><SymbolIcon Symbol="Home" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavSensors" Content="传感器" Tag="sensors">
+                    <NavigationViewItem.Icon><SymbolIcon Symbol="Find" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavProcesses" Content="进程" Tag="processes">
+                    <NavigationViewItem.Icon><SymbolIcon Symbol="Document" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavHistory" Content="历史" Tag="history">
+                    <NavigationViewItem.Icon><SymbolIcon Symbol="Clock" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavSources" Content="数据源" Tag="sources">
+                    <NavigationViewItem.Icon><SymbolIcon Symbol="Globe" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem x:Name="NavCapabilities" Content="能力" Tag="capabilities">
                     <NavigationViewItem.Icon><SymbolIcon Symbol="List" /></NavigationViewItem.Icon>

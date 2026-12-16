@@ -16,16 +16,74 @@ public sealed partial class SettingsPage : Page
 
     private async Task LoadAsync()
     {
-        var state = await AgentClient.Shared.GetAsync("api/state");
-        if (state is null)
+        var st = await AgentClient.Shared.GetAsync("api/settings");
+        if (st is null)
         {
             AgentLine.Text = AgentClient.Shared.BaseUrl.Replace("http://", "").TrimEnd('/') + " · 未连接（请先启动 GASW.Agent）";
-            AgentDevice.Text = "—";
+            RelayLine.Text = "中继：—";
             return;
         }
-        var device = state.Value.GetProperty("snapshot").GetProperty("device");
-        AgentLine.Text = $"{AgentClient.Shared.BaseUrl.Replace("http://", "").TrimEnd('/')} · 已连接 · Agent {S(device, "agentVersion")}";
-        AgentDevice.Text = $"{S(device, "name")} · {S(device, "os")}";
+        var s = st.Value;
+        DeviceNameBox.Text = S(s, "deviceName");
+        var sample = (int)D(s, "sampleMs", 1000);
+        SelectByTag(SampleBox, sample.ToString());
+        SelectByTag(SourceBox, S(s, "sourcePreference", "auto"));
+        QuietSwitch.IsOn = B(s, "quietEnabled");
+        QuietStart.Text = ((int)D(s, "quietStart", 0)).ToString();
+        QuietEnd.Text = ((int)D(s, "quietEnd", 6)).ToString();
+        QuietMax.Text = ((int)D(s, "quietMax", 50)).ToString();
+        AutoStartSwitch.IsOn = B(s, "autoStart");
+
+        var state = await AgentClient.Shared.GetAsync("api/state");
+        if (state is not null)
+        {
+            var device = state.Value.GetProperty("snapshot").GetProperty("device");
+            AgentLine.Text = $"{AgentClient.Shared.BaseUrl.Replace("http://", "").TrimEnd('/')} · Agent {S(device, "agentVersion")} · {S(device, "name")} · {S(device, "os")}";
+        }
+        var relay = await AgentClient.Shared.GetAsync("api/relay/status");
+        RelayLine.Text = relay is not null
+            ? $"中继：{S(relay.Value, "state")} · {S(relay.Value, "detail")} · {S(relay.Value, "relayUrl")}"
+            : "中继：未连接";
+    }
+
+    private static void SelectByTag(ComboBox box, string tag)
+    {
+        foreach (var item in box.Items.OfType<ComboBoxItem>())
+            if (item.Tag?.ToString() == tag) { box.SelectedItem = item; return; }
+    }
+
+    private async void SaveDevice_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(DeviceNameBox.Text)) return;
+        await AgentClient.Shared.PostAsync("api/settings", new { deviceName = DeviceNameBox.Text.Trim() });
+        await LoadAsync();
+    }
+
+    private async void SaveSampling_Click(object sender, RoutedEventArgs e)
+    {
+        var payload = new Dictionary<string, object?>();
+        if (SampleBox.SelectedItem is ComboBoxItem s && s.Tag is not null) payload["sampleMs"] = int.Parse(s.Tag.ToString()!);
+        if (SourceBox.SelectedItem is ComboBoxItem src && src.Tag is not null) payload["sourcePreference"] = src.Tag.ToString();
+        if (payload.Count > 0) await AgentClient.Shared.PostAsync("api/settings", payload);
+        await LoadAsync();
+    }
+
+    private async void SaveQuiet_Click(object sender, RoutedEventArgs e)
+    {
+        await AgentClient.Shared.PostAsync("api/settings", new
+        {
+            quietEnabled = QuietSwitch.IsOn,
+            quietStart = int.TryParse(QuietStart.Text, out var qs) ? qs : 0,
+            quietEnd = int.TryParse(QuietEnd.Text, out var qe) ? qe : 6,
+            quietMax = int.TryParse(QuietMax.Text, out var qm) ? qm : 50,
+        });
+        await LoadAsync();
+    }
+
+    private async void SaveAutoStart_Click(object sender, RoutedEventArgs e)
+    {
+        await AgentClient.Shared.PostAsync("api/settings", new { autoStart = AutoStartSwitch.IsOn });
+        await LoadAsync();
     }
 
     private void Theme_Checked(object sender, RoutedEventArgs e)
@@ -36,6 +94,10 @@ public sealed partial class SettingsPage : Page
         else root.RequestedTheme = ElementTheme.Default;
     }
 
-    private static string S(JsonElement e, string name) =>
-        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
+    private static string S(JsonElement e, string name, string fallback = "") =>
+        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? fallback : fallback;
+    private static double D(JsonElement e, string name, double fallback) =>
+        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetDouble(out var d) ? d : fallback;
+    private static bool B(JsonElement e, string name) =>
+        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;
 }

@@ -48,6 +48,23 @@ public sealed class AgentClient
         }
     }
 
+    public async Task<JsonElement?> PostAsync(string path, object payload)
+    {
+        try
+        {
+            var body = JsonSerializer.Serialize(payload);
+            using var content = new StringContent(body, Encoding.UTF8, "application/json");
+            using var res = await _http.PostAsync(new Uri(BaseUrl + path.TrimStart('/')), content).ConfigureAwait(false);
+            var text = await res.Content.ReadAsStringAsync().ConfigureAwait(false);
+            using var doc = JsonDocument.Parse(text);
+            return doc.RootElement.Clone();
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     public async Task<bool> PingAsync() => (await GetAsync("api/ping")) is not null;
 
     public async Task<bool> InvokeAsync(string id, Dictionary<string, object?>? parameters = null)

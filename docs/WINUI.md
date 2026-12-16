@@ -12,7 +12,8 @@
 ## 当前状态（2026-12-16）
 
 - WinUI 3 / Windows App SDK 2.7.2 工程已可编译运行
-- 已实现：自定义标题栏、Mica、NavigationView、概览、能力、快捷启动、设置
+- 已实现：自定义标题栏、Mica、NavigationView；概览、传感器、进程、历史、数据源、能力、快捷启动、设置
+- 传感器搜索；进程 CPU/内存排行；历史趋势图；数据源/配对 PIN/中继状态；能力按参数动态生成调用表单；快捷启动增删与启动；设置含设备名、采样、数据源、静默音量、自启、中继状态
 - 连接本机 Agent：自动读取 `%LOCALAPPDATA%\GASW\config.json` 的 `httpPort`（当前机器是 8902），不再写死 8901
 - 已用真实 Agent 数据验证：设备名、CPU/GPU/内存/温度、媒体、快捷启动
 - MSIX 打包链路已跑通：`AppPackages\Gasw.WinUI_0.5.0.0_x64_Test\Gasw.WinUI_0.5.0.0_x64.msix`（57.5 MB，未签名测试包）

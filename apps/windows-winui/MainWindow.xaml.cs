@@ -30,6 +30,10 @@ public sealed partial class MainWindow : Window
         if (args.SelectedItem is not NavigationViewItem item) return;
         var page = item.Tag switch
         {
+            "sensors" => typeof(SensorsPage),
+            "processes" => typeof(ProcessesPage),
+            "history" => typeof(HistoryPage),
+            "sources" => typeof(SourcesPage),
             "capabilities" => typeof(CapabilitiesPage),
             "quick" => typeof(QuickLaunchPage),
             "settings" => typeof(SettingsPage),

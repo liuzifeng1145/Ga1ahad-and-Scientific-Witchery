@@ -19,6 +19,16 @@
                     <StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Refresh" /><TextBlock Text="刷新" /></StackPanel>
                 </Button>
             </Grid>
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="NewName" PlaceholderText="名称，例如 网易云" Grid.Column="0" />
+                <TextBox x:Name="NewPath" PlaceholderText="程序路径，例如 C:\\Program Files\\...\\app.exe" Grid.Column="1" />
+                <Button Content="添加" Grid.Column="2" Click="Add_Click" />
+            </Grid>
             <InfoBar x:Name="QuickInfo" IsOpen="False" IsClosable="False" Severity="Warning" Title="未连接 Agent" Message="请先启动 GASW.Agent。" />
             <StackPanel x:Name="QuickList" Spacing="8" />
             <TextBlock Text="在 Web 控制台或 Agent 配置中添加/删除快捷项，WinUI 原生版会自动同步同一份列表。"

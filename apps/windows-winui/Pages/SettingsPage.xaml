@@ -11,12 +11,10 @@
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
 
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
                 <StackPanel Spacing="10">
                     <TextBlock Text="外观" FontSize="16" FontWeight="SemiBold" />
-                    <TextBlock Text="WinUI 版使用系统 Fluent 控件与 Mica 背景，不沿用 Web 控制台的 Aether Glass 视觉。"
-                               FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="WinUI 版使用系统 Fluent 控件与 Mica 背景，不沿用 Web 控制台的 Aether Glass 视觉。" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                     <StackPanel Orientation="Horizontal" Spacing="18" Margin="0,4,0,0">
                         <RadioButton x:Name="ThemeSystem" Content="跟随系统" GroupName="appTheme" Checked="Theme_Checked" />
                         <RadioButton x:Name="ThemeLight" Content="浅色" GroupName="appTheme" Checked="Theme_Checked" />
@@ -25,30 +23,67 @@
                 </StackPanel>
             </Border>
 
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="设备与采样" FontSize="16" FontWeight="SemiBold" />
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBox x:Name="DeviceNameBox" PlaceholderText="设备名称" />
+                        <Button Grid.Column="1" Content="保存名称" Click="SaveDevice_Click" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="采样间隔" VerticalAlignment="Center" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <ComboBox x:Name="SampleBox" Width="120">
+                            <ComboBoxItem Content="200 ms" Tag="200" /><ComboBoxItem Content="500 ms" Tag="500" /><ComboBoxItem Content="1000 ms" Tag="1000" /><ComboBoxItem Content="2000 ms" Tag="2000" /><ComboBoxItem Content="5000 ms" Tag="5000" />
+                        </ComboBox>
+                        <TextBlock Text="数据源" VerticalAlignment="Center" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="12,0,0,0" />
+                        <ComboBox x:Name="SourceBox" Width="140">
+                            <ComboBoxItem Content="自动" Tag="auto" /><ComboBoxItem Content="AIDA64" Tag="aida64" /><ComboBoxItem Content="HWiNFO" Tag="hwinfo" /><ComboBoxItem Content="内置引擎" Tag="native" />
+                        </ComboBox>
+                        <Button Content="应用" Click="SaveSampling_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="静默音量" FontSize="16" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Spacing="14">
+                        <ToggleSwitch x:Name="QuietSwitch" OnContent="开启" OffContent="关闭" />
+                        <TextBlock Text="开始" VerticalAlignment="Center" FontSize="13" />
+                        <TextBox x:Name="QuietStart" Width="56" Text="0" />
+                        <TextBlock Text="结束" VerticalAlignment="Center" FontSize="13" />
+                        <TextBox x:Name="QuietEnd" Width="56" Text="6" />
+                        <TextBlock Text="上限 %" VerticalAlignment="Center" FontSize="13" />
+                        <TextBox x:Name="QuietMax" Width="56" Text="50" />
+                        <Button Content="保存静默" Click="SaveQuiet_Click" />
+                    </StackPanel>
+                    <TextBlock Text="默认关闭；开启后按 0–6 点把主音量限制到 50%。" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="启动与中继" FontSize="16" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Spacing="14">
+                        <TextBlock Text="开机自启" VerticalAlignment="Center" FontSize="13" />
+                        <ToggleSwitch x:Name="AutoStartSwitch" OnContent="开" OffContent="关" />
+                        <Button Content="应用自启" Click="SaveAutoStart_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="RelayLine" Text="中继：检查中…" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="AgentLine" Text="Agent：检查中…" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
                 <StackPanel Spacing="8">
                     <TextBlock Text="Windows 双版本" FontSize="16" FontWeight="SemiBold" />
-                    <TextBlock Text="官网标准版：WebView2 控制台，官网主下载，功能完整。"
-                               FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="Microsoft Store 版：当前这个 WinUI 3 原生界面，适配 MSIX / 商店分发。两版共用 Agent / 能力注册表 / 中继，并行维护、不替换。"
-                               FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="官网标准版：WebView2 控制台，官网主下载，完整功能版。" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="Microsoft Store 版：这个 WinUI 3 原生界面，同样是完整功能版，仅 Fluent/Mica 交互细节不同。两版共用 Agent / 能力注册表 / 中继，并行维护、不替换。" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="Agent 连接" FontSize="16" FontWeight="SemiBold" />
-                    <TextBlock x:Name="AgentLine" Text="127.0.0.1:8901 · 检查中…" FontSize="13"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <TextBlock x:Name="AgentDevice" Text="—" FontSize="13"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                </StackPanel>
-            </Border>
-
-            <TextBlock Text="GASW 0.5 · WinUI 3 原生客户端（开发中）· 目标：Microsoft Store"
-                       FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" Margin="2,6,0,0" />
+            <TextBlock Text="GASW 0.5 · WinUI 3 原生客户端（开发中）· 目标：Microsoft Store" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" Margin="2,6,0,0" />
         </StackPanel>
     </ScrollViewer>
 </Page>

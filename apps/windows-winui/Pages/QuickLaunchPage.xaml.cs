@@ -15,6 +15,16 @@ public sealed partial class QuickLaunchPage : Page
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await LoadAsync();
 
+    private async void Add_Click(object sender, RoutedEventArgs e)
+    {
+        var name = NewName.Text.Trim();
+        var path = NewPath.Text.Trim();
+        if (name.Length == 0 || path.Length == 0) return;
+        await AgentClient.Shared.PostAsync("api/quicklaunch/add", new { name, path });
+        NewName.Text = ""; NewPath.Text = "";
+        await LoadAsync();
+    }
+
     private async Task LoadAsync()
     {
         QuickList.Children.Clear();
@@ -40,9 +50,13 @@ public sealed partial class QuickLaunchPage : Page
             text.Children.Add(new TextBlock { Text = path, FontSize = 11, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorTertiaryBrush"], TextTrimming = TextTrimming.CharacterEllipsis });
             row.Children.Add(text);
             var btn = new Button { Content = "启动", VerticalAlignment = VerticalAlignment.Center };
-            Grid.SetColumn(btn, 1);
+            var del = new Button { Content = "删除", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+            del.Click += async (_, _) => { del.IsEnabled = false; await AgentClient.Shared.PostAsync("api/quicklaunch/remove", new { id = S(a, "id") }); await LoadAsync(); };
+            var acts = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            acts.Children.Add(btn); acts.Children.Add(del);
+            Grid.SetColumn(acts, 1);
             btn.Click += async (_, _) => { btn.IsEnabled = false; await AgentClient.Shared.InvokeAsync("process.launch", new() { ["target"] = name }); btn.IsEnabled = true; };
-            row.Children.Add(btn);
+            row.Children.Add(acts);
             QuickList.Children.Add(new Border
             {
                 Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
