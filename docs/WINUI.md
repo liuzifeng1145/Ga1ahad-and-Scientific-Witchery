@@ -11,7 +11,7 @@
 
 - WinUI 3 / Windows App SDK 2.7.2 工程已可编译运行
 - 已实现：自定义标题栏、Mica、NavigationView、概览、能力、快捷启动、设置
-- 连接本机 Agent `http://127.0.0.1:8901`
+- 连接本机 Agent：自动读取 `%LOCALAPPDATA%\GASW\config.json` 的 `httpPort`（当前机器是 8902），不再写死 8901
 - 已用真实 Agent 数据验证：设备名、CPU/GPU/内存/温度、媒体、快捷启动
 - MSIX 打包链路已跑通：`AppPackages\Gasw.WinUI_0.5.0.0_x64_Test\Gasw.WinUI_0.5.0.0_x64.msix`（57.5 MB，未签名测试包）
 - 尚未提交 Microsoft Store；Publisher 为占位 `CN=GASW`，需换成 Partner Center 的 Publisher

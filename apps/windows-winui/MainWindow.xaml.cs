@@ -1,4 +1,5 @@
 using Gasw.WinUI.Pages;
+using Gasw.WinUI.Services;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -18,6 +19,7 @@ public sealed partial class MainWindow : Window
 
         AppWindow.Title = "GASW · WinUI 3";
         AppWindow.Resize(new SizeInt32(1280, 840));
+        TitleStatus.Text = "本地 Agent · " + AgentClient.Shared.BaseUrl.Replace("http://", "").TrimEnd('/');
 
         Nav.SelectedItem = NavOverview;
         ContentFrame.Navigate(typeof(OverviewPage));

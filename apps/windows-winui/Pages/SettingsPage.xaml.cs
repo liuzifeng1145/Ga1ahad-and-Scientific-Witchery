@@ -19,12 +19,12 @@ public sealed partial class SettingsPage : Page
         var state = await AgentClient.Shared.GetAsync("api/state");
         if (state is null)
         {
-            AgentLine.Text = "127.0.0.1:8901 · 未连接（请先启动 GASW.Agent）";
+            AgentLine.Text = AgentClient.Shared.BaseUrl.Replace("http://", "").TrimEnd('/') + " · 未连接（请先启动 GASW.Agent）";
             AgentDevice.Text = "—";
             return;
         }
         var device = state.Value.GetProperty("snapshot").GetProperty("device");
-        AgentLine.Text = $"127.0.0.1:8901 · 已连接 · Agent {S(device, "agentVersion")}";
+        AgentLine.Text = $"{AgentClient.Shared.BaseUrl.Replace("http://", "").TrimEnd('/')} · 已连接 · Agent {S(device, "agentVersion")}";
         AgentDevice.Text = $"{S(device, "name")} · {S(device, "os")}";
     }
 

@@ -11,15 +11,34 @@ public sealed class AgentClient
 
     private readonly HttpClient _http = new()
     {
-        BaseAddress = new Uri("http://127.0.0.1:8901/"),
         Timeout = TimeSpan.FromMilliseconds(2500),
     };
+
+    /// <summary>Agent may bind another port (config httpPort); read it instead of assuming 8901.</summary>
+    public string BaseUrl
+    {
+        get
+        {
+            try
+            {
+                var cfg = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GASW", "config.json");
+                if (File.Exists(cfg))
+                {
+                    using var doc = JsonDocument.Parse(File.ReadAllText(cfg));
+                    if (doc.RootElement.TryGetProperty("httpPort", out var port) && port.TryGetInt32(out var n) && n > 0)
+                        return $"http://127.0.0.1:{n}/";
+                }
+            }
+            catch { }
+            return "http://127.0.0.1:8901/";
+        }
+    }
 
     public async Task<JsonElement?> GetAsync(string path)
     {
         try
         {
-            var text = await _http.GetStringAsync(path).ConfigureAwait(false);
+            var text = await _http.GetStringAsync(new Uri(BaseUrl + path.TrimStart('/'))).ConfigureAwait(false);
             using var doc = JsonDocument.Parse(text);
             return doc.RootElement.Clone();
         }
@@ -37,7 +56,7 @@ public sealed class AgentClient
         {
             var body = JsonSerializer.Serialize(new { id, @params = parameters ?? new Dictionary<string, object?>() });
             using var content = new StringContent(body, Encoding.UTF8, "application/json");
-            using var res = await _http.PostAsync("api/capabilities/invoke", content).ConfigureAwait(false);
+            using var res = await _http.PostAsync(new Uri(BaseUrl + "api/capabilities/invoke"), content).ConfigureAwait(false);
             if (!res.IsSuccessStatusCode) return false;
             using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
             return doc.RootElement.TryGetProperty("ok", out var ok) && ok.ValueKind == JsonValueKind.True;
