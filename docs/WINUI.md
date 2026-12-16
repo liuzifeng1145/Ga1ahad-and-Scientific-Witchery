@@ -88,3 +88,32 @@ WinUI 不直接改配置，只通过 Agent API 读写；避免两套 UI 各自�
 - 透明 / Mica 材质设置与快捷键
 - 本机化：中文 / English / 日本語
 - MSIX 打包与商店清单
+
+
+## MSIX 打包已修复（0.5 最终包）
+
+两个根因（均已修复并实测安装 + 启动成功）：
+
+1. **EntryPoint 错误**：`Package.appxmanifest` 里写死了 `EntryPoint="Gasw.WinUI.App"`。WinUI 3 single-project MSIX 必须使用 `EntryPoint="$targetentrypoint$"`（构建时解析为 `Windows.FullTrustApplication`）；写死 App 类名会被 TWinUI 当作 COM ActivateExtension，`Application.Start` 抛 `0x8001010E RPC_E_WRONG_THREAD`，表现为安装成功但打开无窗口。
+2. **DeploymentManager 自动初始化**：WindowsAppSDK 2.7.2 对 packaged app 默认 `WindowsAppSdkDeploymentManagerInitialize=true`；在未安装 Main/Singleton 运行时的机器上初始化失败会静默 `Environment.Exit`（无 Application Error / .NET 事件）。GASW 不使用 Main/Singleton，故设置 `<WindowsAppSdkDeploymentManagerInitialize>false</WindowsAppSdkDeploymentManagerInitialize>`。
+
+另外 MSIX 构建自动切 framework-dependent：
+
+```xml
+<PropertyGroup Condition="'$(WindowsPackageType)' == 'MSIX'">
+  <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+</PropertyGroup>
+```
+
+（packaged self-contained 没有 activatableClass entries，会报 `0x80040154`；不要走这条路。）
+
+构建：
+
+```powershell
+dotnet build apps\windows-winui\Gasw.WinUI.csproj -c Release -p:Platform=x64 ^
+  -p:WindowsPackageType=MSIX -p:GenerateAppxPackageOnBuild=true
+```
+
+产物：`apps/windows-winui/AppPackages/Gasw.WinUI_0.5.0.0_x64_Test/Gasw.WinUI_0.5.0.0_x64.msix`（27.44 MB，已签名）。本机 `Add-AppxPackage` → Status Ok → AppsFolder 启动 → 窗口正常并连接 Agent 8902。
+
+**商店提审前**：`Package.appxmanifest` 的 `Identity Name="Gasw.WinUI"` / `Publisher="CN=GASW"` 与开发自签证书只能用于本地测试；必须换成 Partner Center 保留名称后的真实 Identity 与 Publisher 证书重新打包/签名（否则商店会因身份/签名不匹配拒绝）。当前最终包：`C:\Users\liuzi\Downloads\GASW-0.5-final\GASW.WinUI-0.5.0.0-x64-signed.msix`。

@@ -19,7 +19,7 @@
         <Resource Language="en-US" />
     </Resources>
     <Applications>
-        <Application Id="App" Executable="GASW.WinUI.exe" EntryPoint="Gasw.WinUI.App">
+        <Application Id="App" Executable="GASW.WinUI.exe" EntryPoint="$targetentrypoint$">
             <uap:VisualElements
                 DisplayName="GASW"
                 Description="GASW · 桌面侧调度器 · WinUI 3 原生版"
