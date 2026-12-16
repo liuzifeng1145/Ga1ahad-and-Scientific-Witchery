@@ -35,7 +35,7 @@ public sealed partial class ProcessesPage : Page
                     Cpu = p.TryGetProperty("cpu", out var c) && c.TryGetDouble(out var cv) ? cv : 0,
                     Mem = p.TryGetProperty("mem", out var m) && m.TryGetDouble(out var mv) ? mv : 0,
                 })
-                .OrderByDescending(p => p.Cpu).ThenByDescending(p => p.Mem).Take(40).ToList();
+                .OrderByDescending(p => p.Cpu).ThenByDescending(p => p.Mem).Take(20).ToList();
             ProcCount.Text = $"顶部 {procs.Count} 个进程 · 按 CPU 排序 · 实时刷新";
             ProcList.Children.Clear();
             foreach (var p in procs)

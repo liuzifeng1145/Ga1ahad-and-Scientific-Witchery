@@ -2,16 +2,77 @@ using System.Text.Json;
 using Gasw.WinUI.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.Storage.Pickers;
+using WinRT.Interop;
 
 namespace Gasw.WinUI.Pages;
 
 public sealed partial class SettingsPage : Page
 {
+    private bool _loaded;
+
     public SettingsPage()
     {
         InitializeComponent();
         ThemeSystem.IsChecked = true;
-        Loaded += async (_, _) => await LoadAsync();
+        Loaded += async (_, _) => { await LoadAsync(); _loaded = true; };
+    }
+
+    private void LoadAppearance()
+    {
+        var a = Appearance.Current;
+        SelectByTag(AccentBox, a.Accent);
+        SelectByTag(GlassBox, a.Glass);
+        OpacitySlider.Value = Math.Clamp(a.CardOpacity * 100, 35, 100);
+        OpacityLabel.Text = $"{OpacitySlider.Value:0}%";
+        BgLabel.Text = string.IsNullOrWhiteSpace(a.BackgroundPath) ? "当前：无（使用 Mica/Acrylic）" : "当前：" + a.BackgroundPath;
+    }
+
+    private void Appearance_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loaded) return;
+        if (AccentBox.SelectedItem is ComboBoxItem ac && ac.Tag is not null) Appearance.Current.Accent = ac.Tag.ToString()!;
+        if (GlassBox.SelectedItem is ComboBoxItem gl && gl.Tag is not null) Appearance.Current.Glass = gl.Tag.ToString()!;
+        Appearance.Save();
+        App.ApplyAppearance();
+    }
+
+    private void Opacity_Changed(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+    {
+        OpacityLabel.Text = $"{OpacitySlider.Value:0}%";
+        if (!_loaded) return;
+        Appearance.Current.CardOpacity = Math.Clamp(OpacitySlider.Value / 100.0, 0.35, 1.0);
+        Appearance.Save();
+        App.ApplyAppearance();
+    }
+
+    private async void PickBg_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var picker = new FileOpenPicker();
+            picker.FileTypeFilter.Add(".png"); picker.FileTypeFilter.Add(".jpg"); picker.FileTypeFilter.Add(".jpeg"); picker.FileTypeFilter.Add(".webp");
+            InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.MainWindow));
+            var file = await picker.PickSingleFileAsync();
+            if (file is null) return;
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GASW");
+            Directory.CreateDirectory(dir);
+            var dest = Path.Combine(dir, "winui-background" + Path.GetExtension(file.Name));
+            File.Copy(file.Path, dest, true);
+            Appearance.Current.BackgroundPath = dest;
+            Appearance.Save();
+            App.ApplyAppearance();
+            BgLabel.Text = "当前：" + dest;
+        }
+        catch (Exception ex) { BgLabel.Text = "选择失败：" + ex.Message; }
+    }
+
+    private void ClearBg_Click(object sender, RoutedEventArgs e)
+    {
+        Appearance.Current.BackgroundPath = "";
+        Appearance.Save();
+        App.ApplyAppearance();
+        BgLabel.Text = "当前：无（使用 Mica/Acrylic）";
     }
 
     private async Task LoadAsync()
@@ -40,6 +101,7 @@ public sealed partial class SettingsPage : Page
             var device = state.Value.GetProperty("snapshot").GetProperty("device");
             AgentLine.Text = $"{AgentClient.Shared.BaseUrl.Replace("http://", "").TrimEnd('/')} · Agent {S(device, "agentVersion")} · {S(device, "name")} · {S(device, "os")}";
         }
+        LoadAppearance();
         var relay = await AgentClient.Shared.GetAsync("api/relay/status");
         RelayLine.Text = relay is not null
             ? $"中继：{S(relay.Value, "state")} · {S(relay.Value, "detail")} · {S(relay.Value, "relayUrl")}"
@@ -92,6 +154,7 @@ public sealed partial class SettingsPage : Page
         if (ThemeLight.IsChecked == true) root.RequestedTheme = ElementTheme.Light;
         else if (ThemeDark.IsChecked == true) root.RequestedTheme = ElementTheme.Dark;
         else root.RequestedTheme = ElementTheme.Default;
+        DispatcherQueue.TryEnqueue(() => App.ApplyAppearance());
     }
 
     private static string S(JsonElement e, string name, string fallback = "") =>

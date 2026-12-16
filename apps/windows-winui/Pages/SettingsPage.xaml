@@ -25,6 +25,34 @@
 
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
                 <StackPanel Spacing="10">
+                    <TextBlock Text="WinUI 专属 · 玻璃与背景" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock Text="WinUI 3 版独有的 Mica / Acrylic 毛玻璃与自定义背景；与 Web 版的色彩/不透明度自定义分开调。" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="强调色" VerticalAlignment="Center" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <ComboBox x:Name="AccentBox" Width="120" SelectionChanged="Appearance_Changed">
+                            <ComboBoxItem Content="青绿" Tag="teal" IsSelected="True" /><ComboBoxItem Content="古金" Tag="gold" /><ComboBoxItem Content="天蓝" Tag="blue" /><ComboBoxItem Content="樱粉" Tag="pink" />
+                        </ComboBox>
+                        <TextBlock Text="毛玻璃" VerticalAlignment="Center" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="10,0,0,0" />
+                        <ComboBox x:Name="GlassBox" Width="120" SelectionChanged="Appearance_Changed">
+                            <ComboBoxItem Content="Mica" Tag="mica" IsSelected="True" /><ComboBoxItem Content="Acrylic" Tag="acrylic" /><ComboBoxItem Content="关闭" Tag="none" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="面板不透明度" VerticalAlignment="Center" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Slider x:Name="OpacitySlider" Width="220" Minimum="35" Maximum="100" Value="82" ValueChanged="Opacity_Changed" />
+                        <TextBlock x:Name="OpacityLabel" Text="82%" VerticalAlignment="Center" FontSize="13" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Content="选择背景图…" Click="PickBg_Click" />
+                        <Button Content="清除背景" Click="ClearBg_Click" />
+                        <TextBlock x:Name="BgLabel" Text="当前：无（使用 Mica/Acrylic）" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="460" />
+                    </StackPanel>
+                    <TextBlock Text="背景图会盖住 Mica/Acrylic；面板不透明度同时作用于卡片与侧栏。数据源/局域网配对不在此调整。" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="10">
                     <TextBlock Text="设备与采样" FontSize="16" FontWeight="SemiBold" />
                     <Grid ColumnSpacing="8">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>

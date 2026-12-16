@@ -13,6 +13,8 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
+        <Image x:Name="BgImage" Grid.RowSpan="2" Stretch="UniformToFill" Opacity="0.55" Visibility="Collapsed" IsHitTestVisible="False" />
+        <Border x:Name="BgDim" Grid.RowSpan="2" Background="#66101010" Visibility="Collapsed" IsHitTestVisible="False" />
         <Grid x:Name="AppTitleBar" Grid.Row="0">
             <StackPanel Orientation="Horizontal" Spacing="10" Margin="16,0,140,0" VerticalAlignment="Center">
                 <Image Source="Assets/AppIcon.png" Width="22" Height="22" />
@@ -26,7 +28,7 @@
                        VerticalAlignment="Center" Margin="0,0,150,0" />
         </Grid>
 
-        <NavigationView x:Name="Nav" Grid.Row="1"
+        <NavigationView x:Name="Nav" Grid.Row="1" Background="Transparent"
                         PaneDisplayMode="Left"
                         IsPaneOpen="True"
                         OpenPaneLength="216"

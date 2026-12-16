@@ -58,15 +58,32 @@ public sealed partial class HistoryPage : Page
             var vals = arr.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.Number).Select(v => v.GetDouble()).ToList();
             if (vals.Count < 2) continue;
             var max = Math.Max(100, vals.Max());
-            var poly = new Polyline
+            // WinUI 3: smooth Catmull-Rom -> cubic Bezier curve (the Web version uses straight segments).
+            var pts = new List<Point>();
+            for (var i = 0; i < vals.Count; i++)
+                pts.Add(new Point(i * w / (vals.Count - 1), h - Math.Min(1, vals[i] / max) * (h - 8) - 4));
+            var fig = new PathFigure { StartPoint = pts[0], IsClosed = false };
+            for (var i = 0; i < pts.Count - 1; i++)
+            {
+                var p0 = pts[Math.Max(i - 1, 0)];
+                var p1 = pts[i];
+                var p2 = pts[i + 1];
+                var p3 = pts[Math.Min(i + 2, pts.Count - 1)];
+                var c1 = new Point(p1.X + (p2.X - p0.X) / 6.0, p1.Y + (p2.Y - p0.Y) / 6.0);
+                var c2 = new Point(p2.X - (p3.X - p1.X) / 6.0, p2.Y - (p3.Y - p1.Y) / 6.0);
+                fig.Segments.Add(new BezierSegment { Point1 = c1, Point2 = c2, Point3 = p2 });
+            }
+            var geo = new PathGeometry();
+            geo.Figures.Add(fig);
+            ChartCanvas.Children.Add(new Microsoft.UI.Xaml.Shapes.Path
             {
                 Stroke = new SolidColorBrush(Windows.UI.Color.FromArgb(255, Convert.ToByte(color.Substring(1, 2), 16), Convert.ToByte(color.Substring(3, 2), 16), Convert.ToByte(color.Substring(5, 2), 16))),
-                StrokeThickness = 2,
-                Points = new PointCollection(),
-            };
-            for (var i = 0; i < vals.Count; i++)
-                poly.Points.Add(new Point(i * w / (vals.Count - 1), h - Math.Min(1, vals[i] / max) * (h - 8) - 4));
-            ChartCanvas.Children.Add(poly);
+                StrokeThickness = 2.2,
+                StrokeLineJoin = PenLineJoin.Round,
+                StrokeStartLineCap = PenLineCap.Round,
+                StrokeEndLineCap = PenLineCap.Round,
+                Data = geo,
+            });
         }
     }
 

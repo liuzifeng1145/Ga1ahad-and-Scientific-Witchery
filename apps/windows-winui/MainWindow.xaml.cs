@@ -23,6 +23,15 @@ public sealed partial class MainWindow : Window
 
         Nav.SelectedItem = NavOverview;
         ContentFrame.Navigate(typeof(OverviewPage));
+        ApplyAppearance();
+    }
+
+    public Image BackgroundImage => BgImage;
+    public Border BackgroundDim => BgDim;
+
+    public void ApplyAppearance()
+    {
+        Appearance.Apply(this);
     }
 
     private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
