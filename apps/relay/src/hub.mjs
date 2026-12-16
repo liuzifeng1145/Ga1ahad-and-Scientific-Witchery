@@ -156,6 +156,7 @@ export class Hub {
         platform: null,
         snapshot: null,
         tick: null,
+        capabilities: null,
         viewers: new Set(),
       };
       this.devices.set(record.deviceId, runtime);
@@ -531,6 +532,23 @@ export class Hub {
           return this._sendError(peer, 'unsupported', `${msg.type} is viewer-only`);
         }
         const id = this._messageId(peer, msg);
+        if (msg.type === 'capabilities') {
+          const runtime = this.devices.get(peer.deviceId);
+          if (runtime?.capabilities) {
+            // The capability registry is a core, always-available feature: serve the
+            // cached copy immediately and refresh it in the background.
+            this._send(peer, { ...runtime.capabilities, reply: id });
+            const agent = runtime.agent;
+            if (agent && agent.ws.isOpen) {
+              try {
+                agent.ws.send(JSON.stringify({ ...msg, id }));
+              } catch {
+                /* refresh is best-effort */
+              }
+            }
+            return;
+          }
+        }
         this._forwardToAgent(peer, msg, id, msg.type);
         return;
       }
@@ -828,6 +846,13 @@ export class Hub {
    * @param {any} msg
    */
   _onAgentReply(peer, msg) {
+    if (msg.type === 'capabilities') {
+      const runtime = this.devices.get(peer.deviceId);
+      if (runtime) {
+        const { reply: _reply, ...cacheable } = msg;
+        runtime.capabilities = cacheable;
+      }
+    }
     const replyId = typeof msg.reply === 'string' ? msg.reply : '';
     if (!replyId) {
       this.log.debug('agent.reply_without_id', { device: peer.deviceId, type: msg.type });

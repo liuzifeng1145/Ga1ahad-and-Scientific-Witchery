@@ -1,0 +1,56 @@
+param([string]$Version = '0.5')
+$ErrorActionPreference = 'Stop'
+$here = $PSScriptRoot
+$root = Resolve-Path (Join-Path $here '..')
+$out = Join-Path $root 'dist'
+$build = Join-Path $root '.build'
+$csc = Join-Path $root '.tools\roslyn\tasks\net472\csc.exe'
+$fw = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
+if (-not (Test-Path $csc)) { throw "Roslyn not found: $csc" }
+
+# 1) unpackaged, self-contained WinUI 3 build
+$env:APPDATA = Join-Path $root '.tools\appdata'
+$env:DOTNET_CLI_HOME = Join-Path $root '.tools\dotnet-home'
+$env:NUGET_PACKAGES = Join-Path $root '.tools\nuget'
+$env:TEMP = Join-Path $root '.tools\tmp'
+$env:TMP = $env:TEMP
+$env:DOTNET_SKIP_FIRST_TIME_EXPERIENCE = '1'
+$env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+$env:MSBUILDDISABLENODEREUSE = '1'
+& (Join-Path $root '.tools\dotnet\dotnet.exe') build (Join-Path $root 'apps\windows-winui\Gasw.WinUI.csproj') `
+  -c Release -p:Platform=x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true -p:SelfContained=true `
+  -p:RestoreConfigFile="$(Join-Path $root 'apps\windows-winui\NuGet.Config')"
+if ($LASTEXITCODE -ne 0) { throw 'WinUI 3 unpackaged build failed' }
+
+$bin = Join-Path $root 'apps\windows-winui\bin\x64\Release\net8.0-windows10.0.19041.0\win-x64'
+if (-not (Test-Path (Join-Path $bin 'GASW.WinUI.exe'))) { throw "missing unpackaged exe in $bin" }
+$stage = Join-Path $build 'winui3-payload\winui3'
+if (Test-Path (Join-Path $build 'winui3-payload')) { Remove-Item (Join-Path $build 'winui3-payload') -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $stage | Out-Null
+Copy-Item (Join-Path $bin '*') $stage -Recurse -Force
+Get-ChildItem $stage -Recurse -File -Include *.pdb,*.appxrecipe,*.xml,*.lib,*.exp | Remove-Item -Force -ErrorAction SilentlyContinue
+$zip = Join-Path $build 'winui3-payload.zip'
+if (Test-Path $zip) { Remove-Item $zip -Force }
+Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
+Write-Host ("winui3 payload: {0:N1} MB" -f ((Get-Item $zip).Length / 1MB))
+
+# 2) compile the self-extracting installer
+$refs = @('mscorlib', 'System', 'System.Core', 'System.Drawing', 'System.Windows.Forms',
+          'System.IO.Compression', 'System.IO.Compression.FileSystem', 'Microsoft.CSharp') |
+  ForEach-Object { '/r:' + (Join-Path $fw ($_ + '.dll')) }
+$src = Join-Path $root 'installer-winui3\Setup.cs'
+$info = Join-Path $root 'installer-winui3\AssemblyInfo.cs'
+$icon = Join-Path $root 'apps\windows-winui\Assets\AppIcon.ico'
+$exe = Join-Path $out ("GASW-WinUI3-Setup-" + $Version + ".exe")
+$args = @('/nologo', '/target:winexe', '/platform:anycpu', '/langversion:latest', '/optimize+', '/codepage:65001', ('/out:' + $exe)) + $refs
+if (Test-Path $icon) { $args += '/win32icon:' + $icon }
+$manifest = Join-Path $root 'installer-winui3\Setup.manifest'
+if (Test-Path $manifest) { $args += '/win32manifest:' + $manifest }
+$args += ('/resource:' + $zip + ',winui3.zip')
+$args += $src
+$args += $info
+& $csc @args
+if ($LASTEXITCODE -ne 0) { throw "csc failed ($LASTEXITCODE)" }
+$size = (Get-Item $exe).Length
+$hash = (Get-FileHash $exe -Algorithm SHA256).Hash
+Write-Host ("WinUI3 installer: {0} ({1:N1} MB) sha256={2}" -f $exe, ($size / 1MB), $hash)

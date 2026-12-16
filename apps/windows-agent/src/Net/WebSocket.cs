@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Net.Security;
@@ -77,8 +78,12 @@ namespace GASW.Net
         void SendFrame(byte opcode, byte[] payload, int offset, int count)
         {
             if (!_open && opcode != 0x8) return;
+            var lockWait = Stopwatch.StartNew();
             lock (_writeLock)
             {
+                if (lockWait.ElapsedMilliseconds > 300)
+                    Log.Warn("ws send lock wait " + Name + " " + lockWait.ElapsedMilliseconds + "ms opcode=" + opcode + " len=" + count);
+                var writeTime = Stopwatch.StartNew();
                 try
                 {
                     var header = new byte[14];
@@ -121,6 +126,8 @@ namespace GASW.Net
                         if (count > 0) _stream.Write(payload, offset, count);
                     }
                     _stream.Flush();
+                    if (writeTime.ElapsedMilliseconds > 300)
+                        Log.Warn("ws send slow " + Name + " " + writeTime.ElapsedMilliseconds + "ms opcode=" + opcode + " len=" + count);
                 }
                 catch (Exception ex)
                 {

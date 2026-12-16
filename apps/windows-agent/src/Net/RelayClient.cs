@@ -449,9 +449,15 @@ namespace GASW.Net
             catch (Exception ex) { Log.Debug("relay send: " + ex.Message); }
         }
 
+        double _lastRelayTick;
+
         void OnTick(object sender, TickEventArgs e)
         {
-            if (e.Snapshot != null) Send(e.Snapshot);
+            // Relay links cross the network; keep the control channel responsive by
+            // sending telemetry at most once per second (local viewers still get 500 ms ticks).
+            double now = Util.Now();
+            if (now - _lastRelayTick < 1.0) return;
+            _lastRelayTick = now;
             Send(e.Tick);
         }
 
@@ -474,6 +480,17 @@ namespace GASW.Net
                 case "hello":
                     _state = RelayState.Live;
                     Send(_hub.BuildSnapshot(null));
+                    // Push the capability registry as soon as the relay link is live;
+                    // the relay caches it so the phone never depends on a slow round trip.
+                    try
+                    {
+                        Send(Json.O(
+                            "type", "capabilities",
+                            "ok", true,
+                            "capabilities", _capabilities.List(),
+                            "audit", _capabilities.Audit()));
+                    }
+                    catch (Exception ex) { Log.Warn("relay capabilities push failed: " + ex.Message); }
                     break;
                 case "ping":
                     Send(Json.O("type", "pong", "ts", Json.Num(msg, "ts")));
@@ -521,12 +538,22 @@ namespace GASW.Net
                         break;
                     }
                 case "capabilities":
-                    Send(Json.O(
-                        "type", "capabilities",
-                        "reply", id,
-                        "ok", true,
-                        "capabilities", _capabilities.List(),
-                        "audit", _capabilities.Audit()));
+                    try
+                    {
+                        var capList = _capabilities.List();
+                        var capAudit = _capabilities.Audit();
+                        Send(Json.O(
+                            "type", "capabilities",
+                            "reply", id,
+                            "ok", true,
+                            "capabilities", capList,
+                            "audit", capAudit));
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error("relay capabilities failed: " + ex);
+                        Send(Json.O("type", "error", "reply", id, "code", "internal", "message", "capabilities failed"));
+                    }
                     break;
                 case "invoke":
                     {

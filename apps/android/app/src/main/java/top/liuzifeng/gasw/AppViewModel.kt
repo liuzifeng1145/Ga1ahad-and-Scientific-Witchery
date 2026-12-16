@@ -760,7 +760,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             is Protocol.Frame.ProtocolError -> {
                 capabilityTimeoutJob?.cancel()
-                _capabilityError.value = frame.message.ifBlank { frame.code }
+                if (_capabilities.value == null) _capabilityError.value = frame.message.ifBlank { frame.code }
             }
             else -> Unit
         }
@@ -982,14 +982,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun loadCapabilities() {
         capabilityTimeoutJob?.cancel()
         if (!client.connected) {
-            _capabilityError.value = getApplication<Application>().getString(R.string.cap_error_not_connected)
+            if (_capabilities.value == null) {
+                _capabilityError.value = getApplication<Application>().getString(R.string.cap_error_not_connected)
+            }
             return
         }
         _capabilityError.value = null
-        _capabilities.value = null
+        // The capability registry is a core feature: keep the last known registry
+        // visible while refreshing, and retry automatically instead of failing on
+        // the first slow round trip (e.g. a relay that is catching up).
         client.capabilities()
         capabilityTimeoutJob = viewModelScope.launch {
-            delay(4000)
+            delay(2500)
+            if (_capabilities.value == null && _capabilityError.value == null) {
+                client.capabilities()
+            }
+            delay(3500)
             if (_capabilities.value == null && _capabilityError.value == null) {
                 _capabilityError.value = getApplication<Application>().getString(R.string.cap_error_no_response)
             }
