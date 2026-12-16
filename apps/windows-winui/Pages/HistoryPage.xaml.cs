@@ -13,7 +13,7 @@ public sealed partial class HistoryPage : Page
 {
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(5) };
     private JsonElement? _series;
-    private int _range = 0;
+    private int _range = 1800;
     private int _step;
     private long _from, _to;
     private long _domainFrom, _domainTo;
@@ -76,12 +76,12 @@ public sealed partial class HistoryPage : Page
             _domainTo = _to;
             _domainFrom = _to - _effSpan;
             _from = _domainFrom;
-            var rangeKey = _range == 3600 ? "History.Range1h" : _range == 21600 ? "History.Range6h" : "History.Range24h";
+            var rangeKey = _range == 1800 ? "History.Range30m" : _range == 3600 ? "History.Range1h" : _range == 21600 ? "History.Range6h" : "History.Range24h";
             string label = sel <= eff + _step * 1.5 ? Loc.T(rangeKey) : Loc.F("History.SinceBootSpan", FmtDur(_effSpan));
             var dataSpan = Math.Max(0, (n - 1) * (double)_step);
             var dataStartUptime = Math.Max(0, uptime - dataSpan);
             var info = label + " · " + Loc.F("History.StepLine", _step, n);
-            if (dataSpan > 0 && dataSpan < eff - _step * 2) info += " · " + Loc.F("History.DataSince", FmtUptime(dataStartUptime));
+            if (dataSpan > 0 && dataSpan < eff - _step * 2) info += " · " + Loc.F("History.DataSince", "-" + FmtUptime(dataSpan));
             RangeInfo.Text = info;
             DrawAll();
             Stats();
@@ -180,11 +180,10 @@ public sealed partial class HistoryPage : Page
 
         if (_domainTo > _domainFrom)
         {
-            double startUp = Math.Max(0, _uptime - (_domainTo - _domainFrom));
             for (var i = 0; i <= 3; i++)
             {
-                var up = startUp + (_domainTo - _domainFrom) * i / 3.0;
-                var tl = new TextBlock { Text = FmtUptime(up), FontSize = 10, Foreground = axisBrush };
+                var ago = (_domainTo - _domainFrom) * (3 - i) / 3.0;
+                var tl = new TextBlock { Text = i == 3 ? Loc.T("History.Now") : "-" + FmtUptime(ago), FontSize = 10, Foreground = axisBrush };
                 canvas.Children.Add(tl);
                 var tx = padL + plotW * i / 3.0;
                 Canvas.SetLeft(tl, Math.Clamp(tx - (i == 0 ? 0 : i == 3 ? 38 : 19), 0, w - 44));

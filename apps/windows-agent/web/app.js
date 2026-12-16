@@ -38,7 +38,7 @@ const state = {
   processes: [],
   view: 'overview',
   conn: 'connecting',         // connecting | live | dead
-  range: 0,
+  range: 1800,
   sensorFilter: 'all',
   search: '',
   serverTs: 0,
@@ -688,10 +688,11 @@ function renderHistory(series, step, from, to) {
     const hh = Math.floor(sec / 3600), mm = Math.round((sec % 3600) / 60);
     return mm > 0 ? `${hh} 小时 ${mm} 分` : `${hh} 小时`;
   };
-  const fullLabel = state.range === 3600 ? '最近 1 小时' : state.range === 21600 ? '最近 6 小时' : '最近 24 小时';
+  const fullLabel = state.range === 1800 ? '最近 30 分钟' : state.range === 3600 ? '最近 1 小时' : state.range === 21600 ? '最近 6 小时' : '最近 24 小时';
+  const fmtUp = (sec) => { if (sec <= 0) return '0h'; const t = Math.round(sec), hh = Math.floor(t / 3600), mm = Math.round((t % 3600) / 60); if (hh > 0) return mm > 0 ? `${hh}h${String(mm).padStart(2, '0')}m` : `${hh}h`; return `${Math.max(1, mm)}m`; };
   let label = sel <= effSpan + step * 1.5 ? fullLabel : `开机以来 · ${durLabel(effSpan)}`;
   let info = `${label} · ${step}s 采样`;
-  if (dataSpan > 0 && dataSpan < effSpan - step * 2) info += ` · 数据自开机 ${durLabel(dataStartUp)} 起`;
+  if (dataSpan > 0 && dataSpan < effSpan - step * 2) info += ` · 数据自 -${fmtUp(dataSpan)} 起`;
   $('#histRange').textContent = info;
   // 0.3/0.4 original curve language; X is placed on the boot timeline (from -> to), so a short data segment sits where it really happened.
   const timeOpts = { from: to - effSpan, to, dataStart, step };
@@ -711,13 +712,12 @@ function renderHistory(series, step, from, to) {
     { values: up, color: SERIES_COLOR.up },
   ], { max: peak, format: v => fmt.bps(v).replace('/s', ''), empty: '暂无网络历史数据', ...timeOpts });
   // Boot-relative X ticks (never wall-clock time).
-  const fmtUp = (sec) => { if (sec <= 0) return '0h'; const t = Math.round(sec), hh = Math.floor(t / 3600), mm = Math.round((t % 3600) / 60); if (hh > 0) return mm > 0 ? `${hh}h${String(mm).padStart(2, '0')}m` : `${hh}h`; return `${Math.max(1, mm)}m`; };
   const startUp = Math.max(0, uptime - effSpan);
   for (const id of ['chartLoad', 'chartTemp', 'chartNet']) {
     const el = $('#' + id); if (!el) continue;
     el.querySelector('.chart-times')?.remove();
     const div = document.createElement('div'); div.className = 'chart-times';
-    for (let i = 0; i <= 3; i++) { const sp = document.createElement('span'); sp.textContent = fmtUp(startUp + effSpan * i / 3); div.appendChild(sp); }
+    for (let i = 0; i <= 3; i++) { const sp = document.createElement('span'); sp.textContent = i === 3 ? '现在' : '-' + fmtUp(effSpan * (3 - i) / 3); div.appendChild(sp); }
     el.appendChild(div);
   }
   renderExternalDevices();

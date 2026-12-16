@@ -16,10 +16,11 @@
                     <TextBlock Text="{loc:Loc Key=History.Subtitle2}" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                 </StackPanel>
                 <ComboBox x:Name="RangeBox" Grid.Column="1" Width="170" VerticalAlignment="Center" SelectionChanged="Range_Changed">
-                    <ComboBoxItem Content="{loc:Loc Key=History.SinceBoot}" Tag="0" IsSelected="True" />
+                    <ComboBoxItem Content="{loc:Loc Key=History.Range30m}" Tag="1800" IsSelected="True" />
                     <ComboBoxItem Content="{loc:Loc Key=History.Range1h}" Tag="3600" />
                     <ComboBoxItem Content="{loc:Loc Key=History.Range6h}" Tag="21600" />
                     <ComboBoxItem Content="{loc:Loc Key=History.Range24h}" Tag="86400" />
+                    <ComboBoxItem Content="{loc:Loc Key=History.SinceBoot}" Tag="0" />
                 </ComboBox>
             </Grid>
 
