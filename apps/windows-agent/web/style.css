@@ -783,3 +783,18 @@ body.has-bg .card, body.has-bg .panel { backdrop-filter: blur(10px); }
 .ext-device small { margin-left: auto; color: var(--text-3); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; flex: none; }
 
 .chart-times { position: absolute; left: 4px; right: 42px; bottom: 0; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--text-3); pointer-events: none; }
+
+/* ---------------- 0.5: full product name ("Ga1ahad and Scientific Witchery") ---------------- */
+/* Rail brand: full name wraps onto two lines next to the mark, never overflows the 248px rail. */
+.brand-text { min-width: 0; flex: 1; }
+.brand-text b { font-size: 13.5px; line-height: 1.3; letter-spacing: -.1px; white-space: normal; overflow-wrap: break-word; }
+/* Settings: the brand theme option now carries the full name; let the row/segment wrap on narrow screens. */
+.theme-row { flex-wrap: wrap; row-gap: 8px; }
+.theme-row .row-main { flex: 1 1 240px; }
+#themeSeg { flex-wrap: wrap; max-width: 100%; }
+/* About row: wrap the full product name instead of ellipsizing it on narrow screens. */
+.about-row .row-main b { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.35; }
+/* Footer: full name + tagline can wrap on mid-width windows. */
+.page-foot { align-items: baseline; gap: 6px 24px; flex-wrap: wrap; }
+/* Onboarding brand: full name wraps on narrow cards. */
+.onboard-brand { line-height: 1.3; overflow-wrap: break-word; }

@@ -47,7 +47,7 @@ public sealed partial class OverviewPage : Page
             var device = snap.GetProperty("device");
             var metrics = tick.GetProperty("metrics");
 
-            DeviceName.Text = Str(device, "name", "GASW");
+            DeviceName.Text = Str(device, "name", "Ga1ahad and Scientific Witchery");
             DeviceSub.Text = $"{Str(device, "os", "Windows")} · {Str(device, "cpuModel", "")} · {Str(device, "gpuModel", "")}";
             StatusText.Text = Loc.F("Overview.StatusLive", Str(device, "agentVersion", "?"));
             UptimeText.Text = Loc.F("Overview.Uptime", FormatUptime(Double(tick, "uptimeSec", 0)));

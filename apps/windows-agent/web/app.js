@@ -7,6 +7,12 @@
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+// User-facing product name (0.5). Technical identifiers keep the short name:
+// GASW.Agent / GASW.Agent.exe, gasw:// pair links, gasw-* localStorage keys,
+// gasw:* sensor ids, GASWUserFont, GASW-Dev, data dirs, URLs, packaging.
+const APP_NAME = 'Ga1ahad and Scientific Witchery';
+const NATIVE_SOURCE_LABEL = APP_NAME + ' Native';
+
 const RELAY_STATE_LABEL = { offline: '未连接', connecting: '连接中', awaitinglogin: '等待授权', live: '在线', error: '异常' };
 const PROVIDER_META = {
   ms: { label: 'Microsoft 账户', icon: '#i-link', className: 'provider-ms' },
@@ -265,7 +271,7 @@ function applySnapshot(snap) {
   renderSensors();
   renderSources();
   renderThresholds();
-  $('#aboutSources').textContent = (snap.sources?.items || []).map(i => `${i.label} ${i.state}`).join(' · ');
+  $('#aboutSources').textContent = (snap.sources?.items || []).map(i => `${sourceTitle(i)} ${i.state}`).join(' · ');
   $('#aboutDevice').textContent = snap.device?.host || '';
   $('#footVer').textContent = 'agent ' + (snap.device?.agentVersion || '1.0.0');
 }
@@ -308,10 +314,10 @@ function scheduleRender() {
 function renderHeader() {
   const d = state.device;
   if (!d) return;
-  $('#deviceName').textContent = d.name || 'GASW';
+  $('#deviceName').textContent = d.name || APP_NAME;
   const nameInput = $('#deviceNameInput');
   if (nameInput && document.activeElement !== nameInput) nameInput.value = d.name || '';
-  $('#heroTitle').textContent = d.name || 'GASW';
+  $('#heroTitle').textContent = d.name || APP_NAME;
   $('#hostLine').textContent = `${d.host} · ${d.os} ${d.osBuild || ''}`.trim();
   const meta = [
     d.cpuModel,
@@ -648,6 +654,18 @@ async function loadHistory() {
   }
 }
 
+// History auto-refresh (5s) while the History view is open. setView() starts/stops it.
+let historyRefreshTimer = null;
+function startHistoryRefresh() {
+  stopHistoryRefresh();
+  historyRefreshTimer = setInterval(() => {
+    if (state.view === 'history') loadHistory();
+  }, 5000);
+}
+function stopHistoryRefresh() {
+  if (historyRefreshTimer) { clearInterval(historyRefreshTimer); historyRefreshTimer = null; }
+}
+
 function renderHistory(series, step, from, to) {
   if (!series) return;
   const rangeLabel = state.range === 3600 ? '最近 1 小时' : state.range === 21600 ? '最近 6 小时' : '最近 24 小时';
@@ -723,15 +741,22 @@ function renderExternalDevices() {
 }
 
 /* ------------------------------------------------------------------ sources */
+// Source labels arrive from the agent; the native engine label is the product name
+// ("GASW Native" from the backend is mapped to the full name for display, incl. zh-CN).
+function sourceTitle(item) {
+  if (!item) return '';
+  if (item.id === 'native') return NATIVE_SOURCE_LABEL;
+  return String(item.label || '').replace(/^GASW(?=\s|$)/, APP_NAME);
+}
 function renderSources() {
   const items = state.sources?.items || [];
   const kind = {
     aida64: { icon: '#i-temp', title: 'AIDA64 Extreme', accent: 'var(--temp)' },
     hwinfo: { icon: '#i-cpu', title: 'HWiNFO64', accent: 'var(--cpu)' },
-    native: { icon: '#i-chart', title: 'GASW Native', accent: 'var(--mem)' },
+    native: { icon: '#i-chart', title: NATIVE_SOURCE_LABEL, accent: 'var(--mem)' },
   };
   $('#sourceCards').innerHTML = items.map(item => {
-    const meta = kind[item.id] || { icon: '#i-gpu', title: item.label, accent: 'var(--gpu)' };
+    const meta = kind[item.id] || { icon: '#i-gpu', title: sourceTitle(item), accent: 'var(--gpu)' };
     const live = item.state === 'live';
     const stateText = live ? '运行中' : item.state === 'stale' ? '已过期' : item.state === 'absent' ? '未启用' : '错误';
     const actions = [];

@@ -54,7 +54,7 @@ namespace GASW.Ui
             _icon = new NotifyIcon
             {
                 Icon = AppIcon.Build(),
-                Text = "GASW · 硬件监控",
+                Text = "Ga1ahad and Scientific Witchery · 硬件监控",
                 ContextMenuStrip = menu,
                 Visible = true,
             };
@@ -87,7 +87,7 @@ namespace GASW.Ui
             string relay = _relay != null && _relay.Connected ? " · 中继在线" : "";
             _statusItem.Text = string.Format("{0} · {1} 个读数{2}", label, sensors?.Count ?? 0, relay);
             _pinItem.Text = "配对的 PIN：" + _server.Pin;
-            _icon.Text = Shorten("GASW · " + label + " · " + _server.Pin, 62);
+            _icon.Text = Shorten("Ga1ahad and Scientific Witchery · " + label + " · " + _server.Pin, 62);
         }
 
         static string Shorten(string text, int max) => text.Length <= max ? text : text.Substring(0, max - 1) + "…";
@@ -151,7 +151,7 @@ namespace GASW.Ui
                 "勾选「启用共享内存」，并在列表里勾选需要的传感器（温度 / 风扇 / 电压 / 功耗 / 频率 / 占用）。\n\n" +
                 "HWiNFO64 同理：打开 Sensors 窗口 → 设置 → 勾选「Shared Memory Support」。\n\n" +
                 "两者都未开启时，GASW 会自动使用内置原生引擎（WMI · PDH · NVML）。",
-                "GASW · 数据源",
+                "Ga1ahad and Scientific Witchery · 数据源",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 

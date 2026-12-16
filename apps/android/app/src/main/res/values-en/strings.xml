@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="app_name">GASW</string>
+    <string name="app_name">Ga1ahad and Scientific Witchery</string>
 
     <!-- Root tabs -->
     <string name="tab_devices">Devices</string>
@@ -52,7 +52,7 @@
     <!-- Devices list -->
     <string name="devices_subtitle">Hardware monitor</string>
     <string name="devices_empty_title">No devices yet</string>
-    <string name="devices_empty_body">Add a PC running the GASW Agent to see live hardware data.</string>
+    <string name="devices_empty_body">Add a PC running the Ga1ahad and Scientific Witchery Agent to see live hardware data.</string>
     <string name="devices_last_seen">Last seen %1$s</string>
     <string name="devices_never_seen">Never connected</string>
     <string name="devices_count_online">%1$d of %2$d online</string>
@@ -182,7 +182,7 @@
     <string name="settings_relay">Relay URL</string>
     <string name="settings_relay_hint">Server used for cloud connections</string>
     <string name="settings_appearance">Appearance</string>
-    <string name="theme_gasw">GASW theme</string>
+    <string name="theme_gasw">Ga1ahad and Scientific Witchery theme</string>
     <string name="theme_oled">OLED black</string>
     <string name="theme_system">System</string>
     <string name="theme_dark">Dark</string>
@@ -201,7 +201,7 @@
     <string name="about_version">Version</string>
     <string name="about_protocol">Protocol</string>
     <string name="about_protocol_value">GASW Protocol v1</string>
-    <string name="about_credit">GASW · named after Mili’s “Ga1ahad and Scientific Witchery”</string>
+    <string name="about_credit">Ga1ahad and Scientific Witchery · named after Mili’s “Ga1ahad and Scientific Witchery”</string>
     <string name="about_tagline">Quiet, precise hardware observation.</string>
     <string name="settings_connection">Connection</string>
 
@@ -352,13 +352,13 @@ Data stays on this machine by default; it only travels through a relay you deplo
     <string name="cap_error_no_response">The capability registry did not respond — try again</string>
 
     <!-- Band notifications -->
-    <string name="band_channel_name">GASW alerts</string>
+    <string name="band_channel_name">Ga1ahad and Scientific Witchery alerts</string>
     <string name="band_channel_desc">Hardware alerts (synced to Mi Band)</string>
 
     <!-- Home-screen widget -->
     <string name="widget_status_reconnect">Tap to reconnect</string>
     <string name="widget_status_live">Live</string>
-    <string name="widget_label">GASW widget</string>
+    <string name="widget_label">Ga1ahad and Scientific Witchery widget</string>
     <string name="widget_cpu_load">CPU load</string>
     <string name="widget_gpu_load">GPU load</string>
     <string name="widget_cpu_temp">CPU temp</string>

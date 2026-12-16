@@ -1,12 +1,12 @@
 ﻿using System.Reflection;
 using System.Runtime.InteropServices;
 
-[assembly: AssemblyTitle("GASW")]
+[assembly: AssemblyTitle("Ga1ahad and Scientific Witchery")]
 [assembly: AssemblyDescription("桌面能力与场景调度 · Windows 主端")]
 [assembly: AssemblyConfiguration("Release")]
-[assembly: AssemblyCompany("GASW")]
-[assembly: AssemblyProduct("GASW")]
-[assembly: AssemblyCopyright("© 2026 GASW contributors · 源自 Excαlibur（MIT）")]
+[assembly: AssemblyCompany("Ga1ahad and Scientific Witchery")]
+[assembly: AssemblyProduct("Ga1ahad and Scientific Witchery")]
+[assembly: AssemblyCopyright("© 2026 Ga1ahad and Scientific Witchery contributors · 源自 Excαlibur（MIT）")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 [assembly: ComVisible(false)]

@@ -19,7 +19,7 @@ public sealed partial class MainWindow : Window
         SetTitleBar(AppTitleBar);
         SystemBackdrop = new MicaBackdrop();
 
-        AppWindow.Title = "GASW · WinUI 3";
+        AppWindow.Title = "Ga1ahad and Scientific Witchery · WinUI 3";
         AppWindow.Resize(new SizeInt32(1280, 840));
 
         Nav.SelectedItem = NavOverview;

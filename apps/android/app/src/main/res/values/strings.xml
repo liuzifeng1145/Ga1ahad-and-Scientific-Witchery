@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="app_name">GASW</string>
+    <string name="app_name">Ga1ahad and Scientific Witchery</string>
 
     <!-- Root tabs -->
     <string name="tab_devices">设备</string>
@@ -52,7 +52,7 @@
     <!-- Devices list -->
     <string name="devices_subtitle">硬件监视器</string>
     <string name="devices_empty_title">还没有设备</string>
-    <string name="devices_empty_body">添加一台运行 GASW Agent 的电脑，即可查看实时硬件数据。</string>
+    <string name="devices_empty_body">添加一台运行 Ga1ahad and Scientific Witchery Agent 的电脑，即可查看实时硬件数据。</string>
     <string name="devices_last_seen">上次在线 %1$s</string>
     <string name="devices_never_seen">尚未连接</string>
     <string name="devices_count_online">%1$d / %2$d 台在线</string>
@@ -182,7 +182,7 @@
     <string name="settings_relay">中继地址</string>
     <string name="settings_relay_hint">云端连接使用的服务器</string>
     <string name="settings_appearance">外观</string>
-    <string name="theme_gasw">GASW 主题</string>
+    <string name="theme_gasw">Ga1ahad and Scientific Witchery 主题</string>
     <string name="theme_oled">OLED 纯黑</string>
     <string name="theme_system">跟随系统</string>
     <string name="theme_dark">深色</string>
@@ -201,7 +201,7 @@
     <string name="about_version">版本</string>
     <string name="about_protocol">协议</string>
     <string name="about_protocol_value">GASW Protocol v1</string>
-    <string name="about_credit">GASW · 命名取自 Mili《Ga1ahad and Scientific Witchery》</string>
+    <string name="about_credit">Ga1ahad and Scientific Witchery · 命名取自 Mili《Ga1ahad and Scientific Witchery》</string>
     <string name="about_tagline">安静、精确的硬件监看。</string>
     <string name="settings_connection">连接</string>
 
@@ -352,13 +352,13 @@
     <string name="cap_error_no_response">能力注册表无响应，请重试</string>
 
     <!-- Band notifications -->
-    <string name="band_channel_name">GASW 告警</string>
+    <string name="band_channel_name">Ga1ahad and Scientific Witchery 告警</string>
     <string name="band_channel_desc">硬件告警（同步到小米手环）</string>
 
     <!-- Home-screen widget -->
     <string name="widget_status_reconnect">点击重连</string>
     <string name="widget_status_live">实时</string>
-    <string name="widget_label">GASW 小组件</string>
+    <string name="widget_label">Ga1ahad and Scientific Witchery 小组件</string>
     <string name="widget_cpu_load">CPU 负载</string>
     <string name="widget_gpu_load">GPU 负载</string>
     <string name="widget_cpu_temp">CPU 温度</string>

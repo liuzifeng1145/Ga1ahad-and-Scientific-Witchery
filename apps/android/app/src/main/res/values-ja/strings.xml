@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 日本語：カタカナを避け、漢字・和語を優先 -->
 <resources>
-    <string name="app_name">GASW</string>
+    <string name="app_name">Ga1ahad and Scientific Witchery</string>
     <string name="tab_devices">端末</string>
     <string name="tab_settings">設定</string>
     <string name="action_add">端末を追加</string>
@@ -42,7 +42,7 @@
     <string name="status_disconnected">切断</string>
     <string name="devices_subtitle">ハードウェアを見る</string>
     <string name="devices_empty_title">端末がありません</string>
-    <string name="devices_empty_body">GASW Agent を入れたパソコンを追加すると、リアルタイムの計測値が見られます。</string>
+    <string name="devices_empty_body">Ga1ahad and Scientific Witchery Agent を入れたパソコンを追加すると、リアルタイムの計測値が見られます。</string>
     <string name="devices_last_seen">最終 %1$s</string>
     <string name="devices_never_seen">未接続</string>
     <string name="devices_count_online">%1$d / %2$d 台が接続中</string>
@@ -175,7 +175,7 @@
     <string name="about_version">バージョン</string>
     <string name="about_protocol">通信規格</string>
     <string name="about_protocol_value">GASW Protocol v1</string>
-    <string name="about_credit">GASW · Mili「Ga1ahad and Scientific Witchery」より命名</string>
+    <string name="about_credit">Ga1ahad and Scientific Witchery · Mili「Ga1ahad and Scientific Witchery」より命名</string>
     <string name="about_tagline">静かで正確なハードウェア監視。</string>
     <string name="settings_connection">接続</string>
     <string name="alert_warn">警告</string>
@@ -211,7 +211,7 @@
     <string name="disk_used">使用</string>
     <string name="net_auto_interface">自動 · %1$s</string>
     <string name="net_hotplug_interface">新規接続優先 · %1$s</string>
-    <string name="theme_gasw">GASW テーマ</string>
+    <string name="theme_gasw">Ga1ahad and Scientific Witchery テーマ</string>
     <string name="theme_oled">OLED ブラック</string>
     <string name="widget_desc">ホーム画面で CPU / GPU / メモリ</string>
     <string name="cap_title">能力</string>
@@ -325,13 +325,13 @@
     <string name="cap_error_no_response">機能レジストリから応答がありません。再試行してください</string>
 
     <!-- Band notifications -->
-    <string name="band_channel_name">GASW アラート</string>
+    <string name="band_channel_name">Ga1ahad and Scientific Witchery アラート</string>
     <string name="band_channel_desc">ハードウェア警告（Mi バンドに同期）</string>
 
     <!-- Home-screen widget -->
     <string name="widget_status_reconnect">タップして再接続</string>
     <string name="widget_status_live">リアルタイム</string>
-    <string name="widget_label">GASW ウィジェット</string>
+    <string name="widget_label">Ga1ahad and Scientific Witchery ウィジェット</string>
     <string name="widget_cpu_load">CPU 負荷</string>
     <string name="widget_gpu_load">GPU 負荷</string>
     <string name="widget_cpu_temp">CPU 温度</string>

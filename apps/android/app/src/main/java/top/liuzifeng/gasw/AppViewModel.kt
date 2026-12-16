@@ -544,7 +544,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         cloudJob?.cancel()
         cloudJob = scope.launch {
             _cloud.value = CloudUi.Requesting
-            api.demo(_relayUrl.value, name.ifBlank { "GASW Demo" }, DEMO_PIN)
+            api.demo(_relayUrl.value, name.ifBlank { "Ga1ahad and Scientific Witchery Demo" }, DEMO_PIN)
                 .onSuccess { onCloudSignedIn(it) }
                 .onFailure { _cloud.value = CloudUi.Error(it.message ?: "network") }
         }

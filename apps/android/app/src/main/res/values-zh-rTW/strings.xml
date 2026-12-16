@@ -2,7 +2,7 @@
 <!-- 繁體中文（台灣） -->
 <resources>
 
-    <string name="app_name">GASW</string>
+    <string name="app_name">Ga1ahad and Scientific Witchery</string>
 
     <!-- Root tabs -->
     <string name="tab_devices">裝置</string>
@@ -53,7 +53,7 @@
     <!-- Devices list -->
     <string name="devices_subtitle">硬體監視器</string>
     <string name="devices_empty_title">還沒有裝置</string>
-    <string name="devices_empty_body">新增一台執行 GASW Agent 的電腦，即可查看即時硬體資料。</string>
+    <string name="devices_empty_body">新增一台執行 Ga1ahad and Scientific Witchery Agent 的電腦，即可查看即時硬體資料。</string>
     <string name="devices_last_seen">上次上線 %1$s</string>
     <string name="devices_never_seen">尚未連線</string>
     <string name="devices_count_online">%1$d / %2$d 台上線</string>
@@ -198,7 +198,7 @@
     <string name="about_version">版本</string>
     <string name="about_protocol">協定</string>
     <string name="about_protocol_value">GASW Protocol v1</string>
-    <string name="about_credit">GASW · 命名取自 Mili《Ga1ahad and Scientific Witchery》</string>
+    <string name="about_credit">Ga1ahad and Scientific Witchery · 命名取自 Mili《Ga1ahad and Scientific Witchery》</string>
     <string name="about_tagline">安靜、精確的硬體監看。</string>
     <string name="settings_connection">連線</string>
 
@@ -239,7 +239,7 @@
     <string name="disk_used">已用</string>
     <string name="net_auto_interface">自動 · %1$s</string>
     <string name="net_hotplug_interface">新接入優先 · %1$s</string>
-    <string name="theme_gasw">GASW 主題</string>
+    <string name="theme_gasw">Ga1ahad and Scientific Witchery 主題</string>
     <string name="theme_oled">OLED 純黑</string>
     <string name="widget_desc">主畫面檢視 CPU / GPU / 記憶體</string>
     <string name="cap_title">能力</string>
@@ -353,13 +353,13 @@
     <string name="cap_error_no_response">能力註冊表無回應，請重試</string>
 
     <!-- Band notifications -->
-    <string name="band_channel_name">GASW 告警</string>
+    <string name="band_channel_name">Ga1ahad and Scientific Witchery 告警</string>
     <string name="band_channel_desc">硬體告警（同步到小米手環）</string>
 
     <!-- Home-screen widget -->
     <string name="widget_status_reconnect">點擊重新連線</string>
     <string name="widget_status_live">即時</string>
-    <string name="widget_label">GASW 小工具</string>
+    <string name="widget_label">Ga1ahad and Scientific Witchery 小工具</string>
     <string name="widget_cpu_load">CPU 負載</string>
     <string name="widget_gpu_load">GPU 負載</string>
     <string name="widget_cpu_temp">CPU 溫度</string>

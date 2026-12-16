@@ -6,7 +6,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:loc="using:Gasw.WinUI.Services"
     mc:Ignorable="d"
-    Title="GASW · WinUI">
+    Title="Ga1ahad and Scientific Witchery · WinUI">
 
     <Grid x:Name="RootGrid">
         <Grid.RowDefinitions>
@@ -19,7 +19,7 @@
         <Grid x:Name="AppTitleBar" Grid.Row="0">
             <StackPanel Orientation="Horizontal" Spacing="10" Margin="16,0,140,0" VerticalAlignment="Center">
                 <Image Source="Assets/AppIcon.png" Width="22" Height="22" />
-                <TextBlock Text="GASW" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Text="Ga1ahad and Scientific Witchery" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
                 <Border Background="{ThemeResource AccentFillColorTertiaryBrush}" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
                     <TextBlock x:Name="TitleBadge" Text="{loc:Loc Key=Main.NativeBadge}" FontSize="11" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
                 </Border>

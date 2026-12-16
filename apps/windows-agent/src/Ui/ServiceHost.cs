@@ -130,8 +130,8 @@ namespace GASW.Ui
         {
             string exe = ExePath;
             string binPath = Quote(Quote(exe) + " --service");
-            var output = Sc("create " + Quote(Name) + " binPath= " + binPath + " start= auto DisplayName= " + Quote("GASW 硬件监控"));
-            Sc("description " + Quote(Name) + " " + Quote("GASW 遥测服务：采集传感器并通过本机控制台与中继提供数据"));
+            var output = Sc("create " + Quote(Name) + " binPath= " + binPath + " start= auto DisplayName= " + Quote("Ga1ahad and Scientific Witchery 硬件监控"));
+            Sc("description " + Quote(Name) + " " + Quote("Ga1ahad and Scientific Witchery 遥测服务：采集传感器并通过本机控制台与中继提供数据"));
             Sc("start " + Quote(Name));
             return output;
         }

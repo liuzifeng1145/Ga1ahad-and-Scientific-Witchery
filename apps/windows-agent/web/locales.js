@@ -220,7 +220,9 @@
 
     // ---------------------------------------------------------------- sources / pairing / relay
     '数据源链路': ['Data source pipeline', 'データソースの連携', '資料來源鏈路', '資料來源鏈路'],
-    'GASW 内置 AIDA64 与 HWiNFO 的原生读取器（共享内存 / 注册表），无需插件；两者都不可用时自动回落到内置原生引擎（WMI · PDH · NVML）。': ['GASW ships native readers for AIDA64 and HWiNFO (shared memory / registry) with no plugins required; when neither is available it falls back to the built-in native engine (WMI · PDH · NVML).', 'GASW は AIDA64 と HWiNFO のネイティブ リーダー（共有メモリ / レジストリ）を内蔵しており、プラグインは不要です。どちらも利用できない場合は内蔵のネイティブ エンジン（WMI · PDH · NVML）に自動的に切り替わります。', 'GASW 內建 AIDA64 與 HWiNFO 的原生讀取器（共用記憶體 / 登錄檔），無需外掛；兩者都不可用時自動回落到內建原生引擎（WMI · PDH · NVML）。', 'GASW 內建 AIDA64 與 HWiNFO 的原生讀取器（共用記憶體 / 登錄檔），無需外掛；兩者都不可用時自動回落到內建原生引擎（WMI · PDH · NVML）。'],
+    'Ga1ahad and Scientific Witchery 内置 AIDA64 与 HWiNFO 的原生读取器（共享内存 / 注册表），无需插件；两者都不可用时自动回落到内置原生引擎（WMI · PDH · NVML）。': ['Ga1ahad and Scientific Witchery ships native readers for AIDA64 and HWiNFO (shared memory / registry) with no plugins required; when neither is available it falls back to the built-in native engine (WMI · PDH · NVML).', 'Ga1ahad and Scientific Witchery は AIDA64 と HWiNFO のネイティブ リーダー（共有メモリ / レジストリ）を内蔵しており、プラグインは不要です。どちらも利用できない場合は内蔵のネイティブ エンジン（WMI · PDH · NVML）に自動的に切り替わります。', 'Ga1ahad and Scientific Witchery 內建 AIDA64 與 HWiNFO 的原生讀取器（共用記憶體 / 登錄檔），無需外掛；兩者都不可用時自動回落到內建原生引擎（WMI · PDH · NVML）。', 'Ga1ahad and Scientific Witchery 內建 AIDA64 與 HWiNFO 的原生讀取器（共用記憶體 / 登錄檔），無需外掛；兩者都不可用時自動回落到內建原生引擎（WMI · PDH · NVML）。'],
+    // Defensive mapping for the native source label if the agent ever sends it as a standalone text node.
+    'GASW Native': ['Ga1ahad and Scientific Witchery Native', 'Ga1ahad and Scientific Witchery Native', 'Ga1ahad and Scientific Witchery Native', 'Ga1ahad and Scientific Witchery Native'],
     '运行中': ['Running', '実行中', '執行中', '執行中'],
     '已过期': ['Stale', '期限切れ', '已過期', '已過期'],
     '未启用': ['Disabled', '無効', '未啟用', '未啟用'],
@@ -240,7 +242,7 @@
     '配对二维码': ['Pairing QR code', 'ペアリング用 QR コード', '配對二維碼', '配對二維碼'],
     '手机扫这个码': ['Scan this code with your phone', 'スマホでこのコードを読み取ります', '手機掃這個碼', '手機掃這個碼'],
     '一次扫入：局域网地址 + PIN、公网中继 + 设备 ID + 密码。手机端「添加设备 → 扫描配对二维码」。': ['One scan covers the LAN address + PIN and the public relay + device ID + password. On the phone: "Add device → Scan pairing QR code".', '1 回の読み取りで LAN アドレス + PIN、パブリック リレー + デバイス ID + パスワードを読み込めます。スマホ側は「デバイスを追加 → ペアリング QR コードをスキャン」。', '一次掃入：區域網路位址 + PIN、公網中繼 + 裝置 ID + 密碼。手機端「新增裝置 → 掃描配對二維碼」。', '一次掃入：區域網絡位址 + PIN、公網中繼 + 裝置 ID + 密碼。手機端「新增裝置 → 掃描配對二維碼」。'],
-    '在外查看：把 GASW 中继部署到任意 VPS（apps/relay），在这里填写中继地址并登录 Microsoft 账户；手机端登录同一账户即可看到这台电脑。': ['Check in from anywhere: deploy the GASW relay on any VPS (apps/relay), enter the relay address here and sign in with a Microsoft account; sign in with the same account on the phone to see this PC.', '外出先から確認：GASW リレーを任意の VPS（apps/relay）にデプロイし、ここにリレー アドレスを入力して Microsoft アカウントでログインします。スマホ側で同じアカウントにログインすると、この PC が表示されます。', '在外查看：把 GASW 中繼部署到任意 VPS（apps/relay），在這裡填寫中繼位址並登入 Microsoft 帳戶；手機端登入同一帳戶即可看到這台電腦。', '在外查看：把 GASW 中繼部署到任意 VPS（apps/relay），在這裡填寫中繼位址並登入 Microsoft 帳戶；手機端登入同一帳戶即可看到這台電腦。'],
+    '在外查看：把 Ga1ahad and Scientific Witchery 中继部署到任意 VPS（apps/relay），在这里填写中继地址并登录 Microsoft 账户；手机端登录同一账户即可看到这台电脑。': ['Check in from anywhere: deploy the Ga1ahad and Scientific Witchery relay on any VPS (apps/relay), enter the relay address here and sign in with a Microsoft account; sign in with the same account on the phone to see this PC.', '外出先から確認：Ga1ahad and Scientific Witchery リレーを任意の VPS（apps/relay）にデプロイし、ここにリレー アドレスを入力して Microsoft アカウントでログインします。スマホ側で同じアカウントにログインすると、この PC が表示されます。', '在外查看：把 Ga1ahad and Scientific Witchery 中繼部署到任意 VPS（apps/relay），在這裡填寫中繼位址並登入 Microsoft 帳戶；手機端登入同一帳戶即可看到這台電腦。', '在外查看：把 Ga1ahad and Scientific Witchery 中繼部署到任意 VPS（apps/relay），在這裡填寫中繼位址並登入 Microsoft 帳戶；手機端登入同一帳戶即可看到這台電腦。'],
     '正在读取中继登录状态…': ['Reading relay sign-in status…', 'リレーのログイン状態を読み込み中…', '正在讀取中繼登入狀態…', '正在讀取中繼登入狀態…'],
     '· 手机不在 Wi-Fi 也能连': ['· connect even when your phone is off Wi-Fi', '· スマホが Wi-Fi 外でも接続可能', '· 手機不在 Wi-Fi 也能連', '· 手機不在 Wi-Fi 也能連'],
     '· 无需注册，数据只在这台中继上': ['· no sign-up; data stays on this relay', '· 登録不要。データはこのリレー上だけに保存されます', '· 無需註冊，資料只在這台中繼上', '· 無需註冊，資料只在這台中繼上'],
@@ -296,8 +298,8 @@
 
     // ---------------------------------------------------------------- settings: appearance & sampling
     '外观': ['Appearance', '外観', '外觀', '外觀'],
-    'GASW 品牌色为默认；OLED 纯黑 / 透明主题可选，透明主题与背景图联动': ['GASW brand color by default; OLED black / transparent themes are optional, and the transparent theme follows the background image', 'GASW ブランドを既定とし、OLED ブラック / 透明テーマを選択できます。透明テーマは背景画像と連動します', 'GASW 品牌色為預設；OLED 純黑 / 透明主題可選，透明主題與背景圖連動', 'GASW 品牌色為預設；OLED 純黑 / 透明主題可選，透明主題與背景圖連動'],
-    'GASW 品牌色为默认，OLED 纯黑可选': ['GASW brand by default; OLED black optional', 'GASW ブランドを既定、OLED ブラックも選択可能', 'GASW 品牌色為預設，OLED 純黑可選', 'GASW 品牌色為預設，OLED 純黑可選'],
+    'Ga1ahad and Scientific Witchery 品牌色为默认；OLED 纯黑 / 透明主题可选，透明主题与背景图联动': ['Ga1ahad and Scientific Witchery brand color by default; OLED black / transparent themes are optional, and the transparent theme follows the background image', 'Ga1ahad and Scientific Witchery ブランドを既定とし、OLED ブラック / 透明テーマを選択できます。透明テーマは背景画像と連動します', 'Ga1ahad and Scientific Witchery 品牌色為預設；OLED 純黑 / 透明主題可選，透明主題與背景圖連動', 'Ga1ahad and Scientific Witchery 品牌色為預設；OLED 純黑 / 透明主題可選，透明主題與背景圖連動'],
+    'Ga1ahad and Scientific Witchery 品牌色为默认，OLED 纯黑可选': ['Ga1ahad and Scientific Witchery brand by default; OLED black optional', 'Ga1ahad and Scientific Witchery ブランドを既定、OLED ブラックも選択可能', 'Ga1ahad and Scientific Witchery 品牌色為預設，OLED 純黑可選', 'Ga1ahad and Scientific Witchery 品牌色為預設，OLED 純黑可選'],
     '透明': ['Transparent', '透明', '透明', '透明'],
     '托盘模式': ['Tray mode', 'トレイ モード', '系統匣模式', '系統匣模式'],
     '服务运行中': ['Service running', 'サービス実行中', '服務執行中', '服務執行中'],
@@ -383,13 +385,13 @@
     '危险': ['Critical', '危険', '危險', '危險'],
     'v0.5 · Windows 主端': ['v0.5 · Windows client', 'v0.5 · Windows 版', 'v0.5 · Windows 主端', 'v0.5 · Windows 主端'],
     '名字来源': ['Name origin', '名前の由来', '名稱由來', '名稱由來'],
-    'GASW · 把电脑当房间': ['GASW · Your PC as a room', 'GASW · パソコンを部屋に', 'GASW · 把電腦當房間', 'GASW · 把電腦當房間'],
-    'GASW · 控制台': ['GASW · Console', 'GASW · コンソール', 'GASW · 控制台', 'GASW · 控制台'],
+    'Ga1ahad and Scientific Witchery · 把电脑当房间': ['Ga1ahad and Scientific Witchery · Your PC as a room', 'Ga1ahad and Scientific Witchery · パソコンを部屋に', 'Ga1ahad and Scientific Witchery · 把電腦當房間', 'Ga1ahad and Scientific Witchery · 把電腦當房間'],
+    'Ga1ahad and Scientific Witchery · 控制台': ['Ga1ahad and Scientific Witchery · Console', 'Ga1ahad and Scientific Witchery · コンソール', 'Ga1ahad and Scientific Witchery · 控制台', 'Ga1ahad and Scientific Witchery · 控制台'],
     '把电脑当房间': ['Your PC as a room', 'パソコンを部屋に', '把電腦當房間', '把電腦當房間'],
 
     // ---------------------------------------------------------------- onboarding
     '把电脑当房间 · 能力与场景调度（开发版）': ['Your PC as a room · capabilities & scenario orchestration (dev build)', 'パソコンを部屋に · 能力とシーン統合（開発版）', '把電腦當房間 · 能力與場景排程（開發版）', '把電腦當房間 · 能力與場景排程（開發版）'],
-    '欢迎使用 GASW': ['Welcome to GASW', 'GASW へようこそ', '歡迎使用 GASW', '歡迎使用 GASW'],
+    '欢迎使用 Ga1ahad and Scientific Witchery': ['Welcome to Ga1ahad and Scientific Witchery', 'Ga1ahad and Scientific Witchery へようこそ', '歡迎使用 Ga1ahad and Scientific Witchery', '歡迎使用 Ga1ahad and Scientific Witchery'],
     '一个常驻托盘的桌面程序：窗口里是实时控制台，手机上装 App 就能随时查看这台电脑。': ['A desktop app that lives in the tray: the window is a live console, and with the phone app you can check on this PC anytime.', '常駐トレイのデスクトップ アプリ。ウィンドウはリアルタイムのコンソールで、スマホにアプリを入れればいつでもこの PC を確認できます。', '一個常駐系統匣的桌面程式：視窗裡是即時控制台，手機安裝 App 就能隨時查看這台電腦。', '一個常駐系統匣的桌面程式：視窗裡是即時控制台，手機安裝 App 就能隨時查看這台電腦。'],
     '开发版 0.5 · 透明主题与本地化': ['Dev build 0.5 · transparent theme & localization', '開発版 0.5 · 透明テーマと言語対応', '開發版 0.5 · 透明主題與在地化', '開發版 0.5 · 透明主題與在地化'],
     '先选数据源': ['Pick your data sources', 'まずデータソースを選択', '先選資料來源', '先選資料來源'],
@@ -412,7 +414,7 @@
 
     // ---------------------------------------------------------------- capabilities (registry copy is served by the agent; translated client-side)
     '能力注册表': ['Capability registry', '能力レジストリ', '能力註冊表', '能力註冊表'],
-    'GASW 把可被场景 / 自动化调用的动作登记为「能力」：每个能力都有固定 id、参数、可用状态与风险级别。这里是 0.2 的骨架，后续场景、自动化和手机端都会调用同一份注册表。': ['GASW registers actions that scenarios / automation can call as "capabilities": each has a fixed id, parameters, availability and a risk level. This is the 0.2 skeleton; scenarios, automation and the phone will all call the same registry.', 'GASW はシーン / 自動化から呼び出せるアクションを「能力」として登録します。各能力には固定の id、パラメータ、利用可否、リスク レベルがあります。これは 0.2 の骨組みで、今後のシーン、自動化、スマホ側も同じレジストリを呼び出します。', 'GASW 把可被場景 / 自動化呼叫的動作登記為「能力」：每個能力都有固定 id、參數、可用狀態與風險級別。這裡是 0.2 的骨架，後續場景、自動化和手機端都會呼叫同一份註冊表。', 'GASW 把可被場景 / 自動化呼叫的動作登記為「能力」：每個能力都有固定 id、參數、可用狀態與風險級別。這裡是 0.2 的骨架，後續場景、自動化和手機端都會呼叫同一份註冊表。'],
+    'Ga1ahad and Scientific Witchery 把可被场景 / 自动化调用的动作登记为「能力」：每个能力都有固定 id、参数、可用状态与风险级别。这里是 0.2 的骨架，后续场景、自动化和手机端都会调用同一份注册表。': ['Ga1ahad and Scientific Witchery registers actions that scenarios / automation can call as "capabilities": each has a fixed id, parameters, availability and a risk level. This is the 0.2 skeleton; scenarios, automation and the phone will all call the same registry.', 'Ga1ahad and Scientific Witchery はシーン / 自動化から呼び出せるアクションを「能力」として登録します。各能力には固定の id、パラメータ、利用可否、リスク レベルがあります。これは 0.2 の骨組みで、今後のシーン、自動化、スマホ側も同じレジストリを呼び出します。', 'Ga1ahad and Scientific Witchery 把可被場景 / 自動化呼叫的動作登記為「能力」：每個能力都有固定 id、參數、可用狀態與風險級別。這裡是 0.2 的骨架，後續場景、自動化和手機端都會呼叫同一份註冊表。', 'Ga1ahad and Scientific Witchery 把可被場景 / 自動化呼叫的動作登記為「能力」：每個能力都有固定 id、參數、可用狀態與風險級別。這裡是 0.2 的骨架，後續場景、自動化和手機端都會呼叫同一份註冊表。'],
     '最多 20 条': ['Up to 20 entries', '最大 20 件', '最多 20 筆', '最多 20 筆'],
     '规划中': ['Planned', '計画中', '規劃中', '規劃中'],
     '暂无调用记录': ['No calls yet', '呼び出し履歴はありません', '暫無呼叫紀錄', '暫無呼叫紀錄'],

@@ -22,7 +22,7 @@ namespace GASW.Sensors
     public sealed class NativeProvider : ISensorProvider
     {
         public string Id { get { return "native"; } }
-        public string Label { get { return "GASW Native"; } }
+        public string Label { get { return "Ga1ahad and Scientific Witchery Native"; } }
 
         readonly object _gate = new object();
         List<Sensor> _sensors = new List<Sensor>();

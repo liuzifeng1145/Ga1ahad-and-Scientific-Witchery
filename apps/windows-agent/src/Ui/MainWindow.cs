@@ -30,7 +30,7 @@ namespace GASW.Ui
             _cfg = cfg;
             _url = "http://127.0.0.1:" + cfg.HttpPort + "/?desktop=1";
 
-            Text = "GASW";
+            Text = "Ga1ahad and Scientific Witchery";
             BackColor = Color.FromArgb(8, 9, 12);
             ForeColor = Color.FromArgb(244, 245, 247);
             MinimumSize = new Size(1024, 700);

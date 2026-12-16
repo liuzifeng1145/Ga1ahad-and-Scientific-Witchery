@@ -22,7 +22,7 @@
             android:ellipsize="end"
             android:textSize="12sp"
             android:textColor="#A8B0C0"
-            android:text="GASW" />
+            android:text="@string/app_name" />
 
         <TextView
             android:id="@+id/wStatus"

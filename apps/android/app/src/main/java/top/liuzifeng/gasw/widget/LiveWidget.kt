@@ -66,7 +66,7 @@ object LiveWidget {
 
     internal fun views(ctx: Context, layoutId: Int, s: Snapshot, wide: Boolean): RemoteViews {
         val v = RemoteViews(ctx.packageName, layoutId)
-        v.setTextViewText(R.id.wDevice, if (s.device.isBlank()) "GASW" else s.device)
+        v.setTextViewText(R.id.wDevice, if (s.device.isBlank()) ctx.getString(R.string.app_name) else s.device)
         v.setTextViewText(R.id.wCpu, if (s.cpu >= 0) "${s.cpu}%" else "--")
         v.setTextViewText(R.id.wMem, if (s.memPercent >= 0) "${s.memPercent}%" else "--")
         v.setTextViewText(R.id.wCpuTemp, if (s.cpuTemp > 0) "${s.cpuTemp}°" else "--")

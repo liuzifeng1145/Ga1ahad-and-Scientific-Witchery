@@ -18,7 +18,7 @@ namespace GASW.Setup
 {
     internal static class Program
     {
-        public const string ProductName = "GASW";
+        public const string ProductName = "Ga1ahad and Scientific Witchery";
         public const string Version = "0.5";
         /// <summary>
         /// 安装/覆盖前先结束旧的 node 与 cloudflared，避免文件占用导致覆盖失败。
@@ -175,7 +175,7 @@ namespace GASW.Setup
             string exe = Path.Combine(targetDir, Program.AppExe);
             try
             {
-                string args = "create \"GASW\" binPath= \"\\\"" + exe + "\\\" --service\" start= auto DisplayName= \"GASW 硬件监控\"";
+                string args = "create \"GASW\" binPath= \"\\\"" + exe + "\\\" --service\" start= auto DisplayName= \"Ga1ahad and Scientific Witchery 硬件监控\"";
                 var psi = new ProcessStartInfo("sc.exe", args)
                 {
                     UseShellExecute = false,
@@ -247,7 +247,7 @@ namespace GASW.Setup
                     "  • AIDA64 Extreme — 自动下载并安装（约 60 MB）\n" +
                     "  • HWiNFO64 — 打开官方下载页，点 Download 即可\n\n" +
                     "不装也能用内置引擎，只是拿不到风扇 / 电压 / 功耗的细项。",
-                    "GASW · 数据源组件",
+                    "Ga1ahad and Scientific Witchery · 数据源组件",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question,
                     MessageBoxDefaultButton.Button1);
@@ -513,15 +513,15 @@ namespace GASW.Setup
                 {
                     Directory.CreateDirectory(startMenuDir);
                     Shortcut.Create(Path.Combine(startMenuDir, Program.ProductName + ".lnk"), exe, targetDir,
-                        "GASW 硬件监控控制台");
-                    Shortcut.Create(Path.Combine(startMenuDir, "卸载 GASW.lnk"), uninstaller, targetDir,
-                        "卸载 GASW", "--uninstall");
+                        "Ga1ahad and Scientific Witchery 硬件监控控制台");
+                    Shortcut.Create(Path.Combine(startMenuDir, "卸载 Ga1ahad and Scientific Witchery.lnk"), uninstaller, targetDir,
+                        "卸载 Ga1ahad and Scientific Witchery", "--uninstall");
                 }
                 if (desktopShortcut)
                 {
                     string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
                     Shortcut.Create(Path.Combine(desktop, Program.ProductName + ".lnk"), exe, targetDir,
-                        "GASW 硬件监控控制台");
+                        "Ga1ahad and Scientific Witchery 硬件监控控制台");
                 }
 
                 Report(90, "登记卸载信息…");
@@ -533,7 +533,7 @@ namespace GASW.Setup
                     {
                         key.SetValue("DisplayName", Program.ProductName);
                         key.SetValue("DisplayVersion", Program.Version);
-                        key.SetValue("Publisher", "GASW");
+                        key.SetValue("Publisher", "Ga1ahad and Scientific Witchery");
                         key.SetValue("DisplayIcon", exe + ",0");
                         key.SetValue("InstallLocation", targetDir);
                         key.SetValue("UninstallString", "\"" + uninstaller + "\" --uninstall");
@@ -614,9 +614,9 @@ namespace GASW.Setup
             if (!silent)
             {
                 var answer = MessageBox.Show(
-                    "确定要卸载 GASW 吗？\n\n安装目录：" + dir + "\n\n" +
+                    "确定要卸载 Ga1ahad and Scientific Witchery 吗？\n\n安装目录：" + dir + "\n\n" +
                     "卸载会删除程序文件和快捷方式；%LOCALAPPDATA%\\GASW 下的配置与日志会保留。",
-                    "卸载 GASW", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    "卸载 Ga1ahad and Scientific Witchery", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                 if (answer != DialogResult.Yes) return 0;
             }
 
@@ -679,7 +679,7 @@ namespace GASW.Setup
             }
 
             if (!silent)
-                MessageBox.Show("GASW 已卸载。", Program.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Ga1ahad and Scientific Witchery 已卸载。", Program.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return 0;
         }
     }
@@ -728,7 +728,7 @@ namespace GASW.Setup
 
         public SetupForm()
         {
-            Text = "GASW 安装程序";
+            Text = "Ga1ahad and Scientific Witchery 安装程序";
             // 高度不足会把「安装/取消」按钮裁掉（高 DPI 下更明显）
             ClientSize = new Size(620, 500);
             AutoScaleMode = AutoScaleMode.Dpi;
@@ -752,7 +752,7 @@ namespace GASW.Setup
 
             _title = new Label
             {
-                Text = "GASW",
+                Text = "Ga1ahad and Scientific Witchery",
                 Font = new Font("Segoe UI Semibold", 23f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(244, 245, 247),
                 AutoSize = true,
@@ -954,7 +954,7 @@ namespace GASW.Setup
             using (var titleFont = new Font("Segoe UI", 9f))
             using (var titleBrush = new SolidBrush(Color.FromArgb(164, 184, 172)))
             {
-                g.DrawString("GASW 安装程序 · " + Program.Version, titleFont, titleBrush, 16, 11);
+                g.DrawString("Ga1ahad and Scientific Witchery 安装程序 · " + Program.Version, titleFont, titleBrush, 16, 11);
             }
             var closeRect = new Rectangle(_header.Width - 46, 0, 46, 37);
             using (var closePen = new Pen(Color.FromArgb(190, 204, 196), 1.4f))

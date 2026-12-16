@@ -185,7 +185,7 @@ namespace GASW
 
         static int ShowHelp()
         {
-            Console.WriteLine("GASW Agent " + SensorHub.AgentVersion);
+            Console.WriteLine("Ga1ahad and Scientific Witchery Agent " + SensorHub.AgentVersion);
             Console.WriteLine("  (no args)     桌面应用：控制台窗口 + 托盘");
             Console.WriteLine("  --minimized   启动后只留托盘（--background 同义）");
             Console.WriteLine("  --headless    不开窗口，仅后台服务（调试）");
@@ -224,7 +224,7 @@ namespace GASW
                                 try
                 {
                     System.Windows.Forms.MessageBox.Show(
-                        "GASW 已经在运行，已为你打开控制台窗口。\n\n如果没看到窗口，请点任务栏右下角的托盘图标。",
+                        "Ga1ahad and Scientific Witchery 已经在运行，已为你打开控制台窗口。\n\n如果没看到窗口，请点任务栏右下角的托盘图标。",
                         "GASW", System.Windows.Forms.MessageBoxButtons.OK,
                         System.Windows.Forms.MessageBoxIcon.Information);
                 }

@@ -11,7 +11,7 @@
     <WindowsPackageType>None</WindowsPackageType>
     <EnableMsixTooling>true</EnableMsixTooling>
     <AppxPackageSigningEnabled>true</AppxPackageSigningEnabled>
-    <PackageCertificateThumbprint>E99B594E253F55337484B55A61A7EF058A636828</PackageCertificateThumbprint>
+    <PackageCertificateThumbprint>6DE408C930422EEA71332B904A04807338CCE6F1</PackageCertificateThumbprint>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <WindowsAppSdkDeploymentManagerInitialize>false</WindowsAppSdkDeploymentManagerInitialize>
     <Nullable>enable</Nullable>
