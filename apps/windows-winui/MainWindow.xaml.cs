@@ -10,7 +10,7 @@ namespace Gasw.WinUI;
 
 public sealed partial class MainWindow : Window
 {
-    public MainWindow()
+    public MainWindow(string startPage = "overview")
     {
         InitializeComponent();
         ExtendsContentIntoTitleBar = true;
@@ -24,6 +24,7 @@ public sealed partial class MainWindow : Window
         Nav.SelectedItem = NavOverview;
         ContentFrame.Navigate(typeof(OverviewPage));
         ApplyAppearance();
+        NavigateTo(startPage);
     }
 
     public Image BackgroundImage => BgImage;
@@ -32,6 +33,22 @@ public sealed partial class MainWindow : Window
     public void ApplyAppearance()
     {
         Appearance.Apply(this);
+    }
+
+    private void NavigateTo(string tag)
+    {
+        var item = tag switch
+        {
+            "sensors" => NavSensors,
+            "processes" => NavProcesses,
+            "history" => NavHistory,
+            "sources" => NavSources,
+            "capabilities" => NavCapabilities,
+            "quicklaunch" => NavQuick,
+            "settings" => NavSettings,
+            _ => NavOverview,
+        };
+        Nav.SelectedItem = item;
     }
 
     private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)

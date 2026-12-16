@@ -18,7 +18,10 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        MainWindow = new MainWindow();
+        var startArgs = Environment.GetCommandLineArgs();
+        var startPage = "overview";
+        for (var i = 0; i < startArgs.Length - 1; i++) if (startArgs[i] == "--page") startPage = startArgs[i + 1];
+        MainWindow = new MainWindow(startPage);
         MainWindow.Activate();
     }
 }

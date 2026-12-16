@@ -8,7 +8,7 @@
         <StackPanel Margin="28,8,28,32" Spacing="16">
             <InfoBar x:Name="OfflineBar" IsOpen="False" IsClosable="False" Severity="Warning"
                      Title="Agent 未连接"
-                     Message="请先启动 GASW.Agent（127.0.0.1:8901）。WinUI 客户端共用现有 Agent / 能力注册表。" />
+                     Message="请先启动 GASW.Agent。WinUI 客户端会自动读取 Agent 的 httpPort，共用现有 Agent / 能力注册表。" />
 
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"
@@ -112,6 +112,8 @@
                     </StackPanel>
                 </Border>
             </Grid>
+
+            <StackPanel x:Name="DetailPanel" Spacing="12" />
 
             <TextBlock Text="GASW WinUI 3 原生版 · 与 WebView2 控制台共存 · 共用 Agent / 能力 / 中继"
                        FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" Margin="2,6,0,0" />

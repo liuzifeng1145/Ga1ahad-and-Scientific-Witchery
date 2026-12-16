@@ -70,6 +70,11 @@
                         </ComboBox>
                         <Button Content="应用" Click="SaveSampling_Click" />
                     </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="精确值 200–10000 ms" VerticalAlignment="Center" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBox x:Name="SampleExact" Width="90" PlaceholderText="1000" />
+                        <Button Content="应用精确值" Click="SaveExactSample_Click" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
 
@@ -91,6 +96,54 @@
             </Border>
 
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="风扇曲线（8 点）与控制" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock Text="左列温度 °C / 右列转速 %；温度越高转速应越大；两点之间线性插值。Web 版同样支持。" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
+                    <StackPanel x:Name="CurvePanel" Spacing="6" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="保存并启用曲线" Click="SaveCurve_Click" Style="{ThemeResource AccentButtonStyle}" />
+                        <Button Content="恢复默认" Click="ResetCurve_Click" />
+                        <TextBlock x:Name="CurveHint" Text="" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
+                        <TextBlock Text="手动转速" VerticalAlignment="Center" FontSize="13" />
+                        <Slider x:Name="FanSlider" Width="220" Minimum="30" Maximum="100" Value="50" ValueChanged="FanSlider_Changed" />
+                        <TextBlock x:Name="FanPctLabel" Text="50%" VerticalAlignment="Center" FontSize="13" />
+                        <Button Content="应用手动" Click="ManualFan_Click" />
+                        <Button Content="启用曲线" Click="CurveFan_Click" />
+                        <Button Content="交回固件" Click="AutoFan_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="FanStateLine" Text="" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="Afterburner 预设" VerticalAlignment="Center" FontSize="13" />
+                        <Button Content="预设 1" Click="Preset_Click" Tag="1" />
+                        <Button Content="预设 2" Click="Preset_Click" Tag="2" />
+                        <Button Content="预设 3" Click="Preset_Click" Tag="3" />
+                        <TextBlock x:Name="FanPresetHint" Text="" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="告警阈值" FontSize="16" FontWeight="SemiBold" />
+                    <StackPanel x:Name="ThresholdList" Spacing="4" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="检查更新" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock Text="Gitee 更新源。下载与安装由用户确认。" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="检查更新" Click="CheckUpdate_Click" />
+                        <Button x:Name="InstallUpdateBtn" Content="下载并安装" Click="InstallUpdate_Click" IsEnabled="False" />
+                        <TextBlock x:Name="UpdateLine" Text="尚未检查" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
                 <StackPanel Spacing="8">
                     <TextBlock Text="启动与中继" FontSize="16" FontWeight="SemiBold" />
                     <StackPanel Orientation="Horizontal" Spacing="14">
@@ -106,6 +159,8 @@
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="20">
                 <StackPanel Spacing="8">
                     <TextBlock Text="Windows 双版本" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock x:Name="AboutLine" Text="GASW 0.5 · Windows 主端 · WinUI 3 原生客户端" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="名字来源：Mili《Ga1ahad and Scientific Witchery》。" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                     <TextBlock Text="官网标准版：WebView2 控制台，官网主下载，完整功能版。" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                     <TextBlock Text="Microsoft Store 版：这个 WinUI 3 原生界面，同样是完整功能版，仅 Fluent/Mica 交互细节不同。两版共用 Agent / 能力注册表 / 中继，并行维护、不替换。" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                 </StackPanel>

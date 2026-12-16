@@ -2,6 +2,7 @@ using System.Text.Json;
 using Gasw.WinUI.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
 
@@ -10,6 +11,9 @@ namespace Gasw.WinUI.Pages;
 public sealed partial class SettingsPage : Page
 {
     private bool _loaded;
+    private readonly List<TextBox> _curveT = new();
+    private readonly List<TextBox> _curveP = new();
+    private bool _curveReady;
 
     public SettingsPage()
     {
@@ -39,6 +43,7 @@ public sealed partial class SettingsPage : Page
 
     private void Opacity_Changed(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
     {
+        if (OpacityLabel is null) return;
         OpacityLabel.Text = $"{OpacitySlider.Value:0}%";
         if (!_loaded) return;
         Appearance.Current.CardOpacity = Math.Clamp(OpacitySlider.Value / 100.0, 0.35, 1.0);
@@ -102,16 +107,159 @@ public sealed partial class SettingsPage : Page
             AgentLine.Text = $"{AgentClient.Shared.BaseUrl.Replace("http://", "").TrimEnd('/')} · Agent {S(device, "agentVersion")} · {S(device, "name")} · {S(device, "os")}";
         }
         LoadAppearance();
+        RenderCurveEditor(S(s, "fanCurve", ""));
+        FanSlider.Value = Math.Clamp(D(s, "fanPercent", 50), 30, 100);
+        FanStateLine.Text = $"当前：手动 {D(s, "fanPercent", 50):0}% · 曲线 {(S(s, "fanCurve", "").Length > 0 ? "已配置" : "未配置")} · 预设 {S(s, "fanProfile", "—")}";
+        FanPresetHint.Text = B(s, "afterburnerInstalled") ? "已检测到 Afterburner" : "未检测到 Afterburner（预设不可用）";
+        RenderThresholds(state);
         var relay = await AgentClient.Shared.GetAsync("api/relay/status");
         RelayLine.Text = relay is not null
             ? $"中继：{S(relay.Value, "state")} · {S(relay.Value, "detail")} · {S(relay.Value, "relayUrl")}"
             : "中继：未连接";
     }
 
+
+    private static readonly int[][] DefaultCurve = { new[]{30,30}, new[]{35,40}, new[]{40,45}, new[]{45,55}, new[]{50,65}, new[]{55,75}, new[]{60,90}, new[]{65,100} };
+
+    private void RenderCurveEditor(string spec)
+    {
+        var pts = spec.Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(x => x.Split(':'))
+            .Where(a => a.Length == 2 && int.TryParse(a[0], out _) && int.TryParse(a[1], out _))
+            .Select(a => new[] { int.Parse(a[0]), int.Parse(a[1]) }).ToList();
+        if (pts.Count < 2) pts = DefaultCurve.ToList();
+        if (_curveReady) return;
+        _curveReady = true;
+        _curveT.Clear(); _curveP.Clear(); CurvePanel.Children.Clear();
+        var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+        head.Children.Add(new TextBlock { Text = "温度 °C", Width = 60, FontSize = 11, Foreground = Secondary() });
+        foreach (var pt in pts) head.Children.Add(new TextBlock { Text = pt[0].ToString(), Width = 72, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, Foreground = Secondary() });
+        CurvePanel.Children.Add(head);
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+        row.Children.Add(new TextBlock { Text = "转速 %", Width = 60, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Foreground = Secondary() });
+        foreach (var pt in pts)
+        {
+            var t = new TextBox { Width = 72, Text = pt[0].ToString(), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center };
+            _curveT.Add(t);
+            row.Children.Add(t);
+        }
+        CurvePanel.Children.Add(row);
+        var row2 = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+        row2.Children.Add(new TextBlock { Text = "转速 %", Width = 60, FontSize = 11, Foreground = Secondary() });
+        foreach (var pt in pts)
+        {
+            var p = new TextBox { Width = 72, Text = pt[1].ToString(), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center };
+            _curveP.Add(p);
+            row2.Children.Add(p);
+        }
+        CurvePanel.Children.Add(row2);
+    }
+
+    private async void SaveCurve_Click(object sender, RoutedEventArgs e)
+    {
+        var pts = new List<int[]>();
+        for (var i = 0; i < _curveT.Count && i < _curveP.Count; i++)
+            if (int.TryParse(_curveT[i].Text, out var t) && int.TryParse(_curveP[i].Text, out var p))
+                pts.Add(new[] { Math.Clamp(t, 20, 100), Math.Clamp(p, 30, 100) });
+        pts = pts.OrderBy(x => x[0]).ToList();
+        var r = await AgentClient.Shared.PostAsync("api/fan", new { curve = true, points = pts });
+        CurveHint.Text = r is not null ? "已保存并启用" : "保存失败";
+    }
+
+    private void ResetCurve_Click(object sender, RoutedEventArgs e)
+    {
+        for (var i = 0; i < _curveT.Count && i < DefaultCurve.Length; i++) { _curveT[i].Text = DefaultCurve[i][0].ToString(); _curveP[i].Text = DefaultCurve[i][1].ToString(); }
+        CurveHint.Text = "已填入默认曲线，点击“保存并启用曲线”生效";
+    }
+
+    private void FanSlider_Changed(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+    {
+        if (FanPctLabel is not null) FanPctLabel.Text = $"{FanSlider.Value:0}%";
+    }
+
+    private async void ManualFan_Click(object sender, RoutedEventArgs e)
+    {
+        var r = await AgentClient.Shared.PostAsync("api/fan", new { percent = (int)FanSlider.Value });
+        CurveHint.Text = r is not null ? $"已设为手动 {FanSlider.Value:0}%" : "设置失败";
+        await LoadAsync();
+    }
+
+    private async void CurveFan_Click(object sender, RoutedEventArgs e)
+    {
+        var r = await AgentClient.Shared.PostAsync("api/fan", new { curve = true });
+        CurveHint.Text = r is not null ? "曲线已启用（按温度自动）" : "启用失败";
+        await LoadAsync();
+    }
+
+    private async void AutoFan_Click(object sender, RoutedEventArgs e)
+    {
+        var r = await AgentClient.Shared.PostAsync("api/fan", new { auto = true });
+        CurveHint.Text = r is not null ? "已交回固件控制" : "恢复失败";
+        await LoadAsync();
+    }
+
+    private async void Preset_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string tag } || !int.TryParse(tag, out var n)) return;
+        var r = await AgentClient.Shared.PostAsync("api/fan", new { profile = n });
+        FanPresetHint.Text = r is null ? "切换失败（可能未安装 Afterburner）" : $"已切换到预设 {n}";
+    }
+
+    private void RenderThresholds(JsonElement? state)
+    {
+        ThresholdList.Children.Clear();
+        if (state is null) { ThresholdList.Children.Add(new TextBlock { Text = "Agent 未连接", FontSize = 12, Foreground = Secondary() }); return; }
+        try
+        {
+            var snap = state.Value.GetProperty("snapshot");
+            var metrics = state.Value.GetProperty("tick").GetProperty("metrics");
+            var cpuTemp = metrics.GetProperty("cpu").GetProperty("temp").GetDouble();
+            var gpuTemp = metrics.GetProperty("gpu").GetProperty("temp").GetDouble();
+            if (snap.TryGetProperty("thresholds", out var th) && th.ValueKind == JsonValueKind.Array)
+                foreach (var t in th.EnumerateArray())
+                {
+                    var key = S(t, "key");
+                    var label = key == "cpu.temp" ? "CPU 温度" : key == "gpu.temp" ? "GPU 温度" : key;
+                    var cur = key.StartsWith("gpu") ? gpuTemp : cpuTemp;
+                    ThresholdList.Children.Add(new TextBlock { Text = $"{label} · 预警 {D(t, "warn", 85):0} °C · 危险 {D(t, "crit", 95):0} °C · 当前 {cur:0} °C", FontSize = 13, Foreground = Secondary() });
+                }
+        }
+        catch { ThresholdList.Children.Add(new TextBlock { Text = "阈值读取失败", FontSize = 12, Foreground = Secondary() }); }
+    }
+
+    private async void CheckUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        UpdateLine.Text = "检查中…";
+        var u = await AgentClient.Shared.GetAsync("api/update");
+        if (u is null) { UpdateLine.Text = "检查失败：Agent 未连接"; return; }
+        var current = S(u.Value, "current", "?");
+        var latest = S(u.Value, "latest", "?");
+        var available = u.Value.TryGetProperty("available", out var av) && av.ValueKind == JsonValueKind.True;
+        UpdateLine.Text = available ? $"发现新版本 {latest}（当前 {current}）" : $"当前 {current}，Gitee 最新 {latest}，无需更新";
+        InstallUpdateBtn.IsEnabled = available;
+    }
+
+    private async void InstallUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        UpdateLine.Text = "下载并安装中…";
+        var r = await AgentClient.Shared.PostAsync("api/update/install", new { });
+        UpdateLine.Text = r is null ? "安装请求失败" : "已提交下载安装，请留意安装器窗口";
+    }
+
+    private static Brush Secondary() => (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"];
+
     private static void SelectByTag(ComboBox box, string tag)
     {
         foreach (var item in box.Items.OfType<ComboBoxItem>())
             if (item.Tag?.ToString() == tag) { box.SelectedItem = item; return; }
+    }
+
+    private async void SaveExactSample_Click(object sender, RoutedEventArgs e)
+    {
+        if (!int.TryParse(SampleExact.Text.Trim(), out var ms)) { UpdateLine.Text = "采样值需为整数"; return; }
+        ms = Math.Clamp(ms, 200, 10000);
+        await AgentClient.Shared.PostAsync("api/settings", new { sampleMs = ms });
+        await LoadAsync();
     }
 
     private async void SaveDevice_Click(object sender, RoutedEventArgs e)

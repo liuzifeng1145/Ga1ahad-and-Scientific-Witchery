@@ -57,7 +57,9 @@ public sealed partial class HistoryPage : Page
             if (!s.TryGetProperty(key, out var arr) || arr.ValueKind != JsonValueKind.Array) continue;
             var vals = arr.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.Number).Select(v => v.GetDouble()).ToList();
             if (vals.Count < 2) continue;
-            var max = Math.Max(100, vals.Max());
+            var memSeries = key == "mem";
+            if (memSeries) vals = vals.Select(v => v / 1073741824.0).ToList();
+            var max = memSeries ? 32 : Math.Max(100, vals.Max());
             // WinUI 3: smooth Catmull-Rom -> cubic Bezier curve (the Web version uses straight segments).
             var pts = new List<Point>();
             for (var i = 0; i < vals.Count; i++)
@@ -96,12 +98,14 @@ public sealed partial class HistoryPage : Page
             if (!s.TryGetProperty(key, out var arr) || arr.ValueKind != JsonValueKind.Array) continue;
             var vals = arr.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.Number).Select(v => v.GetDouble()).ToList();
             if (vals.Count == 0) continue;
+            var unit = key == "mem" ? 1 / 1073741824.0 : 1;
+            if (key == "mem") vals = vals.Select(v => v / 1073741824.0).ToList();
             HistoryStats.Children.Add(new Border
             {
                 Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
                 BorderBrush = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
                 BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(14, 10, 14, 10),
-                Child = new TextBlock { Text = $"{label}   当前 {vals[^1]:0.#}   平均 {vals.Average():0.#}   最高 {vals.Max():0.#}   最低 {vals.Min():0.#}", FontSize = 13 },
+                Child = new TextBlock { Text = $"{label}{(key == "mem" ? " (GiB)" : "")}   当前 {vals[^1]:0.#}   平均 {vals.Average():0.#}   最高 {vals.Max():0.#}   最低 {vals.Min():0.#}", FontSize = 13 },
             });
         }
     }
