@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -53,6 +54,7 @@ import top.liuzifeng.gasw.R
 import top.liuzifeng.gasw.data.AuthProvider
 import top.liuzifeng.gasw.data.CloudDevice
 import top.liuzifeng.gasw.data.Endpoints
+import top.liuzifeng.gasw.data.UiMode
 import top.liuzifeng.gasw.ui.CloudUi
 import top.liuzifeng.gasw.ui.OnboardUi
 import top.liuzifeng.gasw.ui.components.GaswCard
@@ -69,6 +71,8 @@ import top.liuzifeng.gasw.ui.components.relativeTime
 import top.liuzifeng.gasw.ui.theme.GaswSpace
 import top.liuzifeng.gasw.ui.theme.GaswTheme
 import top.liuzifeng.gasw.ui.theme.hairline
+import top.liuzifeng.gasw.ui.winui3.WinUiCommandBar
+import top.liuzifeng.gasw.ui.winui3.WinUiPageHeader
 
 @Composable
 fun AddDeviceScreen(vm: AppViewModel) {
@@ -78,6 +82,7 @@ fun AddDeviceScreen(vm: AppViewModel) {
     val providers by vm.providers.collectAsStateWithLifecycle()
     val localAuth by vm.localAuth.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
     val listState = rememberLazyListState()
 
     var host by rememberSaveable { mutableStateOf("") }
@@ -130,23 +135,46 @@ fun AddDeviceScreen(vm: AppViewModel) {
     }
 
     Column(Modifier.fillMaxSize().imePadding()) {
-        GaswTopBar(
-            title = stringResource(R.string.add_title),
-            collapsed = 1f,
-            onBack = vm::back,
-            backDescription = stringResource(R.string.action_back),
-        )
+        if (winui) {
+            WinUiCommandBar(
+                title = stringResource(R.string.add_title),
+                modifier = Modifier.statusBarsPadding(),
+                onBack = vm::back,
+                backDescription = stringResource(R.string.action_back),
+            )
+        } else {
+            GaswTopBar(
+                title = stringResource(R.string.add_title),
+                collapsed = 1f,
+                onBack = vm::back,
+                backDescription = stringResource(R.string.action_back),
+            )
+        }
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().navigationBarsPadding(),
             contentPadding = PaddingValues(start = GaswSpace.gutter, end = GaswSpace.gutter, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(if (winui) 12.dp else 16.dp),
         ) {
-            item(key = "title") { LargeTitle(stringResource(R.string.add_title)) }
+            item(key = "title") {
+                if (winui) {
+                    WinUiPageHeader(title = stringResource(R.string.add_title))
+                } else {
+                    LargeTitle(stringResource(R.string.add_title))
+                }
+            }
 
             item(key = "scan") {
-                OutlinedButton(onClick = { startScan() }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.add_scan_button))
+                if (winui) {
+                    SecondaryButton(
+                        text = stringResource(R.string.add_scan_button),
+                        onClick = { startScan() },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    OutlinedButton(onClick = { startScan() }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.add_scan_button))
+                    }
                 }
             }
 

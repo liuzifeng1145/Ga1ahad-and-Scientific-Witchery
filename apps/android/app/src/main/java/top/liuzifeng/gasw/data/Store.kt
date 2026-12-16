@@ -5,7 +5,13 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-enum class ThemeMode { SYSTEM, DARK, LIGHT, GASW, OLED, XP }
+enum class ThemeMode { SYSTEM, DARK, LIGHT, GASW, OLED }
+
+/**
+ * Top-level UI shell. [STANDARD] is the original design; [WINUI3] is the full
+ * second WinUI 3-style UI. The old "XP" colour theme slot maps to [WINUI3].
+ */
+enum class UiMode { STANDARD, WINUI3 }
 
 enum class TempUnit { C, F }
 
@@ -45,7 +51,9 @@ class Store(context: Context) {
         private const val KEY_SERVERS = "servers"
         private const val KEY_ACTIVE = "active_id"
         private const val KEY_THEME = "theme"
+        private const val KEY_UI_MODE = "ui_mode"
         private const val KEY_UNIT = "temp_unit"
+        private const val LEGACY_XP_THEME = "XP"
         private const val KEY_RELAY = "relay"
         private const val KEY_JWT = "jwt"
         private const val KEY_ACCOUNT_ID = "account_id"
@@ -70,10 +78,28 @@ class Store(context: Context) {
         }
 
     var themeMode: ThemeMode
-        get() = runCatching { ThemeMode.valueOf(prefs.getString(KEY_THEME, null) ?: "") }
-            .getOrDefault(ThemeMode.GASW)
+        get() {
+            val raw = prefs.getString(KEY_THEME, null) ?: return ThemeMode.GASW
+            if (raw == LEGACY_XP_THEME) {
+                // Migration: the old XP appearance slot became the WinUI 3 UI mode.
+                // Fall back to the default colour theme and persist the new state.
+                prefs.edit()
+                    .putString(KEY_THEME, ThemeMode.GASW.name)
+                    .putString(KEY_UI_MODE, UiMode.WINUI3.name)
+                    .apply()
+                return ThemeMode.GASW
+            }
+            return runCatching { ThemeMode.valueOf(raw) }.getOrDefault(ThemeMode.GASW)
+        }
         set(value) {
             prefs.edit().putString(KEY_THEME, value.name).apply()
+        }
+
+    var uiMode: UiMode
+        get() = runCatching { UiMode.valueOf(prefs.getString(KEY_UI_MODE, null) ?: "") }
+            .getOrDefault(UiMode.STANDARD)
+        set(value) {
+            prefs.edit().putString(KEY_UI_MODE, value.name).apply()
         }
 
     var tempUnit: TempUnit

@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import top.liuzifeng.gasw.data.UiMode
 import top.liuzifeng.gasw.ui.theme.GaswTheme
 
 /**
@@ -37,6 +38,7 @@ fun GaswSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = GaswTheme.colors
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -45,7 +47,7 @@ fun GaswSheet(
         containerColor = colors.card,
         contentColor = colors.text,
         scrimColor = Color.Black.copy(alpha = 0.48f),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = if (winui) 8.dp else 28.dp, topEnd = if (winui) 8.dp else 28.dp),
         tonalElevation = 0.dp,
         dragHandle = {
             Column(

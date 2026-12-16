@@ -364,4 +364,12 @@
     <string name="widget_cpu_temp">CPU 温度</string>
     <string name="widget_gpu_temp">GPU 温度</string>
 
+
+    <!-- UI mode: Standard UI / WinUI 3 (replaces the old XP appearance slot) -->
+    <string name="settings_ui_mode">界面模式 / UI mode</string>
+    <string name="ui_mode_standard">标准 UI</string>
+    <string name="ui_mode_winui">WinUI 3</string>
+    <string name="ui_mode_hint">切换后立即生效，可随时切回标准 UI。</string>
+    <string name="settings_color_theme">颜色主题</string>
+
 </resources>

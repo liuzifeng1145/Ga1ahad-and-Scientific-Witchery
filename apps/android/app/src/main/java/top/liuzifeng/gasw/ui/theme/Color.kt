@@ -121,22 +121,69 @@ val GaswLightColors = GaswColors(
 
 val LocalGaswColors = staticCompositionLocalOf { GaswDarkColors }
 
-val GaswXpColors = GaswColors(
+/**
+ * WinUI 3 (Fluent) palette. Mica-like translucent cards sit on the app's gradient
+ * backdrop; accent is WinUI blue: #60CDFF in dark, #005FB8 in light. These are used
+ * only by the second (WinUI 3) UI mode and never by the standard design.
+ */
+val WinUiDarkColors = GaswColors(
+    dark = true,
+    bg = Color(0xFF17191D),
+    bg2 = Color(0xFF20242A),
+    card = Color(0xE62B3036),
+    card2 = Color(0xE6353A41),
+    stroke = Color(0x1FFFFFFF),
+    text = Color(0xFFF5F5F5),
+    text2 = Color(0xFFC9C9C9),
+    text3 = Color(0xFF9A9A9A),
+    sep = Color(0x24FFFFFF),
+    fill = Color(0x14FFFFFF),
+    accentA = Color(0xFF60CDFF),
+    accentB = Color(0xFF9BD5FF),
+    ok = Color(0xFF6CCB5F),
+    warn = Color(0xFFFFD60A),
+    crit = Color(0xFFFF6B6B),
+    cpu = Color(0xFF60CDFF),
+    gpu = Color(0xFFB4A7FF),
+    mem = Color(0xFF9BD5FF),
+    storage = Color(0xFF7FDBFF),
+    netDown = Color(0xFFFFB86B),
+    netUp = Color(0xFFFF8FCF),
+    temp = Color(0xFFFF8A8A),
+    fan = Color(0xFFB0B0B0),
+)
+
+/** WinUI 3 dark on pure black for the "OLED" colour theme. */
+val WinUiOledColors = WinUiDarkColors.copy(
+    bg = Color(0xFF000000),
+    bg2 = Color(0xFF000000),
+    card = Color(0xE6101012),
+    card2 = Color(0xE61A1A1C),
+)
+
+val WinUiLightColors = GaswColors(
     dark = false,
-    bg = Color(0xFF3A6EA5),
-    bg2 = Color(0xFFECE9D8),
-    card = Color(0xFFFFFDF5),
-    card2 = Color(0xFFD6E4F7),
-    stroke = Color(0xFF6B8CBF),
+    bg = Color(0xFFF3F3F3),
+    bg2 = Color(0xFFFFFFFF),
+    card = Color(0xE6FFFFFF),
+    card2 = Color(0xE6F7F7F7),
+    stroke = Color(0x16000000),
     text = Color(0xFF1A1A1A),
-    text2 = Color(0xFF3B4A5A),
-    text3 = Color(0xFF6B7B8D),
-    sep = Color(0xFF9AB6D9),
-    fill = Color(0x1A0A2A5E),
-    accentA = Color(0xFF245EDB),
-    accentB = Color(0xFFF5B800),
-    ok = Color(0xFF168A1C), warn = Color(0xFFB05A00), crit = Color(0xFFC00000),
-    cpu = Color(0xFF245EDB), gpu = Color(0xFF6A2FB8), mem = Color(0xFF168A1C),
-    storage = Color(0xFF0B5CA8), netDown = Color(0xFFB05A00), netUp = Color(0xFFB0006A),
-    temp = Color(0xFFC00000), fan = Color(0xFF536B85),
+    text2 = Color(0xFF5C5C5C),
+    text3 = Color(0xFF8A8A8A),
+    sep = Color(0x1F000000),
+    fill = Color(0x0F000000),
+    accentA = Color(0xFF005FB8),
+    accentB = Color(0xFF0F6CBD),
+    ok = Color(0xFF0F7B0F),
+    warn = Color(0xFF9D5D00),
+    crit = Color(0xFFC42B1C),
+    cpu = Color(0xFF005FB8),
+    gpu = Color(0xFF7A4FD8),
+    mem = Color(0xFF0F6CBD),
+    storage = Color(0xFF2B7CD3),
+    netDown = Color(0xFFB45309),
+    netUp = Color(0xFFBE185D),
+    temp = Color(0xFFD13438),
+    fan = Color(0xFF5C5C5C),
 )

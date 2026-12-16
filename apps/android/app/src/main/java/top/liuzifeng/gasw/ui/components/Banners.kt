@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import top.liuzifeng.gasw.R
 import top.liuzifeng.gasw.data.AlertInfo
 import top.liuzifeng.gasw.ui.ConnUi
+import top.liuzifeng.gasw.data.UiMode
 import top.liuzifeng.gasw.ui.theme.GaswTheme
 import top.liuzifeng.gasw.ui.theme.hairline
 
@@ -42,6 +43,8 @@ fun ConnectionBanner(
     modifier: Modifier = Modifier,
 ) {
     val colors = GaswTheme.colors
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
+    val shape = RoundedCornerShape(if (winui) 4.dp else 999.dp)
     val visible = conn is ConnUi.Reconnecting || conn is ConnUi.Paused || conn is ConnUi.Failed
     val label = when (conn) {
         is ConnUi.Reconnecting -> stringResource(R.string.status_reconnecting)
@@ -58,9 +61,9 @@ fun ConnectionBanner(
         Row(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(999.dp))
+                .clip(shape)
                 .background(colors.bg2)
-                .border(hairline(), colors.stroke, RoundedCornerShape(999.dp))
+                .border(if (winui) 1.dp else hairline(), colors.stroke, shape)
                 .clickable(onClick = onRetry)
                 .padding(horizontal = 14.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -85,6 +88,7 @@ fun AlertBanner(
     modifier: Modifier = Modifier,
 ) {
     val colors = GaswTheme.colors
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
     val tint = when (alert.level) {
         "crit", "critical" -> colors.crit
         "warn", "warning" -> colors.warn
@@ -99,9 +103,9 @@ fun AlertBanner(
         Row(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(if (winui) 8.dp else 18.dp))
                 .background(colors.card)
-                .border(hairline(), tint.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
+                .border(if (winui) 1.dp else hairline(), tint.copy(alpha = 0.45f), RoundedCornerShape(if (winui) 8.dp else 18.dp))
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

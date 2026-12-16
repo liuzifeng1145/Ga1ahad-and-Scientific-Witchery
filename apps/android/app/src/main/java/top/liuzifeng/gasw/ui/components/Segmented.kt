@@ -2,6 +2,7 @@ package top.liuzifeng.gasw.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -28,9 +29,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import top.liuzifeng.gasw.data.UiMode
 import top.liuzifeng.gasw.ui.theme.GaswMotion
 import top.liuzifeng.gasw.ui.theme.GaswTheme
+import top.liuzifeng.gasw.ui.theme.accentContentColor
 import top.liuzifeng.gasw.ui.theme.hairline
 
 /**
@@ -45,12 +49,14 @@ fun Segmented(
     modifier: Modifier = Modifier,
 ) {
     val colors = GaswTheme.colors
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
+    val onAccent = accentContentColor()
     var widthPx by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val target = if (widthPx == 0) 0f else widthPx.toFloat() * selected / options.size
     val offset by animateFloatAsState(targetValue = target, animationSpec = GaswMotion.spring, label = "segment")
     val itemWidth = with(density) { (widthPx / options.size.coerceAtLeast(1)).toDp() }
-    val trackShape = RoundedCornerShape(9.dp)
+    val trackShape = RoundedCornerShape(if (winui) 4.dp else 9.dp)
 
     Box(
         modifier
@@ -58,6 +64,7 @@ fun Segmented(
             .height(34.dp)
             .clip(trackShape)
             .background(colors.fill)
+            .then(if (winui) Modifier.border(1.dp, colors.stroke, trackShape) else Modifier)
             .onSizeChanged { widthPx = it.width },
     ) {
         if (widthPx > 0) {
@@ -67,12 +74,13 @@ fun Segmented(
                     .width(itemWidth - 4.dp)
                     .fillMaxHeight()
                     .graphicsLayer { translationX = offset }
-                    .clip(RoundedCornerShape(7.dp))
-                    .background(colors.card),
+                    .clip(RoundedCornerShape(if (winui) 3.dp else 7.dp))
+                    .background(if (winui) colors.accentA else colors.card),
             )
         }
         Row(Modifier.fillMaxSize()) {
             options.forEachIndexed { index, label ->
+                val selectedItem = index == selected
                 Box(
                     Modifier
                         .weight(1f)
@@ -86,10 +94,15 @@ fun Segmented(
                     Text(
                         text = label,
                         style = GaswTheme.type.subhead.copy(
-                            fontWeight = if (index == selected) FontWeight.SemiBold else FontWeight.Normal,
+                            fontWeight = if (selectedItem) FontWeight.SemiBold else FontWeight.Normal,
                         ),
-                        color = if (index == selected) colors.text else colors.text2,
+                        color = when {
+                            winui && selectedItem -> onAccent
+                            selectedItem -> colors.text
+                            else -> colors.text2
+                        },
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -106,27 +119,30 @@ fun RangeChips(
     modifier: Modifier = Modifier,
 ) {
     val colors = GaswTheme.colors
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
+    val onAccent = accentContentColor()
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEachIndexed { index, label ->
             val active = index == selected
+            val shape = RoundedCornerShape(if (winui) 4.dp else 999.dp)
             Box(
                 Modifier
-                    .height(32.dp)
-                    .clip(RoundedCornerShape(999.dp))
+                    .height(if (winui) 30.dp else 32.dp)
+                    .clip(shape)
                     .then(
                         if (active) {
-                            Modifier.background(colors.accentA.copy(alpha = 0.95f))
+                            Modifier.background(if (winui) colors.accentA else colors.accentA.copy(alpha = 0.95f))
                         } else {
                             Modifier
                                 .background(colors.fill)
-                                .then(Modifier)
+                                .then(if (winui) Modifier.border(1.dp, colors.stroke, shape) else Modifier)
                         },
                     )
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = ripple(color = colors.text),
                     ) { onSelect(index) }
-                    .padding(horizontal = 14.dp),
+                    .padding(horizontal = if (winui) 12.dp else 14.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -134,7 +150,11 @@ fun RangeChips(
                     style = GaswTheme.type.footnote.copy(
                         fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
                     ),
-                    color = if (active) androidx.compose.ui.graphics.Color.White else colors.text2,
+                    color = when {
+                        active && winui -> onAccent
+                        active -> androidx.compose.ui.graphics.Color.White
+                        else -> colors.text2
+                    },
                     maxLines = 1,
                 )
             }

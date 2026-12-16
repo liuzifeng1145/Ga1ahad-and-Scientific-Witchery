@@ -15,11 +15,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -67,6 +69,7 @@ import top.liuzifeng.gasw.data.SensorGroup
 import top.liuzifeng.gasw.data.Severity
 import top.liuzifeng.gasw.data.SnapshotInfo
 import top.liuzifeng.gasw.data.TempUnit
+import top.liuzifeng.gasw.data.UiMode
 import top.liuzifeng.gasw.data.Units
 import top.liuzifeng.gasw.ui.ConnUi
 import top.liuzifeng.gasw.ui.DetailTab
@@ -105,6 +108,11 @@ import top.liuzifeng.gasw.ui.components.tempText
 import top.liuzifeng.gasw.ui.components.uptimeText
 import top.liuzifeng.gasw.ui.theme.GaswColors
 import top.liuzifeng.gasw.ui.theme.GaswTheme
+import top.liuzifeng.gasw.ui.winui3.WinUiCommandBar
+import top.liuzifeng.gasw.ui.winui3.WinUiIconButton
+import top.liuzifeng.gasw.ui.winui3.WinUiNavItem
+import top.liuzifeng.gasw.ui.winui3.WinUiNavRail
+import top.liuzifeng.gasw.ui.winui3.WinUiPageHeader
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -163,59 +171,135 @@ fun DeviceDetailScreen(vm: AppViewModel, serverId: String) {
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
-        GaswTopBar(
-            title = name,
-            collapsed = collapse,
-            onBack = vm::back,
-            backDescription = stringResource(R.string.action_back),
-            actions = {
-                BarAction(GaswIcons.Refresh, stringResource(R.string.cd_refresh)) { vm.reconnect() }
-            },
-        )
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.weight(1f).navigationBarsPadding(),
-            contentPadding = PaddingValues(bottom = 36.dp),
-        ) {
-            item(key = "header") {
-                DetailHeader(name = name, snapshot = snapshot, conn = conn, live = live)
-            }
-            stickyHeader(key = "segmented") {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(colors.bg),
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
+    if (winui) {
+        // WinUI 3: left section rail + top command bar (no bottom tabs, no sticky
+        // segmented header). Sections reuse the same feature item builders below.
+        Row(Modifier.fillMaxSize()) {
+            WinUiNavRail(
+                items = listOf(
+                    WinUiNavItem(GaswIcons.Speed, stringResource(R.string.section_overview)),
+                    WinUiNavItem(GaswIcons.Sensors, stringResource(R.string.section_sensors)),
+                    WinUiNavItem(GaswIcons.Processes, stringResource(R.string.section_processes)),
+                    WinUiNavItem(GaswIcons.History, stringResource(R.string.section_history)),
+                ),
+                selectedIndex = tabIndex,
+                onSelect = { index ->
+                    tabIndex = index
+                    scope.launch { listStates[index].scrollToItem(0) }
+                },
+                modifier = Modifier.fillMaxHeight().statusBarsPadding().navigationBarsPadding(),
+                leading = {
+                    Box(
+                        Modifier
+                            .size(34.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(colors.accentA.copy(alpha = 0.18f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            GaswIcons.Computer,
+                            contentDescription = null,
+                            tint = colors.accentA,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                },
+            )
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                WinUiCommandBar(
+                    title = name,
+                    modifier = Modifier.statusBarsPadding(),
+                    onBack = vm::back,
+                    backDescription = stringResource(R.string.action_back),
+                    actions = {
+                        WinUiIconButton(GaswIcons.Refresh, stringResource(R.string.cd_refresh)) { vm.reconnect() }
+                    },
+                )
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(1f).navigationBarsPadding(),
+                    contentPadding = PaddingValues(bottom = 36.dp),
                 ) {
-                    Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                        Segmented(
-                            options = tabs,
-                            selected = tabIndex,
-                            onSelect = { index ->
-                                tabIndex = index
-                                scope.launch { listStates[index].scrollToItem(0) }
-                            },
+                    item(key = "header") {
+                        WinUiDetailHeader(name = name, snapshot = snapshot, conn = conn, live = live)
+                    }
+                    when (DetailTab.values()[tabIndex]) {
+                        DetailTab.OVERVIEW -> overviewItems(live, sensors, snapshot, tempUnit, { ringSheet = it }, { op -> vm.mediaCommand(op) }, { n -> vm.fanPercent(n) }, { on -> vm.fanCurve(on) }, { vm.fanAuto() }, { pts -> vm.fanPoints(listOf(35,45,55,65), pts) })
+                        DetailTab.SENSORS -> sensorsItems(
+                            groups = groupedSensors,
+                            values = sensors.values,
+                            query = query,
+                            onQueryChange = { query = it },
+                            onSensor = { sensorSheetId = it.id },
+                        )
+                        DetailTab.PROCESSES -> processesItems(processes)
+                        DetailTab.HISTORY -> historyItems(
+                            history = history,
+                            rangeIndex = historyRange,
+                            tempUnit = tempUnit,
+                            onRange = { historyRange = it },
+                            onRetry = vm::retryHistory,
                         )
                     }
                 }
             }
-            when (DetailTab.values()[tabIndex]) {
-                DetailTab.OVERVIEW -> overviewItems(live, sensors, snapshot, tempUnit, { ringSheet = it }, { op -> vm.mediaCommand(op) }, { n -> vm.fanPercent(n) }, { on -> vm.fanCurve(on) }, { vm.fanAuto() }, { pts -> vm.fanPoints(listOf(35,45,55,65), pts) })
-                DetailTab.SENSORS -> sensorsItems(
-                    groups = groupedSensors,
-                    values = sensors.values,
-                    query = query,
-                    onQueryChange = { query = it },
-                    onSensor = { sensorSheetId = it.id },
-                )
-                DetailTab.PROCESSES -> processesItems(processes)
-                DetailTab.HISTORY -> historyItems(
-                    history = history,
-                    rangeIndex = historyRange,
-                    tempUnit = tempUnit,
-                    onRange = { historyRange = it },
-                    onRetry = vm::retryHistory,
-                )
+        }
+    } else {
+        Column(Modifier.fillMaxSize()) {
+            GaswTopBar(
+                title = name,
+                collapsed = collapse,
+                onBack = vm::back,
+                backDescription = stringResource(R.string.action_back),
+                actions = {
+                    BarAction(GaswIcons.Refresh, stringResource(R.string.cd_refresh)) { vm.reconnect() }
+                },
+            )
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.weight(1f).navigationBarsPadding(),
+                contentPadding = PaddingValues(bottom = 36.dp),
+            ) {
+                item(key = "header") {
+                    DetailHeader(name = name, snapshot = snapshot, conn = conn, live = live)
+                }
+                stickyHeader(key = "segmented") {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(colors.bg),
+                    ) {
+                        Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                            Segmented(
+                                options = tabs,
+                                selected = tabIndex,
+                                onSelect = { index ->
+                                    tabIndex = index
+                                    scope.launch { listStates[index].scrollToItem(0) }
+                                },
+                            )
+                        }
+                    }
+                }
+                when (DetailTab.values()[tabIndex]) {
+                    DetailTab.OVERVIEW -> overviewItems(live, sensors, snapshot, tempUnit, { ringSheet = it }, { op -> vm.mediaCommand(op) }, { n -> vm.fanPercent(n) }, { on -> vm.fanCurve(on) }, { vm.fanAuto() }, { pts -> vm.fanPoints(listOf(35,45,55,65), pts) })
+                    DetailTab.SENSORS -> sensorsItems(
+                        groups = groupedSensors,
+                        values = sensors.values,
+                        query = query,
+                        onQueryChange = { query = it },
+                        onSensor = { sensorSheetId = it.id },
+                    )
+                    DetailTab.PROCESSES -> processesItems(processes)
+                    DetailTab.HISTORY -> historyItems(
+                        history = history,
+                        rangeIndex = historyRange,
+                        tempUnit = tempUnit,
+                        onRange = { historyRange = it },
+                        onRetry = vm::retryHistory,
+                    )
+                }
             }
         }
     }
@@ -288,6 +372,45 @@ private fun DetailHeader(
             )
         }
         Spacer(Modifier.height(10.dp))
+    }
+}
+
+/** WinUI 3 detail header: page-style title + inline status/uptime (no 34sp large title). */
+@Composable
+private fun WinUiDetailHeader(
+    name: String,
+    snapshot: SnapshotInfo?,
+    conn: ConnUi,
+    live: Live,
+) {
+    val colors = GaswTheme.colors
+    val device = snapshot?.device
+    val subtitle = listOfNotNull(
+        device?.cpuModel?.takeIf { it.isNotBlank() },
+        device?.gpuModel?.takeIf { it.isNotBlank() },
+    ).joinToString(" · ")
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        WinUiPageHeader(title = name, subtitle = subtitle.takeIf { it.isNotBlank() })
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            StatusPill(text = connectionLabel(conn), color = connectionColor(conn))
+            Spacer(Modifier.width(8.dp))
+            val uptime = live.uptimeSec ?: device?.uptimeSec
+            Text(
+                text = stringResource(R.string.detail_uptime, uptimeText(uptime)),
+                style = GaswTheme.type.footnote,
+                color = colors.text3,
+                maxLines = 1,
+            )
+        }
+        if (conn !is ConnUi.Connected && live.hasData) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.detail_offline_hint),
+                style = GaswTheme.type.caption,
+                color = colors.text3,
+            )
+        }
+        Spacer(Modifier.height(8.dp))
     }
 }
 

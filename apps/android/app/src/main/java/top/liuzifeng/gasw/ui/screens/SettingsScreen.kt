@@ -38,6 +38,7 @@ import top.liuzifeng.gasw.data.Account
 import top.liuzifeng.gasw.data.TempUnit
 import top.liuzifeng.gasw.data.ThemeMode
 import top.liuzifeng.gasw.data.Threshold
+import top.liuzifeng.gasw.data.UiMode
 import top.liuzifeng.gasw.data.Units
 import top.liuzifeng.gasw.ui.components.BarAction
 import top.liuzifeng.gasw.ui.components.ChevronTrailing
@@ -58,10 +59,14 @@ import top.liuzifeng.gasw.ui.components.Segmented
 import top.liuzifeng.gasw.ui.components.rememberCollapse
 import top.liuzifeng.gasw.ui.theme.GaswSpace
 import top.liuzifeng.gasw.ui.theme.GaswTheme
+import top.liuzifeng.gasw.ui.winui3.WinUiPageHeader
+import top.liuzifeng.gasw.ui.winui3.WinUiRadioRow
+import top.liuzifeng.gasw.ui.winui3.WinUiToggleSwitch
 
 @Composable
 fun SettingsPane(vm: AppViewModel) {
     val theme by vm.theme.collectAsStateWithLifecycle()
+    val uiMode by vm.uiMode.collectAsStateWithLifecycle()
     val unit by vm.tempUnit.collectAsStateWithLifecycle()
     val relay by vm.relayUrl.collectAsStateWithLifecycle()
     val account by vm.account.collectAsStateWithLifecycle()
@@ -71,22 +76,34 @@ fun SettingsPane(vm: AppViewModel) {
     val listState = rememberLazyListState()
     val collapse by rememberCollapse(listState, header = 56.dp)
     var editingRelay by remember { mutableStateOf(false) }
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
 
     Column(Modifier.fillMaxSize()) {
-        GaswTopBar(
-            title = stringResource(R.string.settings_title),
-            collapsed = collapse,
-            actions = {
-                BarAction(GaswIcons.Add, stringResource(R.string.cd_add_device)) { vm.openAddDevice() }
-            },
-        )
+        if (!winui) {
+            GaswTopBar(
+                title = stringResource(R.string.settings_title),
+                collapsed = collapse,
+                actions = {
+                    BarAction(GaswIcons.Add, stringResource(R.string.cd_add_device)) { vm.openAddDevice() }
+                },
+            )
+        }
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = GaswSpace.gutter, end = GaswSpace.gutter, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp),
+            verticalArrangement = Arrangement.spacedBy(if (winui) 14.dp else 22.dp),
         ) {
-            item(key = "title") { LargeTitle(stringResource(R.string.settings_title)) }
+            item(key = "title") {
+                if (winui) {
+                    WinUiPageHeader(
+                        title = stringResource(R.string.settings_title),
+                        subtitle = stringResource(R.string.app_name),
+                    )
+                } else {
+                    LargeTitle(stringResource(R.string.settings_title))
+                }
+            }
             item(key = "account") {
                 AccountSection(
                     account = account,
@@ -115,7 +132,12 @@ fun SettingsPane(vm: AppViewModel) {
                 }
             }
             item(key = "appearance") {
-                AppearanceSection(theme = theme, onTheme = vm::setTheme)
+                AppearanceSection(
+                    theme = theme,
+                    uiMode = uiMode,
+                    onTheme = vm::setTheme,
+                    onUiMode = vm::setUiMode,
+                )
             }
             item(key = "background") { BackgroundSection(vm) }
             item(key = "unit") {
@@ -199,21 +221,31 @@ private fun AccountSection(
 }
 
 @Composable
-private fun AppearanceSection(theme: ThemeMode, onTheme: (ThemeMode) -> Unit) {
+private fun AppearanceSection(
+    theme: ThemeMode,
+    uiMode: UiMode,
+    onTheme: (ThemeMode) -> Unit,
+    onUiMode: (UiMode) -> Unit,
+) {
     val colors = GaswTheme.colors
-    val options = listOf(
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
+    val themeOptions = listOf(
         stringResource(R.string.theme_gasw),
         stringResource(R.string.theme_oled),
         stringResource(R.string.theme_light),
         stringResource(R.string.theme_system),
-            "XP",
     )
-    val selected = when (theme) {
+    val selectedTheme = when (theme) {
         ThemeMode.GASW, ThemeMode.DARK -> 0
         ThemeMode.OLED -> 1
         ThemeMode.LIGHT -> 2
         ThemeMode.SYSTEM -> 3
-                ThemeMode.XP -> 4
+    }
+    fun themeAt(index: Int): ThemeMode = when (index) {
+        0 -> ThemeMode.GASW
+        1 -> ThemeMode.OLED
+        2 -> ThemeMode.LIGHT
+        else -> ThemeMode.SYSTEM
     }
     GaswCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -221,21 +253,69 @@ private fun AppearanceSection(theme: ThemeMode, onTheme: (ThemeMode) -> Unit) {
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.settings_appearance), style = GaswTheme.type.headline, color = colors.text)
         }
-        Spacer(Modifier.height(14.dp))
-        Segmented(
-            options = options,
-            selected = selected,
-            onSelect = { index ->
-                onTheme(
-                    when (index) {
-                        0 -> ThemeMode.GASW
-                        1 -> ThemeMode.OLED
-                        2 -> ThemeMode.LIGHT
-                        else -> ThemeMode.SYSTEM
-                    },
+        Spacer(Modifier.height(if (winui) 12.dp else 14.dp))
+        if (winui) {
+            // Fluent controls: ToggleSwitch for the UI shell, radio rows for colour theme.
+            Text(
+                stringResource(R.string.settings_ui_mode),
+                style = GaswTheme.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                color = colors.text,
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.ui_mode_standard),
+                    style = GaswTheme.type.body,
+                    color = if (uiMode == UiMode.STANDARD) colors.accentA else colors.text2,
+                    fontWeight = if (uiMode == UiMode.STANDARD) FontWeight.SemiBold else FontWeight.Normal,
                 )
-            },
-        )
+                Spacer(Modifier.weight(1f))
+                WinUiToggleSwitch(
+                    checked = uiMode == UiMode.WINUI3,
+                    onCheckedChange = { onUiMode(if (it) UiMode.WINUI3 else UiMode.STANDARD) },
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    stringResource(R.string.ui_mode_winui),
+                    style = GaswTheme.type.body,
+                    color = if (uiMode == UiMode.WINUI3) colors.accentA else colors.text2,
+                    fontWeight = if (uiMode == UiMode.WINUI3) FontWeight.SemiBold else FontWeight.Normal,
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(R.string.ui_mode_hint), style = GaswTheme.type.caption, color = colors.text3)
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(R.string.settings_color_theme), style = GaswTheme.type.caption, color = colors.text3)
+            Spacer(Modifier.height(2.dp))
+            themeOptions.forEachIndexed { index, label ->
+                WinUiRadioRow(
+                    selected = selectedTheme == index,
+                    title = label,
+                    onClick = { onTheme(themeAt(index)) },
+                )
+            }
+        } else {
+            Text(stringResource(R.string.settings_ui_mode), style = GaswTheme.type.caption, color = colors.text3)
+            Spacer(Modifier.height(6.dp))
+            Segmented(
+                options = listOf(
+                    stringResource(R.string.ui_mode_standard),
+                    stringResource(R.string.ui_mode_winui),
+                ),
+                selected = if (uiMode == UiMode.WINUI3) 1 else 0,
+                onSelect = { index -> onUiMode(if (index == 1) UiMode.WINUI3 else UiMode.STANDARD) },
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(R.string.ui_mode_hint), style = GaswTheme.type.caption, color = colors.text3)
+            Spacer(Modifier.height(14.dp))
+            Text(stringResource(R.string.settings_color_theme), style = GaswTheme.type.caption, color = colors.text3)
+            Spacer(Modifier.height(6.dp))
+            Segmented(
+                options = themeOptions,
+                selected = selectedTheme,
+                onSelect = { index -> onTheme(themeAt(index)) },
+            )
+        }
     }
 }
 

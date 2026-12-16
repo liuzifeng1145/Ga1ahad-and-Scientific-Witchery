@@ -33,6 +33,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import top.liuzifeng.gasw.data.UiMode
 import top.liuzifeng.gasw.ui.theme.GaswTheme
 import top.liuzifeng.gasw.ui.theme.hairline
 
@@ -54,8 +55,9 @@ fun GaswTextField(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val colors = GaswTheme.colors
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(if (winui) 4.dp else 12.dp)
     val interaction = remember { MutableInteractionSource() }
 
     LaunchedEffect(interaction) {
@@ -82,15 +84,15 @@ fun GaswTextField(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 50.dp)
+                    .heightIn(min = if (winui) 44.dp else 50.dp)
                     .clip(shape)
                     .background(colors.fill)
                     .border(
-                        width = if (focused) 1.dp else hairline(),
-                        color = if (focused) colors.accentA else colors.stroke,
+                        width = if (focused) 1.dp else if (winui) 1.dp else hairline(),
+                        color = if (focused) colors.accentA else if (winui) colors.stroke else colors.stroke,
                         shape = shape,
                     )
-                    .padding(horizontal = 14.dp),
+                    .padding(horizontal = if (winui) 12.dp else 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (leadingIcon != null) {
@@ -156,11 +158,16 @@ fun GaswSearchField(
 /** Small caption label placed above a field. */
 @Composable
 fun FieldLabel(text: String, modifier: Modifier = Modifier) {
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
     Text(
-        text = text.uppercase(),
-        style = GaswTheme.type.caption.copy(letterSpacing = 0.6.sp),
-        color = GaswTheme.colors.text3,
-        modifier = modifier.padding(start = 4.dp, bottom = 6.dp),
+        text = if (winui) text else text.uppercase(),
+        style = if (winui) {
+            GaswTheme.type.footnote.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+        } else {
+            GaswTheme.type.caption.copy(letterSpacing = 0.6.sp)
+        },
+        color = GaswTheme.colors.text2,
+        modifier = modifier.padding(start = 2.dp, bottom = 6.dp),
     )
 }
 

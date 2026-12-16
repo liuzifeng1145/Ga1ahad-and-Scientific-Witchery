@@ -364,4 +364,12 @@ Data stays on this machine by default; it only travels through a relay you deplo
     <string name="widget_cpu_temp">CPU temp</string>
     <string name="widget_gpu_temp">GPU temp</string>
 
+
+    <!-- UI mode: Standard UI / WinUI 3 (replaces the old XP appearance slot) -->
+    <string name="settings_ui_mode">UI mode</string>
+    <string name="ui_mode_standard">Standard UI</string>
+    <string name="ui_mode_winui">WinUI 3</string>
+    <string name="ui_mode_hint">Switches immediately; you can return to Standard UI anytime.</string>
+    <string name="settings_color_theme">Color theme</string>
+
 </resources>

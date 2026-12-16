@@ -24,6 +24,7 @@ import top.liuzifeng.gasw.data.SnapshotInfo
 import top.liuzifeng.gasw.data.Store
 import top.liuzifeng.gasw.data.TempUnit
 import top.liuzifeng.gasw.data.ThemeMode
+import top.liuzifeng.gasw.data.UiMode
 import top.liuzifeng.gasw.data.Threshold
 import top.liuzifeng.gasw.data.TickInfo
 import top.liuzifeng.gasw.data.Units
@@ -105,6 +106,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _theme = MutableStateFlow(store.themeMode)
     val theme: StateFlow<ThemeMode> = _theme
+
+    // Read after themeMode on purpose: reading themeMode migrates a legacy
+    // "XP" preference into UiMode.WINUI3 before uiMode is loaded below.
+    private val _uiMode = MutableStateFlow(store.uiMode)
+    val uiMode: StateFlow<UiMode> = _uiMode
 
     private val _tempUnit = MutableStateFlow(store.tempUnit)
     val tempUnit: StateFlow<TempUnit> = _tempUnit
@@ -411,6 +417,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setTheme(mode: ThemeMode) {
         store.themeMode = mode
         _theme.value = mode
+    }
+
+    fun setUiMode(mode: UiMode) {
+        store.uiMode = mode
+        _uiMode.value = mode
     }
 
     fun setTempUnit(unit: TempUnit) {

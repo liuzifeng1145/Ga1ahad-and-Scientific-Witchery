@@ -80,10 +80,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import top.liuzifeng.gasw.data.UiMode
 import top.liuzifeng.gasw.ui.theme.GaswMotion
 import top.liuzifeng.gasw.ui.theme.GaswRadius
 import top.liuzifeng.gasw.ui.theme.GaswSpace
 import top.liuzifeng.gasw.ui.theme.GaswTheme
+import top.liuzifeng.gasw.ui.theme.accentContentColor
 import top.liuzifeng.gasw.ui.theme.hairline
 
 /** Central icon registry so the visual language stays consistent (and easy to audit). */
@@ -150,18 +152,24 @@ fun GaswCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = GaswTheme.colors
-    val shape = RoundedCornerShape(GaswRadius.lg)
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
+    val shape = RoundedCornerShape(if (winui) 8.dp else GaswRadius.lg)
     val base = modifier
         .fillMaxWidth()
-        .shadow(
-            elevation = if (colors.dark) 18.dp else 10.dp,
-            shape = shape,
-            ambientColor = Color.Black.copy(alpha = 0.5f),
-            spotColor = Color.Black.copy(alpha = 0.5f),
+        // WinUI 3: flat 8px Fluent card with a 1px stroke (Mica surface shows through
+        // the translucent card colour); standard keeps the soft elevated 20px card.
+        .then(
+            if (winui) Modifier
+            else Modifier.shadow(
+                elevation = if (colors.dark) 18.dp else 10.dp,
+                shape = shape,
+                ambientColor = Color.Black.copy(alpha = 0.5f),
+                spotColor = Color.Black.copy(alpha = 0.5f),
+            )
         )
         .clip(shape)
         .background(colors.card)
-        .border(hairline(), colors.stroke, shape)
+        .border(if (winui) 1.dp else hairline(), colors.stroke, shape)
     val clickModifier = if (onClick != null || onLongClick != null) {
         base.combinedClickable(
             interactionSource = remember { MutableInteractionSource() },
@@ -184,11 +192,12 @@ fun IconTile(
     modifier: Modifier = Modifier,
     size: Dp = 28.dp,
 ) {
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
     Box(
         modifier
             .size(size)
-            .clip(RoundedCornerShape(7.dp))
-            .background(tint.copy(alpha = 0.18f)),
+            .clip(RoundedCornerShape(if (winui) 4.dp else 7.dp))
+            .background(tint.copy(alpha = if (winui) 0.16f else 0.18f)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.6f))
@@ -205,11 +214,13 @@ fun CircleIconButton(
     tint: Color = GaswTheme.colors.text,
 ) {
     val colors = GaswTheme.colors
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
+    val shape = if (winui) RoundedCornerShape(4.dp) else CircleShape
     Box(
         modifier
             .size(size)
-            .clip(CircleShape)
-            .background(colors.fill)
+            .clip(shape)
+            .background(if (winui) Color.Transparent else colors.fill)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = ripple(bounded = false, radius = (size / 2)),
@@ -231,11 +242,12 @@ fun StatusPill(
     dot: Boolean = true,
 ) {
     val colors = GaswTheme.colors
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
     Row(
         modifier
-            .clip(CircleShape)
+            .clip(if (winui) RoundedCornerShape(4.dp) else CircleShape)
             .background(color.copy(alpha = if (colors.dark) 0.14f else 0.10f))
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = if (winui) 7.dp else 8.dp, vertical = if (winui) 2.dp else 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (dot) {
@@ -291,6 +303,42 @@ fun PrimaryButton(
     loading: Boolean = false,
 ) {
     val colors = GaswTheme.colors
+    if (GaswTheme.uiMode == UiMode.WINUI3) {
+        // Fluent accent button: solid WinUI accent, 4px corners, 40dp high.
+        val shape = RoundedCornerShape(4.dp)
+        val onAccent = accentContentColor()
+        Box(
+            modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .clip(shape)
+                .background(if (enabled) colors.accentA else colors.fill)
+                .clickable(
+                    enabled = enabled && !loading,
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(color = onAccent.copy(alpha = 0.35f)),
+                    onClick = onClick,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                if (loading) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        modifier = Modifier.size(15.dp),
+                        strokeWidth = 2.dp,
+                        color = if (enabled) onAccent else colors.text3,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                }
+                Text(
+                    text = text,
+                    style = GaswTheme.type.callout.copy(fontWeight = FontWeight.SemiBold),
+                    color = if (enabled) onAccent else colors.text3,
+                )
+            }
+        }
+        return
+    }
     val shape = RoundedCornerShape(999.dp)
     Box(
         modifier
@@ -335,13 +383,17 @@ fun SecondaryButton(
     icon: ImageVector? = null,
 ) {
     val colors = GaswTheme.colors
-    val shape = RoundedCornerShape(999.dp)
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
+    val shape = RoundedCornerShape(if (winui) 4.dp else 999.dp)
     Row(
         modifier
             .fillMaxWidth()
-            .height(46.dp)
+            .height(if (winui) 40.dp else 46.dp)
             .clip(shape)
             .background(colors.fill)
+            .then(
+                if (winui) Modifier.border(1.dp, colors.stroke, shape) else Modifier,
+            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = ripple(color = colors.text2),
@@ -378,12 +430,13 @@ fun EmptyState(
     modifier: Modifier = Modifier,
 ) {
     val colors = GaswTheme.colors
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
     Column(
-        modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 40.dp),
+        modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = if (winui) 28.dp else 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.size(64.dp).clip(CircleShape).background(colors.fill),
+            Modifier.size(if (winui) 56.dp else 64.dp).clip(if (winui) RoundedCornerShape(8.dp) else CircleShape).background(colors.fill),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, null, tint = colors.text3, modifier = Modifier.size(28.dp))
@@ -489,12 +542,17 @@ val interactionSpring get() = GaswMotion.spring
 @Composable
 fun DestructiveButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = GaswTheme.colors
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
+    val shape = RoundedCornerShape(if (winui) 4.dp else 999.dp)
     Box(
         modifier
             .fillMaxWidth()
-            .height(48.dp)
-            .clip(RoundedCornerShape(999.dp))
+            .height(if (winui) 40.dp else 48.dp)
+            .clip(shape)
             .background(colors.crit.copy(alpha = 0.14f))
+            .then(
+                if (winui) Modifier.border(1.dp, colors.crit.copy(alpha = 0.35f), shape) else Modifier,
+            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = ripple(color = colors.crit),
@@ -502,7 +560,11 @@ fun DestructiveButton(text: String, onClick: () -> Unit, modifier: Modifier = Mo
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = GaswTheme.type.headline, color = colors.crit)
+        Text(
+            text = text,
+            style = if (winui) GaswTheme.type.callout.copy(fontWeight = FontWeight.SemiBold) else GaswTheme.type.headline,
+            color = colors.crit,
+        )
     }
 }
 

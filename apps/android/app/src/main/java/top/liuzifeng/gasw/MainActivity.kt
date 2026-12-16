@@ -42,12 +42,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val theme by vm.theme.collectAsStateWithLifecycle()
+            val uiMode by vm.uiMode.collectAsStateWithLifecycle()
             val dark = when (theme) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT, ThemeMode.XP -> false
+                ThemeMode.LIGHT -> false
                 ThemeMode.GASW, ThemeMode.OLED, ThemeMode.DARK -> true
             }
-            GaswTheme(theme = theme) {
+            GaswTheme(theme = theme, uiMode = uiMode) {
                 BarIconAppearance(dark)
                 GaswApp(vm)
             }

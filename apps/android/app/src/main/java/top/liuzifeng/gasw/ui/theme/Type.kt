@@ -98,6 +98,63 @@ val GaswDefaultType = GaswType(
 
 val LocalGaswType = staticCompositionLocalOf { GaswDefaultType }
 
+// ------------------------------------------------------------------ WinUI 3 type
+// Segoe UI-like: the platform sans-serif family (Roboto on Android) with Fluent's
+// slightly tighter, semi-bold-headed hierarchy instead of the HarmonyOS Sans scale.
+val WinUiFontFamily: FontFamily = FontFamily.SansSerif
+
+private fun TextStyle.winUi(): TextStyle = copy(fontFamily = WinUiFontFamily)
+
+val WinUiType = GaswType(
+    largeTitle = GaswDefaultType.largeTitle.copy(
+        fontSize = 30.sp,
+        lineHeight = 36.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = (-0.2).sp,
+    ).winUi(),
+    title1 = GaswDefaultType.title1.copy(
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = (-0.2).sp,
+    ).winUi(),
+    title2 = GaswDefaultType.title2.copy(
+        fontSize = 21.sp,
+        lineHeight = 27.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = (-0.1).sp,
+    ).winUi(),
+    headline = GaswDefaultType.headline.copy(
+        fontSize = 16.sp,
+        lineHeight = 21.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = (-0.05).sp,
+    ).winUi(),
+    body = GaswDefaultType.body.copy(
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight.Normal,
+    ).winUi(),
+    callout = GaswDefaultType.callout.copy(fontSize = 14.sp, lineHeight = 19.sp).winUi(),
+    subhead = GaswDefaultType.subhead.copy(fontSize = 13.sp, lineHeight = 18.sp).winUi(),
+    footnote = GaswDefaultType.footnote.copy(fontSize = 12.sp, lineHeight = 16.sp).winUi(),
+    caption = GaswDefaultType.caption.copy(fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.2.sp).winUi(),
+    mono = GaswDefaultType.mono.copy(fontSize = 12.sp, lineHeight = 16.sp).winUi(),
+    heroNumber = GaswDefaultType.heroNumber.copy(
+        fontSize = 40.sp,
+        lineHeight = 44.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = (-0.8).sp,
+    ).winUi(),
+    metric = GaswDefaultType.metric.copy(
+        fontSize = 26.sp,
+        lineHeight = 30.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = (-0.4).sp,
+    ).winUi(),
+    numeric = GaswDefaultType.numeric.copy(fontSize = 15.sp, lineHeight = 20.sp).winUi(),
+)
+
 /** Radius scale (DESIGN.md §3). */
 object GaswRadius {
     val sm = 10.dp
@@ -127,6 +184,15 @@ val GaswShapes = Shapes(
     medium = RoundedCornerShape(GaswRadius.lg),
     large = RoundedCornerShape(GaswRadius.xl),
     extraLarge = RoundedCornerShape(GaswRadius.xl),
+)
+
+/** Fluent corner scale: 8px cards, 4px controls. */
+val WinUiShapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(6.dp),
+    medium = RoundedCornerShape(8.dp),
+    large = RoundedCornerShape(8.dp),
+    extraLarge = RoundedCornerShape(8.dp),
 )
 
 /** 内置鸿蒙黑体（HarmonyOS Sans SC），保证各机型字形一致。 */

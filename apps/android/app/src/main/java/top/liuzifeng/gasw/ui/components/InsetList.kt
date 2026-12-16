@@ -1,6 +1,7 @@
 package top.liuzifeng.gasw.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +30,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import top.liuzifeng.gasw.data.UiMode
 import top.liuzifeng.gasw.ui.theme.GaswRadius
 import top.liuzifeng.gasw.ui.theme.GaswTheme
 import top.liuzifeng.gasw.ui.theme.hairline
@@ -45,20 +47,27 @@ fun InsetGroup(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = GaswTheme.colors
+    val winui = GaswTheme.uiMode == UiMode.WINUI3
     Column(modifier.fillMaxWidth()) {
         if (header != null) {
             Text(
-                text = header.uppercase(),
-                style = GaswTheme.type.caption.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
-                color = colors.text3,
-                modifier = Modifier.padding(start = 32.dp, bottom = 6.dp, top = 2.dp),
+                text = if (winui) header else header.uppercase(),
+                style = if (winui) {
+                    GaswTheme.type.subhead.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                } else {
+                    GaswTheme.type.caption.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+                },
+                color = if (winui) colors.text else colors.text3,
+                modifier = Modifier.padding(start = if (winui) 2.dp else 32.dp, bottom = 6.dp, top = 2.dp),
             )
         }
+        val shape = RoundedCornerShape(if (winui) 8.dp else GaswRadius.lg)
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(GaswRadius.lg))
-                .background(colors.card),
+                .clip(shape)
+                .background(colors.card)
+                .then(if (winui) Modifier.border(1.dp, colors.stroke, shape) else Modifier),
             content = content,
         )
         if (footer != null) {
@@ -66,7 +75,7 @@ fun InsetGroup(
                 text = footer,
                 style = GaswTheme.type.footnote,
                 color = colors.text3,
-                modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 6.dp),
+                modifier = Modifier.padding(start = if (winui) 2.dp else 32.dp, end = if (winui) 2.dp else 32.dp, top = 6.dp),
             )
         }
     }
