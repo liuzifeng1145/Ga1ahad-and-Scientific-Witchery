@@ -8,9 +8,10 @@
   <img src="docs/assets/banner.en.png" alt="Ga1ahad and Scientific Witchery" width="100%">
 </div>
 
-- Official site (English): [www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en/)
-- Official site (Chinese): [www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/)
-- Official site (Japanese): [www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/ja](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/ja/)
+- Official site (English):[www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en/)
+- Official site (Chinese):[www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/)
+- Official site (Japanese):[www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/ja](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/ja/)
+- [Microsoft Store](https://apps.microsoft.com/detail/9p1t2nswt59s?hl)
 - Changelog: [English](https://www.liuzifeng.top/en/changelog/) · [Chinese](https://www.liuzifeng.top/changelog/) · [Japanese](https://www.liuzifeng.top/ja/changelog/)
 - Primary repository (Gitee): [liuzifeng114514/Ga1ahad-and-Scientific-Witchery](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery)
 - Mirror (GitHub): [liuzifeng1145/Ga1ahad-and-Scientific-Witchery](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery)
@@ -43,7 +44,7 @@
 | Platform | File | Size | Gitee (primary) | GitHub (mirror) |
 | --- | --- | --- | --- | --- |
 | Windows 10 recommended · WebView2 standard | `GASW-Setup-0.5.exe` | 83.15 MB | [Download](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-Setup-0.5.exe) | [Download](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-Setup-0.5.exe) |
-| **Windows 11 recommended · WinUI 3 native (GitHub full offline package, primary download)** | `GASW-WinUI3-Setup-0.5-Offline.exe` | 143.1 MB | — (>100 MB is GitHub-only) | [Download](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-WinUI3-Setup-0.5-Offline.exe) |
+| **Windows 11 recommended · WinUI 3 native (GitHub full offline package, primary download)** | `GASW-WinUI3-Setup-0.5-Offline.exe` | 143.1 MB | — (GitHub-only) | [Download](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-WinUI3-Setup-0.5-Offline.exe) |
 | Windows 11 · WinUI 3 lite package (Gitee mainland fallback, downloads Agent on demand) | `GASW-WinUI3-Setup-0.5.exe` | 88.2 MB | [Download](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-WinUI3-Setup-0.5.exe) | [Download](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-WinUI3-Setup-0.5.exe) |
 | On-demand Agent runtime for WinUI 3 | `GASW-AgentRuntime-0.5.zip` | 54.9 MB | [Download](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-AgentRuntime-0.5.zip) | [Download](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-AgentRuntime-0.5.zip) |
 | Android 8.0+ | `GASW-android-0.5.apk` | 29.73 MB | [Download](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-android-0.5.apk) | [Download](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-android.apk) |
