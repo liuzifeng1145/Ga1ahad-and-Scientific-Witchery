@@ -47,7 +47,7 @@
 | Windows 11 · WinUI 3 轻量包（Gitee 大陆备用，自动下载 Agent） | `GASW-WinUI3-Setup-0.5.exe` | 88.2 MB | [下载](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-WinUI3-Setup-0.5.exe) | [下载](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-WinUI3-Setup-0.5.exe) |
 | WinUI 3 按需 Agent 运行组件 | `GASW-AgentRuntime-0.5.zip` | 54.9 MB | [下载](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-AgentRuntime-0.5.zip) | [下载](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-AgentRuntime-0.5.zip) |
 | Android 8.0+ | `GASW-android-0.5.apk` | 29.73 MB | [下载](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-android-0.5.apk) | [下载](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-android.apk) |
-| Windows · WinUI 3（Microsoft Store） | MSIX **完整版**（内置 Agent） | 114.59 MB | 审核中，暂未开放 | [Store 上传包](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW.WinUI-0.5.0.0-x64-store-unsigned.msix) |
+| Windows · WinUI 3（Microsoft Store） | MSIX **完整版**（内置 Agent） | 114.59 MB | [Microsoft Store](https://apps.microsoft.com/detail/9P1T2NSWT59S) | [Microsoft Store](https://apps.microsoft.com/detail/9P1T2NSWT59S) · [Store 上传包](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW.WinUI-0.5.0.0-x64-store-unsigned.msix) |
 
 - 两个 Windows 安装器均**默认以管理员身份运行**（UAC 提权）；未做代码签名，SmartScreen 可能提示
 - **WinUI 3 安装器**：独立安装界面（WinUI 3 Fluent 风格）、独立目录 `%LOCALAPPDATA%\Programs\GASW-WinUI3` 与独立卸载器；不安装 WebView2 版；未检测到 Agent 时自动下载并释放 `GASW-AgentRuntime-0.5.zip`；卸载只删 WinUI3，保留 Agent、数据与 WebView2 版
@@ -78,7 +78,7 @@
 - **历史页定稿**：默认「最近 30 分钟」，另有 1 小时 / 6 小时 / 24 小时 / 开机以来；X 轴为所选范围的相对时间尺度（`-30m / -20m / -10m / 现在`），不显示现实钟点；窗口按开机时长裁剪，开机不足 1 小时不假装满窗口
 - **历史曲线**：沿用 0.3/0.4 原版平滑样式（Catmull-Rom + 面积渐变 + 固定 0–100 纵轴）；新增 CPU / GPU **独立温度曲线**（不合并、不平均）、内存占用率并入负载栏、独立网络吞吐、外部设备监测（仅当前接入的存储 / USB / 蓝牙 / 手柄）
 - **历史落盘**：`%LOCALAPPDATA%\GASW\history.bin`，Agent 重启不丢；5 秒采样，满 1 小时 721 点；修复启动瞬间内存 0% 假样本
-- **WinUI 3 原生版**：真实 Store 产品身份（`55692B6F.Ga1ahadandScientificWitchery`）、.NET 自包含 MSIX、Mica/Acrylic、自定义强调色（含 `#RRGGBB`）、自定义背景图与面板不透明度；独立 Fluent 安装器与卸载器；Microsoft Store 审核中
+- **WinUI 3 原生版**：真实 Store 产品身份（`55692B6F.Ga1ahadandScientificWitchery`）、.NET 自包含 MSIX、Mica/Acrylic、自定义强调色（含 `#RRGGBB`）、自定义背景图与面板不透明度；独立 Fluent 安装器与卸载器；Microsoft Store 已上架
 - **三端本地化**：简体中文、繁體中文（台灣 / 香港）、English、日本語；Android 322 键 × 5、Web 433 条 + 71 规则、WinUI 270 条 + 63 条 Agent 文案；EN/JA 无中文应用文本，繁中简体残留 0
 - **Android 历史页与 PC 统一**：默认「最近 30 分钟」，另有 1 小时 / 6 小时 / 24 小时 / 开机以来；窗口同样按机器 uptime 裁剪，5 秒步长
 - **Android 0.5**：原「XP」位置改为 **WinUI 3** 界面模式——选中立即切换到完整第二套 WinUI 3 风格 UI（左侧 NavigationView 栏、Fluent 命令栏、WinUI 调色、Mica 感表面、8dp 卡片），标准 UI 保持原样；旧 XP 偏好自动迁移

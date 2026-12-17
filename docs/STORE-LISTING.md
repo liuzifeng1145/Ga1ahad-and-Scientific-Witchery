@@ -1,6 +1,6 @@
 # Microsoft Store 提交资料（Ga1ahad and Scientific Witchery 0.5 · WinUI 3 原生版）
 
-> 产品：`Ga1ahad and Scientific Witchery` · Store ID `9P1T2NSWT595` ·
+> 产品：`Ga1ahad and Scientific Witchery` · Store ID `9P1T2NSWT59S` ·
 > Package/Identity/Name `55692B6F.Ga1ahadandScientificWitchery` ·
 > Publisher `CN=6D3B89F9-1937-406E-9E72-0F86F8756975` ·
 > PublisherDisplayName `我宣布个事叫我mc玩家`。

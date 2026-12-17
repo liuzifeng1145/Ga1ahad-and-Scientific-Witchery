@@ -47,7 +47,7 @@
 | Windows 11 · WinUI 3 ライト版（Gitee 中国本土フォールバック、Agent をオンデマンド取得） | `GASW-WinUI3-Setup-0.5.exe` | 88.2 MB | [ダウンロード](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-WinUI3-Setup-0.5.exe) | [ダウンロード](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-WinUI3-Setup-0.5.exe) |
 | WinUI 3 用オンデマンド Agent ランタイム | `GASW-AgentRuntime-0.5.zip` | 54.9 MB | [ダウンロード](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-AgentRuntime-0.5.zip) | [ダウンロード](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-AgentRuntime-0.5.zip) |
 | Android 8.0+ | `GASW-android-0.5.apk` | 29.73 MB | [ダウンロード](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-android-0.5.apk) | [ダウンロード](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW-android.apk) |
-| Windows · WinUI 3（Microsoft Store） | MSIX **完全版**（Agent 同梱） | 114.59 MB | 審査中 — 未公開 | [Store アップロード用パッケージ](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW.WinUI-0.5.0.0-x64-store-unsigned.msix) |
+| Windows · WinUI 3（Microsoft Store） | MSIX **完全版**（Agent 同梱） | 114.59 MB | [Microsoft Store](https://apps.microsoft.com/detail/9P1T2NSWT59S) | [Microsoft Store](https://apps.microsoft.com/detail/9P1T2NSWT59S) · [Store アップロード用パッケージ](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/releases/download/v0.5/GASW.WinUI-0.5.0.0-x64-store-unsigned.msix) |
 
 - Windows 用インストーラーは 2 つとも**既定で管理者として実行**されます（UAC 昇格）。署名なしのため SmartScreen の警告が出る場合があります。
 - **WinUI 3 インストーラー**：専用の Fluent 風インストーラー UI、専用ディレクトリ `%LOCALAPPDATA%\Programs\GASW-WinUI3`、専用アンインストーラー。WebView2 版はインストールしません。Agent が見つからない場合は `GASW-AgentRuntime-0.5.zip` を取得して展開します。アンインストールすると WinUI 3 のみが削除され、Agent・データ・WebView2 版は保持されます。
@@ -78,7 +78,7 @@
 - **履歴ページの確定**：既定は「直近 30 分」、ほかに 1 時間 / 6 時間 / 24 時間 / 起動以来。X 軸は選択範囲の相対スケール（`-30m / -20m / -10m / 現在`）で、実時刻は表示しません。ウィンドウは起動時間で切り詰め、起動直後に 1 時間分を偽装しない。
 - **履歴カーブ**：0.3/0.4 のオリジナルな滑らかスタイル（Catmull-Rom + 面グラデーション + 0–100 固定 Y 軸）を維持。CPU/GPU 温度は別カーブ（統合・平均化しない）、メモリ使用率を負荷グラフに、ネットワークは独立、外部デバイス監視（現在接続中のストレージ / USB / Bluetooth / ゲームパッドのみ）。
 - **履歴の永続化**：`%LOCALAPPDATA%\GASW\history.bin`、Agent 再起動後も保持。5 秒サンプル、1 時間で 721 点。起動直後の 0% メモリ偽サンプルを除去。
-- **WinUI 3 ネイティブ版**：実 Store プロダクト ID（`55692B6F.Ga1ahadandScientificWitchery`）、.NET 自己完結 MSIX、Mica/Acrylic、カスタムアクセントカラー（`#RRGGBB`）、背景画像・パネル不透明度、専用 Fluent インストーラー／アンインストーラー、Microsoft Store 審査中。
+- **WinUI 3 ネイティブ版**：実 Store プロダクト ID（`55692B6F.Ga1ahadandScientificWitchery`）、.NET 自己完結 MSIX、Mica/Acrylic、カスタムアクセントカラー（`#RRGGBB`）、背景画像・パネル不透明度、専用 Fluent インストーラー／アンインストーラー、Microsoft Store で公開中。
 - **5 言語ローカライズ**：簡体字中国語、繁体字中国語（台湾 / 香港）、English、日本語。Android 322 キー × 5、Web 433 メッセージ + 71 ルール、WinUI 270 項目 + 63 Agent 文言。EN/JA に中国語 UI なし、繁体字に簡体字の残りなし。
 - **Android の履歴を PC と統一**：既定「直近 30 分」+ 1 時間 / 6 時間 / 24 時間 / 起動以来。ウィンドウはマシン uptime で切り詰め、5 秒サンプル。
 - **Android 0.5**：旧「XP」枠を **WinUI 3 UI モード**に変更。選ぶと完全な第 2 の WinUI 3 風 UI（左 NavigationView レール、Fluent コマンドバー、WinUI パレット、Mica 風サーフェス、8dp カード）に即時切替。標準 UI は不変、旧 XP 設定は自動移行。
