@@ -176,6 +176,16 @@ cd apps\relay; node --test
 - [docs/PRIVACY.md](docs/PRIVACY.md) — 隐私说明
 - [changelog](https://www.liuzifeng.top/changelog/) — 全部版本更新日志
 
+## 作者
+
+**GitHub 账号：liuzifeng1145** · **Gitee 账号：liuzifeng114514**
+
+独立开发者，使用 DeepSeek Harness 制作了 **Ga1ahad and Scientific Witchery** 与 **Excαlibur**。这个 GitHub 账号上的另一个主要项目是 **[Excalibur](https://github.com/liuzifeng1145/Excalibur)**（[Gitee](https://gitee.com/liuzifeng114514/Excalibur)）—— Excαlibur 跨平台硬件监控与官方网站。GASW 的 Gitee 主仓库与 GitHub 镜像保持同步。
+
+- GitHub：<https://github.com/liuzifeng1145>
+- Gitee：<https://gitee.com/liuzifeng114514>
+- Excalibur：<https://github.com/liuzifeng1145/Excalibur> · <https://gitee.com/liuzifeng114514/Excalibur>
+
 ## 命名与版权
 
 - 正式名称 **Ga1ahad and Scientific Witchery**（中文：加拉哈德1号与科学性巫术；缩写 GASW，仅技术标识）
