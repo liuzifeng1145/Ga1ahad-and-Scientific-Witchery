@@ -178,13 +178,24 @@ cd apps\relay; node --test
 
 ## 作者
 
-**GitHub 账号：liuzifeng1145** · **Gitee 账号：liuzifeng114514**
+B 站 / 小黑盒 同名账号：**我宣布个事叫我mc玩家**
 
-独立开发者，使用 DeepSeek Harness 制作了 **Ga1ahad and Scientific Witchery** 与 **Excαlibur**。这个 GitHub 账号上的另一个主要项目是 **[Excalibur](https://github.com/liuzifeng1145/Excalibur)**（[Gitee](https://gitee.com/liuzifeng114514/Excalibur)）—— Excαlibur 跨平台硬件监控与官方网站。GASW 的 Gitee 主仓库与 GitHub 镜像保持同步。
+| 平台 | 主页地址 |
+| --- | --- |
+| 哔哩哔哩 | [space.bilibili.com/1039201913](https://space.bilibili.com/1039201913) |
+| 小黑盒 | [xiaoheihe.cn/app/user/profile/61224411](https://www.xiaoheihe.cn/app/user/profile/61224411) |
+| GitHub | [liuzifeng1145](https://github.com/liuzifeng1145) |
+| Gitee | [liuzifeng114514](https://gitee.com/liuzifeng114514) |
+| 主要项目 | [Ga1ahad and Scientific Witchery](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery) · [Excalibur](https://github.com/liuzifeng1145/Excalibur) |
+| 问题反馈 | [GitHub Issues](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/issues) · [Gitee Issues](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/issues) |
 
-- GitHub：<https://github.com/liuzifeng1145>
-- Gitee：<https://gitee.com/liuzifeng114514>
-- Excalibur：<https://github.com/liuzifeng1145/Excalibur> · <https://gitee.com/liuzifeng114514/Excalibur>
+### 哔哩哔哩
+
+![哔哩哔哩个人主页：网页版与手机版](docs/assets/authors/bilibili-app.zh.png)
+
+### 小黑盒
+
+![小黑盒个人主页：网页版与手机版](docs/assets/authors/heihe-app.png)
 
 ## 命名与版权
 

@@ -178,13 +178,24 @@ cd apps\relay; node --test
 
 ## Author
 
-**GitHub account: liuzifeng1145** · **Gitee account: liuzifeng114514**
+Same handle on Bilibili / Xiaoheihe: **我宣布个事叫我mc玩家**
 
-Independent developer; built **Ga1ahad and Scientific Witchery** and **Excαlibur** with DeepSeek Harness. Another main project on this GitHub account is **[Excalibur](https://github.com/liuzifeng1145/Excalibur)** ([Gitee](https://gitee.com/liuzifeng114514/Excalibur)) — Excαlibur cross-platform hardware telemetry and official website. GASW's Gitee primary repository and GitHub mirror are kept in sync.
+| Platform | Homepage |
+| --- | --- |
+| Bilibili | [space.bilibili.com/en/1039201913](https://space.bilibili.com/en/1039201913) |
+| Xiaoheihe | [xiaoheihe.cn/app/user/profile/61224411](https://www.xiaoheihe.cn/app/user/profile/61224411) |
+| GitHub | [liuzifeng1145](https://github.com/liuzifeng1145) |
+| Gitee | [liuzifeng114514](https://gitee.com/liuzifeng114514) |
+| Main projects | [Ga1ahad and Scientific Witchery](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery) · [Excalibur](https://github.com/liuzifeng1145/Excalibur) |
+| Feedback | [GitHub Issues](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/issues) · [Gitee Issues](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/issues) |
 
-- GitHub: <https://github.com/liuzifeng1145>
-- Gitee: <https://gitee.com/liuzifeng114514>
-- Excalibur: <https://github.com/liuzifeng1145/Excalibur> · <https://gitee.com/liuzifeng114514/Excalibur>
+### Bilibili
+
+![Bilibili profile: web and mobile](docs/assets/authors/bilibili-app.intl.png)
+
+### Xiaoheihe
+
+![Xiaoheihe profile: web and mobile](docs/assets/authors/heihe-app.png)
 
 ## Naming and credits
 

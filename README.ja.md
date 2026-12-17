@@ -178,13 +178,24 @@ cd apps\relay; node --test
 
 ## 作者
 
-**GitHub アカウント：liuzifeng1145** · **Gitee アカウント：liuzifeng114514**
+Bilibili / 小黒盒 同名アカウント：**我宣布个事叫我mc玩家**
 
-個人開発者。DeepSeek Harness で **Ga1ahad and Scientific Witchery** と **Excαlibur** を制作。この GitHub アカウントのもう一つの主要プロジェクトは **[Excalibur](https://github.com/liuzifeng1145/Excalibur)**（[Gitee](https://gitee.com/liuzifeng114514/Excalibur)）—— Excαlibur クロスプラットフォーム・ハードウェア監視と公式サイトです。GASW の Gitee メインリポジトリと GitHub ミラーは同期しています。
+| プラットフォーム | ホームページ |
+| --- | --- |
+| Bilibili | [space.bilibili.com/ja/1039201913](https://space.bilibili.com/ja/1039201913) |
+| 小黒盒 | [xiaoheihe.cn/app/user/profile/61224411](https://www.xiaoheihe.cn/app/user/profile/61224411) |
+| GitHub | [liuzifeng1145](https://github.com/liuzifeng1145) |
+| Gitee | [liuzifeng114514](https://gitee.com/liuzifeng114514) |
+| 主なプロジェクト | [Ga1ahad and Scientific Witchery](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery) · [Excalibur](https://github.com/liuzifeng1145/Excalibur) |
+| フィードバック | [GitHub Issues](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery/issues) · [Gitee Issues](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery/issues) |
 
-- GitHub：<https://github.com/liuzifeng1145>
-- Gitee：<https://gitee.com/liuzifeng114514>
-- Excalibur：<https://github.com/liuzifeng1145/Excalibur> · <https://gitee.com/liuzifeng114514/Excalibur>
+### Bilibili
+
+![Bilibili プロフィール：Web 版とモバイル版](docs/assets/authors/bilibili-app.intl.png)
+
+### 小黒盒
+
+![小黒盒プロフィール：Web 版とモバイル版](docs/assets/authors/heihe-app.png)
 
 ## 名称とクレジット
 
