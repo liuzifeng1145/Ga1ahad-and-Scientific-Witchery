@@ -11,7 +11,7 @@
 - 官网（中文）：[www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/)
 - 官网（English）：[www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en/)
 - 官网（日本語）：[www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/ja](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/ja/)
-- 微软商店：https://apps.microsoft.com/detail/9p1t2nswt59s?hl
+- [微软商店](https://apps.microsoft.com/detail/9p1t2nswt59s?hl)
 - 更新日志：[中文](https://www.liuzifeng.top/changelog/) · [English](https://www.liuzifeng.top/en/changelog/) · [日本語](https://www.liuzifeng.top/ja/changelog/)
 - 主仓库（Gitee）：[liuzifeng114514/Ga1ahad-and-Scientific-Witchery](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery)
 - 镜像（GitHub）：[liuzifeng1145/Ga1ahad-and-Scientific-Witchery](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery)
