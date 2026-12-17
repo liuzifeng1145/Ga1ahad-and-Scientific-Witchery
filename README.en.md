@@ -11,7 +11,6 @@
 - Official site (English):[www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/en/)
 - Official site (Chinese):[www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/)
 - Official site (Japanese):[www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/ja](https://www.liuzifeng.top/Ga1ahad-and-Scientific-Witchery/ja/)
-- [Microsoft Store](https://apps.microsoft.com/detail/9p1t2nswt59s?hl)
 - Changelog: [English](https://www.liuzifeng.top/en/changelog/) · [Chinese](https://www.liuzifeng.top/changelog/) · [Japanese](https://www.liuzifeng.top/ja/changelog/)
 - Primary repository (Gitee): [liuzifeng114514/Ga1ahad-and-Scientific-Witchery](https://gitee.com/liuzifeng114514/Ga1ahad-and-Scientific-Witchery)
 - Mirror (GitHub): [liuzifeng1145/Ga1ahad-and-Scientific-Witchery](https://github.com/liuzifeng1145/Ga1ahad-and-Scientific-Witchery)
